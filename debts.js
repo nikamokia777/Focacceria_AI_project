@@ -160,7 +160,7 @@ export async function buildDebts(env) {
   const purposeRaw = []; // undecided transfers whose purpose names a supplier
   let counted = 0, skipped = 0;
   const addCard = (tin, cents) => { const x = sup[tin]; x.cardN = (x.cardN || 0) + 1; x.cardSum = r2((x.cardSum || 0) + cents / 100); };
-  for (const [id, date, cents, rk, purpose = "", card] of payments) {
+  for (const [id, date, cents, rk, purpose = "", card, account = ""] of payments) {
     if (settings.historyFrom && date < settings.historyFrom) continue;
     if (skip(rk) || isFee(id, date, cents, rk, purpose)) { skipped++; continue; }
     counted++;
@@ -173,12 +173,12 @@ export async function buildDebts(env) {
     const comment = d?.comment || "";
     if (isCard(rk)) {
       const [last4 = "", buy = "", shopKa = "", mcc = ""] = card || [];
-      const c = { id, rk, date, buy: buy || date, amount: r2(amount), shop: name || rk.slice(2), shopKa, last4, mcc, purpose };
+      const c = { id, rk, date, buy: buy || date, amount: r2(amount), shop: name || rk.slice(2), shopKa, last4, mcc, purpose, account };
       if (t?.tin) {
         const x = row(t.tin);
         if (!x.name) x.name = t.tin;
         x.paid = r2(x.paid + amount);
-        const tr = [id, date, r2(amount), c.shop + (last4 ? " ••" + last4 : ""), purpose, "card", scope, rk, last4, "", comment];
+        const tr = [id, date, r2(amount), c.shop + (last4 ? " ••" + last4 : ""), purpose, "card", scope, rk, last4, "", comment, account];
         x.transfers.push(tr);
         cardPaid.push({ tin: t.tin, cents, buy: c.buy, tr, c });
       } else if (t?.other) {
@@ -196,7 +196,7 @@ export async function buildDebts(env) {
       const x = row(t.tin);
       if (!x.name) x.name = name || t.tin;
       x.paid = r2(x.paid + amount);
-      x.transfers.push([id, date, r2(amount), name || tin || iban, purpose, how, scope, rk, "", "", comment]);
+      x.transfers.push([id, date, r2(amount), name || tin || iban, purpose, how, scope, rk, "", "", comment, account]);
       continue;
     }
     if (!d && purposeHits(purpose).length) {
@@ -253,7 +253,7 @@ export async function buildDebts(env) {
     used.add(w.tin + "|" + w.num);
     const x = sup[tin];
     x.paid = r2(x.paid + c.amount);
-    x.transfers.push([c.id, c.date, c.amount, c.shop + (c.last4 ? " ••" + c.last4 : ""), c.purpose, "cardauto", "", c.rk, c.last4, w.num, ""]);
+    x.transfers.push([c.id, c.date, c.amount, c.shop + (c.last4 ? " ••" + c.last4 : ""), c.purpose, "cardauto", "", c.rk, c.last4, w.num, "", c.account]);
     addCard(tin, c.cents);
     c.auto = tin;
   }

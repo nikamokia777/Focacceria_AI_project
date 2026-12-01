@@ -337,6 +337,11 @@ details.bank-settings textarea { width: 100%; resize: vertical; font-family: inh
 .debt-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; }
 .debt-detail > .notice { grid-column: 1 / -1; margin: 4px 0 0; }
 .debt-detail h4 { margin: 8px 0 4px; font-size: 12.5px; }
+.bank-chip { display: inline-block; margin-left: 6px; border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; font-size: 10.5px; padding: 0 7px; line-height: 18px; cursor: pointer; color: var(--ink-2); }
+.bank-chip:hover, .bank-chip[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+.acc-full { margin-top: 2px; overflow-wrap: anywhere; }
+.debt-detail h4 .link-btn { font: inherit; font-weight: 600; }
+.acc-sum { margin: 0 0 8px; }
 @media (max-width: 800px) { .debt-detail { grid-template-columns: 1fr; } }
 td.rv-actions:has(.remember input) { width: 240px; }
 .remember input, .remember select { width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: inherit; }

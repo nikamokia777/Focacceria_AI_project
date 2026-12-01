@@ -144,7 +144,7 @@ const T = {
     col_waybills: "ზედნადებები",
     transfers: "გადარიცხვები",
     paid_all: "გადახდილი",
-    manual_paid: "ბანკის გარეშე",
+    manual_paid: "ბანკის გარეშე", by_account: "ანგარიშების მიხედვით", acc_unknown: "ანგარიში ჯერ უცნობია (იკითხება ბანკიდან)", show_account: "ანგარიშის ნახვა",
     rs_confirmed: "დადასტ. rs.ge-ზე",
     undo: "გაუქმება",
     debt_ok: "გადარიცხვა არ არის — ვალი დადასტურებულია",
@@ -337,7 +337,7 @@ const T = {
     col_waybills: "Waybills",
     transfers: "Transfers",
     paid_all: "Paid",
-    manual_paid: "Outside the bank",
+    manual_paid: "Outside the bank", by_account: "By account", acc_unknown: "account not known yet (being read from the bank)", show_account: "Show the account",
     rs_confirmed: "confirmed on rs.ge",
     undo: "Undo",
     debt_ok: "No transfer — the debt is confirmed",
@@ -1578,22 +1578,38 @@ function debtDetailHtml(s) {
   const wbRows = s.waybills.map(([num, day, amount, st]) => `<tr><td class="num">${esc(num)}</td><td class="muted">${esc(day)}</td>
     <td class="r num">${money(amount)}</td><td class="muted small">${st === 1 ? "✓ " + esc(t("rs_confirmed")) : ""}</td></tr>`).join("");
   const isCardHow = how => how === "card" || how === "cardauto";
-  const txRows = s.transfers.map(([id, date, amount, who, purpose, how, scope, rk, , wbNum, note]) => `<tr><td class="muted">${esc(date)}</td><td class="r num">${money(amount)}</td>
-    <td>${isCardHow(how) ? "💳 " : ""}${esc(who)}<div class="muted small clip" title="${esc(purpose)}">${esc(purpose)}</div>
+  const bankOf = id => (String(id).startsWith("tbc:") ? "TBC" : "BOG");
+  const accShort = acc => (acc ? "…" + String(acc).slice(-4) : "");
+  const chip = (id, acc, how) => `<button type="button" class="bank-chip dx-acc" title="${esc(t("show_account"))}" aria-expanded="false">${isCardHow(how) ? "💳 " : "🏦 "}${bankOf(id)}</button>
+      <div class="acc-full muted small" hidden>${acc ? esc(acc) : esc(t("acc_unknown"))}</div>`;
+  const txRows = s.transfers.map(([id, date, amount, who, purpose, how, scope, rk, , wbNum, note, acc]) => `<tr><td class="muted nowrap">${esc(date)}</td><td class="r num nowrap">${money(amount)}</td>
+    <td>${isCardHow(how) ? "💳 " : ""}${esc(who)}${chip(id, acc, how)}<div class="muted small clip" title="${esc(purpose)}">${esc(purpose)}</div>
       ${isCardHow(how) ? `<div class="small ${wbNum ? "muted" : "warn-text"}">${wbNum ? esc(t("cd_wb")) + " " + esc(wbNum) : "⏳ " + esc(t("cd_wait_wb"))}</div>` : ""}
       ${note ? `<div class="small">💬 ${esc(note)}</div>` : ""}</td>
     <td><span class="pill ${how === "code" ? "good" : "neutral"}">${esc(t("how_" + how))}</span>${(how === "card" || how === "dec") && scope === "tx" ? ` <span class="muted small">${esc(t(how === "card" ? "cd_scope_once" : "one_tx"))}</span>` : ""}
       ${how === "dec" || how === "card" ? `<button type="button" class="icon-btn dx-undo" data-rk="${esc(rk)}" data-scope="${esc(scope)}" data-id="${esc(id)}" title="${esc(t("undo"))}">↩</button>` : ""}
       ${how === "cardauto" ? `<button type="button" class="icon-btn dx-noauto" data-rk="${esc(rk)}" data-id="${esc(id)}" title="${esc(t("not_this"))}">✕</button>` : ""}
       ${how === "name" ? `<button type="button" class="icon-btn dx-notthis" data-rk="${esc(rk)}" data-tin="${esc(s.tin)}" title="${esc(t("not_this"))}">✕</button>` : ""}</td></tr>`).join("");
+  // the transfers total, account by account (manual payments last)
+  const byAcc = new Map();
+  for (const x of s.transfers) {
+    const k = bankOf(x[0]) + (x[11] ? " " + x[11] : "");
+    const a = byAcc.get(k) || { bank: bankOf(x[0]), acc: x[11] || "", sum: 0, n: 0, cards: 0 };
+    a.sum += n(x[2]); a.n++; if (isCardHow(x[5])) a.cards++;
+    byAcc.set(k, a);
+  }
+  const accRows = [...byAcc.values()].sort((a, b) => b.sum - a.sum).map(a => `<tr><td>🏦 ${a.bank} ${a.acc ? `<span class="muted small">${esc(a.acc)}</span>` : `<span class="muted small">${esc(t("acc_unknown"))}</span>`}${a.cards ? ` <span class="muted small">· 💳 ${a.cards}</span>` : ""}</td>
+      <td class="r num">${a.n}</td><td class="r num"><b>${money(a.sum)}</b></td></tr>`).join("") +
+    (s.manualList.length ? `<tr><td>${esc(t("manual_paid"))}</td><td class="r num">${s.manualList.length}</td><td class="r num"><b>${money(s.manualList.reduce((a, m) => a + n(m.amount), 0))}</b></td></tr>` : "");
   const mRows = s.manualList.map(m => `<tr><td class="muted">${esc(m.date)}</td><td class="r num">${money(m.amount)}</td>
     <td>${esc(t("manual_paid"))}${m.comment ? `<div class="muted small">${esc(m.comment)}</div>` : ""}</td>
     <td><button type="button" class="icon-btn dx-mdel" data-id="${esc(m.id)}" title="${esc(t("delete"))}">✕</button></td></tr>`).join("");
   return `<div class="debt-detail">
     ${s.debtOk ? `<div class="notice">✓ ${esc(t("debt_ok"))} · ${esc(s.debtOk)} <button type="button" class="btn small dx-debt-off" data-tin="${esc(s.tin)}">${esc(t("undo"))}</button></div>` : ""}
-    <div><h4>${esc(t("col_waybills"))} · ${s.waybills.length}</h4>
+    <div><h4>${esc(t("col_waybills"))} · ${s.waybills.length} · ${money(s.waybills.reduce((a, w) => a + n(w[2]), 0))}</h4>
       <table class="mini"><tbody>${wbRows || `<tr><td class="empty">${esc(t("no_entries"))}</td></tr>`}</tbody></table></div>
-    <div><h4>${esc(t("transfers"))} · ${s.transfers.length + s.manualList.length}</h4>
+    <div><h4>${esc(t("transfers"))} · ${s.transfers.length + s.manualList.length} · <button type="button" class="link-btn dx-acc-sum" aria-expanded="false" title="${esc(t("by_account"))}">${money(s.transfers.reduce((a, x) => a + n(x[2]), 0) + s.manualList.reduce((a, m) => a + n(m.amount), 0))} ▾</button></h4>
+      <div class="acc-sum" hidden><table class="mini"><tbody>${accRows}</tbody></table></div>
       <table class="mini"><tbody>${txRows + mRows || `<tr><td class="empty">${esc(t("no_entries"))}</td></tr>`}</tbody></table></div>
   </div>`;
 }
@@ -1885,6 +1901,13 @@ async function renderDebts(view, demo, fresh = false, quiet = false) {
   $$(".dx-undo", view).forEach(b => b.addEventListener("click", () =>
     decide(b.dataset.scope === "tx" ? { kind: "undo", ids: [b.dataset.id] } : { kind: "undo", rk: b.dataset.rk, scope: "rcp" })));
   $$(".dx-mdel", view).forEach(b => b.addEventListener("click", () => { if (confirmDel()) decide({ kind: "manualDel", id: b.dataset.id }); }));
+  // a transfer's bank chip shows its account; the transfers total shows the sums account by account
+  $$(".dx-acc, .dx-acc-sum", view).forEach(b => b.addEventListener("click", e => {
+    e.stopPropagation();
+    const box = b.classList.contains("dx-acc") ? b.nextElementSibling : b.closest("h4").nextElementSibling;
+    box.hidden = !box.hidden;
+    b.setAttribute("aria-expanded", String(!box.hidden));
+  }));
   $$(".dx-debt-off", view).forEach(b => b.addEventListener("click", () => decide({ kind: "debt", tin: b.dataset.tin, on: false })));
   // an automatic exact-name match that is wrong: "not this supplier" (its transfers go to subtab 2)
   $$(".dx-notthis", view).forEach(b => b.addEventListener("click", () => decide({ kind: "reject", rk: b.dataset.rk, tins: [b.dataset.tin] })));
@@ -2473,15 +2496,18 @@ function demoApi(path, opts) {
   }
   if (path.startsWith("/syrve/debts")) {
     const r2 = x => Math.round(x * 100) / 100, d = n => shiftDay(todayISO(), -n);
-    const tx = (rk, who, list, how = "code") => list.map(([days, amount, purpose], i) => [`bog:${rk}:${i}`, d(days), amount, who, purpose, how, how === "dec" ? "rcp" : "", rk]);
+    // demo accounts: transfers alternate between the two BOG accounts; one recipient pays from TBC; one account not read yet
+    const ACC = ["GE53BG0000000609932170", "GE26BG0000000609932171"];
+    const tx = (rk, who, list, how = "code") => list.map(([days, amount, purpose], i) => [`${rk.startsWith("i:GE29TB") ? "tbc" : "bog"}:${rk}:${i}`, d(days), amount, who, purpose, how, how === "dec" ? "rcp" : "", rk, "", "", "",
+      rk.startsWith("i:GE29TB") ? "GE34TB7126636020100010" : i === 2 ? "" : ACC[i % 2]]);
     const wbs = (tin, list) => list.map(([days, amount], i) => [`0${tin.slice(0, 4)}${String(812 + i * 37)}`, d(days), amount, i % 4 === 0 ? 1 : 0]);
     // [code, name, waybills [daysAgo, amount], returns, transfers, payments outside the bank, debt confirmed]
     const spec = [
       ["204567891", "შპს ნიკორა", [[2, 2420.5], [9, 3100], [16, 3400], [23, 3500]], 0, [...tx("t:204567891", "შპს ნიკორა", [[5, 4000, "ზედნადები 0457812"], [19, 5000, "ოქტომბრის ზედნადებები"]]), ...tx("i:GE29TB0000000000000123", "შპს „ნიკორა“", [[12, 500, "ზედნადები"]], "name"),
-        ["bog:c1", d(4), 120, "Nikora ••3094", "გადახდა - თანხა: GEL120.00; ობიექტი: Nikora, Tbilisi; MCC:5411", "card", "rcp", "c:NIKORA", "3094", ""],
-        ["bog:c0", d(9), 3100, "Nikora ••3094", "გადახდა - თანხა: GEL3100.00; ობიექტი: Nikora, Tbilisi; MCC:5411", "card", "tx", "c:NIKORA", "3094", "02045849"]], [], ""],
+        ["bog:c1", d(4), 120, "Nikora ••3094", "გადახდა - თანხა: GEL120.00; ობიექტი: Nikora, Tbilisi; MCC:5411", "card", "rcp", "c:NIKORA", "3094", "", "", "GE26BG0000000609932171"],
+        ["bog:c0", d(9), 3100, "Nikora ••3094", "გადახდა - თანხა: GEL3100.00; ობიექტი: Nikora, Tbilisi; MCC:5411", "card", "tx", "c:NIKORA", "3094", "02045849", "", "GE26BG0000000609932171"]], [], ""],
       ["205123456", "შპს სანტე ჯი-ემ-თი პროდაქტს", [[3, 1780], [10, 2200], [17, 2200]], 60, [...tx("t:205123456", "Sante GMT Products", [[6, 2500, "invoice"], [20, 1500, "invoice"]]),
-        ["bog:c8", d(10), 2200, "Sante GMT Products ••3094", "გადახდა - თანხა: GEL2200.00; ობიექტი: Sante GMT Products, Tbilisi", "cardauto", "", "c:SANTE GMT PRODUCTS", "3094", "02051849", ""]], [], ""],
+        ["bog:c8", d(10), 2200, "Sante GMT Products ••3094", "გადახდა - თანხა: GEL2200.00; ობიექტი: Sante GMT Products, Tbilisi", "cardauto", "", "c:SANTE GMT PRODUCTS", "3094", "02051849", "", "GE26BG0000000609932171"]], [], ""],
       ["400112233", "შპს ორი ნაბიჯი", [[4, 1200], [12, 1260], [25, 1000]], 0, [], [], ""],
       ["211334455", "შპს მეტრო", [[8, 890.4]], 0, [], [], todayISO()],
       ["01001012345", "ი/მ ნინო ფერმერი", [[11, 300]], 0, tx("t:01001012345", "ნინო ფერმერი", [[11, 300, "ბოსტნეული"], [3, 150, "ბოსტნეული"]]), [{ id: "m1", amount: 50, date: d(2), comment: "ნაღდი" }], ""],

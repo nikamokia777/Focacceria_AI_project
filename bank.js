@@ -15,9 +15,11 @@
 //   dash:bank:settings    { bogAccounts: [iban], historyFrom: "YYYY-MM-DD" }
 //   dash:bank:state2      { cursors: { "bog:<iban>": "YYYY-MM-DD", "tbc": "YYYY-MM-DD" }, lastSyncAt, errors }
 //   dash:bank:rcp         { <recipientKey>: [name, tin, iban, bankCode, own(0|1)] }   each recipient stored once
-//   dash:bank:v2:<year>   [[id, "YYYY-MM-DD", amountInTetri, recipientKey, purpose, card?], ...]
-//                         card (BOG card purchases only): [last 4 digits, purchase day, shop name in Georgian, MCC];
-//                         their recipientKey is "c:<SHOP NAME>" (a card purchase has no code and no account)
+//   dash:bank:v2:<year>   [[id, "YYYY-MM-DD", amountInTetri, recipientKey, purpose, card?, account?], ...]
+//                         card (BOG card purchases only): [last 4 digits, purchase day, shop name in Georgian, MCC],
+//                         else null when an account follows; their recipientKey is "c:<SHOP NAME>" (a card
+//                         purchase has no code and no account)
+//                         account: OUR account the payment left from (BOG: the IBAN read; TBC: as TBC reports it)
 //   dash:bank:agg         { <recipientKey>: [count, totalTetri, lastDate, lastPurpose, banks(1=BOG,2=TBC)] }
 //                         running totals per recipient
 
@@ -29,6 +31,8 @@ const AGG_KEY = "dash:bank:agg";
 const VER_KEY = "dash:bank:ver"; // changes whenever anything the debts depend on changes
 // set once BOG history has been re-read so that stored card purchases get their shop, card and date
 const CARDS_REREAD_KEY = "dash:bank:cards1";
+// set once every source has been re-read so that stored payments get the account they left from (Dec 2026)
+const ACCOUNT_REREAD_KEY = "dash:bank:acct1";
 
 export async function bumpVersion(env) { await env.STORE.put(VER_KEY, String(Date.now())); }
 export async function loadVersion(env) { return (await env.STORE.get(VER_KEY)) || "0"; }
@@ -116,7 +120,8 @@ async function savePayments(env, list) {
     const rec = [tx.name, tx.tin, tx.iban, tx.bankCode, tx.own ? 1 : 0];
     if (!rcp[key] || (!rcp[key][0] && tx.name)) { rcp[key] = rec; rcpChanged = true; }
     const row = [tx.id, tx.date, Math.round(tx.amount * 100), key, (tx.purpose || "").slice(0, 80)];
-    if (tx.card) row.push(tx.card);
+    if (tx.card || tx.account) row.push(tx.card || null);
+    if (tx.account) row.push(tx.account);
     (byYear[tx.date.slice(0, 4)] = byYear[tx.date.slice(0, 4)] || []).push(row);
   }
   if (rcpChanged) await env.STORE.put(RCP_KEY, JSON.stringify(rcp));
@@ -129,9 +134,10 @@ async function savePayments(env, list) {
     let added = false;
     for (const r of rows) {
       if (seen.has(r[0])) {
-        // a card purchase stored before cards were recognised: replace it (new key, shop, card, day)
+        // a row stored before cards were recognised or before accounts were kept: replace it (new key, shop,
+        // card, day, account) — the amount and the recipient's running totals stay as they were
         const i = seen.get(r[0]);
-        if (r[5] && JSON.stringify(cur[i]) !== JSON.stringify(r)) { cur[i] = r; added = true; aggChanged = true; }
+        if ((r[5] || r[6]) && JSON.stringify(cur[i]) !== JSON.stringify(r)) { cur[i] = r; added = true; aggChanged = true; }
         continue;
       }
       cur.push(r); seen.set(r[0], cur.length - 1); added = true;
@@ -394,6 +400,9 @@ export async function syncStep(env) {
   // recognised get their shop, card and purchase day (savePayments replaces those rows; nothing is deleted)
   const reread = cfg.bog && !(await env.STORE.get(CARDS_REREAD_KEY));
   if (reread) for (const src of sources) if (src.iban) delete state.cursors[src.key];
+  // once: read every source again from the start date, so stored payments get the account they left from
+  const rereadAccounts = !(await env.STORE.get(ACCOUNT_REREAD_KEY));
+  if (rereadAccounts) for (const src of sources) delete state.cursors[src.key];
   // BOG throttles ("429") after a few months per run: read the account that is furthest behind first
   // (during the re-read that is the card account), so one account isn't starved by the other
   const at = s => state.cursors[s.key] || settings.historyFrom;
@@ -443,6 +452,7 @@ export async function syncStep(env) {
   state.lastSyncAt = new Date().toISOString();
   await env.STORE.put(STATE_KEY, JSON.stringify(state));
   if (reread) await env.STORE.put(CARDS_REREAD_KEY, new Date().toISOString());
+  if (rereadAccounts) await env.STORE.put(ACCOUNT_REREAD_KEY, new Date().toISOString());
   // a fixed key or a new error must reach the Debts page even when no new payments arrived
   if (JSON.stringify([state.errors, state.notes]) !== before) await bumpVersion(env);
   return { done, configured: cfg, state, saved: collected.length, behind: sources.filter(s => (state.cursors[s.key] || "") < addDays(end, -OVERLAP_DAYS)).map(s => ({ source: s.key, at: state.cursors[s.key] })) };
