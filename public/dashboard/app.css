@@ -138,6 +138,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent-soft
 .form-row label { display: grid; gap: 4px; font-size: 12px; color: var(--ink-3); flex: 1 1 140px; }
 .form-row label.w-s { flex: 0 1 110px; }
 .form-row label.w-l { flex: 2 1 220px; }
+.form-row label.w-m { flex: 1 1 160px; }
 
 .btn {
   border: 1px solid var(--line-strong); background: var(--surface); border-radius: 8px;
@@ -420,3 +421,24 @@ table.rcp tr.child td { font-size: 13px; color: var(--ink-2); border-bottom-styl
 .dish-sales { padding: 0 16px 16px; border-top: 1px solid var(--line); }
 .dish-sales h4 { margin: 14px 0 8px; font-size: 13px; }
 .tag { font-size: 10.5px; background: #eef3f8; color: #2a5d8a; border-radius: 4px; padding: 1px 6px; font-weight: 500; }
+
+/* fixed costs: providers, accounts, PDFs */
+.fx-table { min-width: 1180px; }
+.fx-table > tbody > tr > td:first-child .cell-input { min-width: 150px; }
+.fx-table .cell-input.amount, .fx-prov .cell-input.amount { min-width: 95px; }
+.fx-prov { min-width: 1120px; }
+.fx-one { display: flex; align-items: center; gap: 4px; }
+.fx-one .cell-input { min-width: 130px; }
+.fx-acc { display: grid; gap: 4px; }
+.fx-acc .cell-input, .fx-prov .fx-iban { min-width: 210px; font-size: 12px; }
+.fx-prov .fx-pid, .fx-acc .fx-pid { min-width: 120px; font-size: 12px; }
+.fx-toggle { white-space: nowrap; }
+tr.fx-open > td { background: var(--surface-2); }
+tr.fx-sub > td { background: var(--surface-2); padding: 6px 10px 14px; }
+.fx-prov { width: 100%; }
+.fx-prov th { font-size: 11px; }
+.fx-files { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.fx-file { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; }
+.fx-file a { color: var(--accent); text-decoration: none; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-file a:hover { text-decoration: underline; }
+.fx-up { cursor: pointer; }

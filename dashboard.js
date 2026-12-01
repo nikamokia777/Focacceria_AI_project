@@ -22,6 +22,44 @@ import { runProbe, probeWriteoffs } from "./rsprobe.js";
 const DATA_KEYS = ["fixed", "variable", "ratings", "tasks", "staff"];
 const DEBTS_RESULT_KEY = "dash:cache:debts-result7"; // the last Debts answer, kept until the data version changes
 const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
+
+// ── PDF files ────────────────────────────────────────────────────────────────
+// POST   /api/dash/files?name=<file name>   body = the PDF itself  → { id, name, size, at }
+// GET    /api/dash/files/<id>[?name=…]      the PDF (opens in the browser; behind the login like everything here)
+// DELETE /api/dash/files/<id>
+// KV dash:file:<id> = the bytes, metadata { name, size, at }. The page keeps the list ({ id, name, size, at })
+// in the provider's record in dash:data:fixed; renaming changes only that list.
+const FILE_PREFIX = "dash:file:";
+const FILE_MAX = 10 * 1024 * 1024;
+const fileName = s => String(s || "").replace(/[\u0000-\u001f\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 120) || "file.pdf";
+async function handleFiles(request, env, id, url) {
+  if (!id) {
+    if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+    const len = Number(request.headers.get("content-length") || 0);
+    if (len > FILE_MAX) return json({ error: "too_big", max: FILE_MAX }, 413);
+    const buf = await request.arrayBuffer();
+    if (!buf.byteLength) return json({ error: "empty" }, 400);
+    if (buf.byteLength > FILE_MAX) return json({ error: "too_big", max: FILE_MAX }, 413);
+    const head = new Uint8Array(buf, 0, Math.min(5, buf.byteLength));
+    if (String.fromCharCode(...head) !== "%PDF-") return json({ error: "not_pdf" }, 415);
+    const meta = { name: fileName(url.searchParams.get("name")), size: buf.byteLength, at: new Date().toISOString() };
+    const fid = crypto.randomUUID().replace(/-/g, "");
+    await env.STORE.put(FILE_PREFIX + fid, buf, { metadata: meta });
+    return json({ id: fid, ...meta });
+  }
+  if (!/^[a-f0-9]{32}$/.test(id)) return json({ error: "bad id" }, 400);
+  if (request.method === "GET") {
+    const r = await env.STORE.getWithMetadata(FILE_PREFIX + id, "arrayBuffer");
+    if (!r || !r.value) return json({ error: "not found" }, 404);
+    const name = fileName(url.searchParams.get("name") || r.metadata?.name);
+    return new Response(r.value, { headers: {
+      "Content-Type": "application/pdf", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
+      "Content-Disposition": `inline; filename="file.pdf"; filename*=UTF-8''${encodeURIComponent(name)}`,
+    } });
+  }
+  if (request.method === "DELETE") { await env.STORE.delete(FILE_PREFIX + id); return json({ ok: true }); }
+  return json({ error: "Method not allowed" }, 405);
+}
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: JSON_HEADERS });
 
 // path is the part after /api/dash/, e.g. "data/fixed" or "syrve/live"
@@ -29,6 +67,8 @@ export async function handleDashboard(request, env, path) {
   const parts = path.split("/").filter(Boolean);
   const url = new URL(request.url);
   try {
+    // PDF files (deals / contracts of fixed-cost providers): kept apart from the typed data (its 1 MB limit)
+    if (parts[0] === "files") return await handleFiles(request, env, parts[1] || "", url);
     // typed data
     if (parts[0] === "data" && DATA_KEYS.includes(parts[1])) {
       const kvKey = "dash:data:" + parts[1];

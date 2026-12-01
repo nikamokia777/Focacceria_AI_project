@@ -9,7 +9,7 @@
 const API = "/api/dash";
 const DEMO = new URLSearchParams(location.search).get("demo") === "1";
 const PAGE = document.body.dataset.page === "main" ? "main" : "dashboard"; // "/" shows the Main overview
-const SUBITEMS_ENABLED = false;          // turn on later to show sub-items inside a fixed cost category
+const SUBITEMS_ENABLED = false;          // (old idea; fixed costs now have providers instead, see fxProviders)
 const LIVE_REFRESH_MS = 2 * 60 * 1000;   // live income auto-refresh
 const CURRENCY = "₾";
 
@@ -53,6 +53,10 @@ const T = {
     add_category: "კატეგორიის დამატება", add: "დამატება", export: "ექსპორტი Excel-ში", name: "დასახელება",
     delete: "წაშლა", confirm_delete: "წავშალო?", none: "—", day: "რიცხვი",
     fixed_sub: "ერთი სია ყველა თვისთვის. „გადახდილი“ ყოველი თვის დასაწყისში თავიდან იწყება.",
+    fx_provider: "დასახელება", fx_providers_n: "{n} მიმწოდებელი", fx_add_provider: "+ მიმწოდებელი", fx_name_ph: "პირი / კომპანია",
+    fx_account: "ანგარიშის ნომერი", fx_iban: "ანგარიშის ნომერი (IBAN)", fx_pid: "ს/კ ან პირადი ნომერი", fx_acc_n: "{k}/{n} ანგარიში",
+    fx_files: "ფაილები", fx_upload: "+ PDF", fx_rename: "სახელის შეცვლა", fx_uploading: "იტვირთება…",
+    fx_only_pdf: "მხოლოდ PDF ფაილი", fx_too_big: "ფაილი 10 MB-ზე დიდია", fx_partly: "{k}/{n} გადახდილი",
     every_month_on: "ყოველი თვის", overdue: "ვადაგადაცილებული",
     goods: "საქონელი", jars: "ქილები", packaging: "შეფუთვა", other: "სხვა", type: "ტიპი", date: "თარიღი",
     month: "თვე", var_sub: "საქონლის ღირებულება და დამატებითი ხარჯები (ქილები, შეფუთვა).",
@@ -246,6 +250,10 @@ const T = {
     add_category: "Add category", add: "Add", export: "Export to Excel", name: "Name",
     delete: "Delete", confirm_delete: "Delete this?", none: "—", day: "Day",
     fixed_sub: "One list for every month. “Paid” starts over at the beginning of each month.",
+    fx_provider: "Provider", fx_providers_n: "{n} providers", fx_add_provider: "+ provider", fx_name_ph: "person / company",
+    fx_account: "Account number", fx_iban: "Account number (IBAN)", fx_pid: "Tax ID or personal number", fx_acc_n: "{k}/{n} accounts",
+    fx_files: "Files", fx_upload: "+ PDF", fx_rename: "Rename", fx_uploading: "Uploading…",
+    fx_only_pdf: "PDF files only", fx_too_big: "The file is larger than 10 MB", fx_partly: "{k}/{n} paid",
     every_month_on: "every month on day", overdue: "Overdue",
     goods: "Goods", jars: "Jars", packaging: "Packaging", other: "Other", type: "Type", date: "Date",
     month: "Month", var_sub: "Cost of goods and extra costs (jars, packaging).",
@@ -702,9 +710,9 @@ function whoWorksToday(staff, day = todayISO()) {
 
 // totals shared by the cost tabs and Main
 function fixedTotals(fx, ym = ymNow()) {
-  const total = fx.categories.reduce((a, c) => a + n(c.amount), 0);
-  const unpaid = fx.categories.filter(c => !(c.paid && c.paid[ym])).reduce((a, c) => a + n(c.amount), 0);
-  return { total, unpaid, paid: total - unpaid };
+  const total = fx.categories.reduce((a, c) => a + fxAmount(c), 0);
+  const paid = fx.categories.reduce((a, c) => a + fxPaidAmount(c, ym), 0);
+  return { total, unpaid: total - paid, paid };
 }
 function variableTotals(vr, ym = ymNow()) {
   const month = vr.entries.filter(e => (e.date || "").startsWith(ym)).reduce((a, e) => a + n(e.amount), 0);
@@ -833,33 +841,110 @@ async function renderMain(view, demo, fresh = false) {
 }
 
 // ====================== 1. FIXED COSTS ======================
+// A fixed cost's providers (Dec 2026): who is paid for it, each with its own cost, account, paid marks and PDFs.
+//   c.providers = [{ id, name, amount, iban, pid, comment, paid: { "YYYY-MM": true }, files: [{ id, name, size, at }] }]
+// A category saved before providers existed becomes one provider with its amount and paid marks.
+// The category's own amount / paid are kept in step (fxSync) for anything that still reads them.
+function fxProviders(c) {
+  if (!Array.isArray(c.providers) || !c.providers.length) {
+    c.providers = [{ id: uid(), name: "", amount: n(c.amount), iban: "", pid: "", comment: "", paid: { ...(c.paid || {}) }, files: [] }];
+  }
+  return c.providers;
+}
+const fxAmount = c => fxProviders(c).reduce((a, p) => a + n(p.amount), 0);
+const fxPaidAmount = (c, ym) => fxProviders(c).filter(p => p.paid && p.paid[ym]).reduce((a, p) => a + n(p.amount), 0);
+const fxPaidCount = (c, ym) => fxProviders(c).filter(p => p.paid && p.paid[ym]).length;
+const fxAllPaid = (c, ym) => fxPaidCount(c, ym) === fxProviders(c).length;
+function fxSync(c) {
+  const provs = fxProviders(c);
+  c.amount = provs.reduce((a, p) => a + n(p.amount), 0);
+  const months = new Set(provs.flatMap(p => Object.keys(p.paid || {})));
+  c.paid = {};
+  for (const m of months) if (provs.every(p => p.paid && p.paid[m])) c.paid[m] = true;
+}
+const fileUrl = f => `${API}/files/${encodeURIComponent(f.id)}?name=${encodeURIComponent(f.name || "file.pdf")}`;
+const fileSize = b => (b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB");
+function deleteFiles(files) {
+  if (DEMO) return;
+  for (const f of files || []) fetch(`${API}/files/${encodeURIComponent(f.id)}`, { method: "DELETE", credentials: "same-origin" }).catch(() => {});
+}
+async function uploadPdf(file) {
+  if (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) throw new Error(t("fx_only_pdf"));
+  if (file.size > 10 * 1024 * 1024) throw new Error(t("fx_too_big"));
+  if (DEMO) return { id: "demo" + uid(), name: file.name, size: file.size, at: new Date().toISOString() };
+  const res = await fetch(`${API}/files?name=${encodeURIComponent(file.name)}`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/pdf" }, body: file });
+  if (res.status === 401) { showLogin(); throw new Error("unauthorized"); }
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error === "not_pdf" ? t("fx_only_pdf") : body.error === "too_big" ? t("fx_too_big") : (body.error || "HTTP " + res.status));
+  return body;
+}
+
 async function renderFixed(view, demo) {
   const d = await loadData("fixed");
   const ym = ymNow();
   const day = new Date().getDate();
   const cats = d.categories;
+  cats.forEach(fxProviders);
   const catName = c => c.name || (c.key ? t(c.key) : "");
-  const catAmount = c => (SUBITEMS_ENABLED && c.items && c.items.length ? c.items.reduce((a, i) => a + n(i.amount), 0) : n(c.amount));
-  const total = cats.reduce((a, c) => a + catAmount(c), 0);
-  const paid = cats.filter(c => c.paid && c.paid[ym]).reduce((a, c) => a + catAmount(c), 0);
-  const unpaid = cats.filter(c => !(c.paid && c.paid[ym]));
+  const total = cats.reduce((a, c) => a + fxAmount(c), 0);
+  const paid = cats.reduce((a, c) => a + fxPaidAmount(c, ym), 0);
+  const unpaid = cats.filter(c => !fxAllPaid(c, ym));
   const nextDue = unpaid.filter(c => c.dueDay).sort((a, b) => n(a.dueDay) - n(b.dueDay))
     .find(c => n(c.dueDay) >= day) || unpaid.filter(c => c.dueDay).sort((a, b) => n(a.dueDay) - n(b.dueDay))[0];
+  S.fxOpen = S.fxOpen || new Set();
+
+  const pill = (isPaid, late, act, cid, pid = "", partly = "") => isPaid
+    ? `<button class="pill good" data-act="${act}" data-id="${cid}" data-p="${pid}">✓ ${esc(t("paid"))}</button>`
+    : partly ? `<button class="pill warn" data-act="${act}" data-id="${cid}" data-p="${pid}">◐ ${esc(partly)}</button>`
+    : `<button class="pill ${late ? "bad" : "neutral"}" data-act="${act}" data-id="${cid}" data-p="${pid}">${late ? "! " + esc(t("overdue")) : "○ " + esc(t("unpaid"))}</button>`;
+  const pin = (c, p, f, cls = "", ph = "", type = "text") =>
+    `<input class="cell-input pv-input ${cls}" type="${type}"${type === "number" ? ' step="0.01" min="0"' : ""} data-id="${c.id}" data-p="${p.id}" data-pf="${f}" value="${esc(p[f] ?? "")}" placeholder="${esc(ph)}">`;
+  const filesCell = (c, p) => `<div class="fx-files">
+      ${(p.files || []).map(f => `<span class="fx-file"><a href="${DEMO ? "#" : fileUrl(f)}" target="_blank" rel="noopener" title="${esc(fileSize(f.size || 0))}">📄 ${esc(f.name)}</a>
+        <button type="button" class="icon-btn" data-act="frename" data-id="${c.id}" data-p="${p.id}" data-f="${esc(f.id)}" title="${esc(t("fx_rename"))}">✎</button>
+        <button type="button" class="icon-btn" data-act="fdel" data-id="${c.id}" data-p="${p.id}" data-f="${esc(f.id)}" title="${esc(t("delete"))}">✕</button></span>`).join("")}
+      <label class="btn small fx-up">${esc(t("fx_upload"))}<input type="file" accept="application/pdf,.pdf" multiple hidden data-up="${p.id}" data-id="${c.id}"></label>
+    </div>`;
 
   const rows = cats.map(c => {
-    const isPaid = !!(c.paid && c.paid[ym]);
-    const late = !isPaid && c.dueDay && n(c.dueDay) < day;
-    const pill = isPaid
-      ? `<button class="pill good" data-act="toggle" data-id="${c.id}">✓ ${esc(t("paid"))}</button>`
-      : `<button class="pill ${late ? "bad" : "neutral"}" data-act="toggle" data-id="${c.id}">${late ? "! " + esc(t("overdue")) : "○ " + esc(t("unpaid"))}</button>`;
-    return `<tr>
+    const provs = fxProviders(c), multi = provs.length > 1, open = S.fxOpen.has(c.id), one = provs[0];
+    const allPaid = fxAllPaid(c, ym), k = fxPaidCount(c, ym);
+    const late = !allPaid && c.dueDay && n(c.dueDay) < day;
+    const nFiles = provs.reduce((a, p) => a + (p.files || []).length, 0);
+    const nAcc = provs.filter(p => p.iban || p.pid).length;
+    const main = `<tr class="${open ? "fx-open" : ""}">
       <td><input class="cell-input" data-f="name" data-id="${c.id}" value="${esc(catName(c))}"></td>
-      <td class="r"><input class="cell-input amount" type="number" step="0.01" min="0" data-f="amount" data-id="${c.id}" value="${esc(c.amount)}"></td>
+      <td>${multi
+        ? `<button type="button" class="btn small fx-toggle" data-act="open" data-id="${c.id}" aria-expanded="${open}">${esc(t("fx_providers_n").replace("{n}", provs.length))} ${open ? "▴" : "▾"}</button>`
+        : `<div class="fx-one">${pin(c, one, "name", "", t("fx_name_ph"))}<button type="button" class="icon-btn" data-act="addp" data-id="${c.id}" title="${esc(t("fx_add_provider"))}">＋</button></div>`}</td>
+      <td class="r">${multi ? `<span class="num"><b>${money(fxAmount(c))}</b></span>` : pin(c, one, "amount", "amount", "", "number")}</td>
       <td><input class="cell-input day" type="number" min="1" max="31" data-f="dueDay" data-id="${c.id}" value="${esc(c.dueDay)}" placeholder="—"></td>
-      <td>${pill}</td>
+      <td>${multi ? pill(allPaid, late, "toggle", c.id, "", k ? t("fx_partly").replace("{k}", k).replace("{n}", provs.length) : "") : pill(allPaid, late, "ptoggle", c.id, one.id)}</td>
+      <td>${multi
+        ? `<button type="button" class="link-btn small" data-act="open" data-id="${c.id}">${esc(t("fx_acc_n").replace("{k}", nAcc).replace("{n}", provs.length))}${nFiles ? " · 📄 " + nFiles : ""}</button>`
+        : `<div class="fx-acc">${pin(c, one, "iban", "fx-iban", t("fx_iban"))}${pin(c, one, "pid", "fx-pid", t("fx_pid"))}</div>
+           <button type="button" class="link-btn small" data-act="open" data-id="${c.id}">📎 ${nFiles ? nFiles + " " + esc(t("fx_files")) : esc(t("fx_files"))}</button>`}</td>
       <td><input class="cell-input" data-f="comment" data-id="${c.id}" value="${esc(c.comment)}" placeholder="…"></td>
       <td class="r"><button class="icon-btn" title="${esc(t("delete"))}" data-act="del" data-id="${c.id}">✕</button></td>
     </tr>`;
+    if (!open) return main;
+    const prow = p => `<tr>
+        <td>${pin(c, p, "name", "", t("fx_name_ph"))}</td>
+        <td class="r">${pin(c, p, "amount", "amount", "", "number")}</td>
+        <td>${pin(c, p, "iban", "fx-iban", t("fx_iban"))}</td>
+        <td>${pin(c, p, "pid", "fx-pid", t("fx_pid"))}</td>
+        <td>${pill(!!(p.paid && p.paid[ym]), late, "ptoggle", c.id, p.id)}</td>
+        <td>${pin(c, p, "comment", "", "…")}</td>
+        <td>${filesCell(c, p)}</td>
+        <td class="r">${provs.length > 1 ? `<button class="icon-btn" title="${esc(t("delete"))}" data-act="pdel" data-id="${c.id}" data-p="${p.id}">✕</button>` : ""}</td>
+      </tr>`;
+    return main + `<tr class="sub fx-sub"><td colspan="8">
+      <table class="edit fx-prov"><thead><tr><th>${esc(t("fx_provider"))}</th><th class="r">${esc(t("amount"))}</th><th>${esc(t("fx_iban"))}</th><th>${esc(t("fx_pid"))}</th>
+        <th>${esc(t("status"))} · ${esc(monthLabel(ym))}</th><th>${esc(t("comment"))}</th><th>${esc(t("fx_files"))}</th><th></th></tr></thead>
+        <tbody>${provs.map(prow).join("")}</tbody>
+        <tfoot><tr><td><button type="button" class="btn small" data-act="addp" data-id="${c.id}">${esc(t("fx_add_provider"))}</button></td>
+          <td class="r num"><b>${money(fxAmount(c))}</b></td><td colspan="6"></td></tr></tfoot></table>
+    </td></tr>`;
   }).join("");
 
   view.innerHTML = demo + head(t("tab_fixed"), t("fixed_sub"), `<button class="btn" id="fxExport">${esc(t("export"))}</button>`) +
@@ -867,16 +952,17 @@ async function renderFixed(view, demo) {
       ${card(t("total") + " · " + t("per_month"), money(total), "", "hero")}
       ${card(t("paid_this_month"), money(paid), monthLabel(ym), "good")}
       ${card(t("left_to_pay"), money(total - paid), `${unpaid.length} ${esc(t("category").toLowerCase())}`, total - paid > 0 ? "bad" : "")}
-      ${card(t("next_due"), nextDue ? esc(catName(nextDue)) : t("none"), nextDue ? `${esc(t("day"))} ${esc(nextDue.dueDay)} · ${money(catAmount(nextDue))}` : "")}
+      ${card(t("next_due"), nextDue ? esc(catName(nextDue)) : t("none"), nextDue ? `${esc(t("day"))} ${esc(nextDue.dueDay)} · ${money(fxAmount(nextDue))}` : "")}
     </div>
     <div class="panel">
-      <div class="table-wrap"><table class="edit">
-        <thead><tr><th>${esc(t("category"))}</th><th class="r">${esc(t("amount"))}</th><th>${esc(t("due_day"))}</th><th>${esc(t("status"))} · ${esc(monthLabel(ym))}</th><th>${esc(t("comment"))}</th><th></th></tr></thead>
-        <tbody>${rows || `<tr><td colspan="6" class="empty">${esc(t("no_entries"))}</td></tr>`}</tbody>
-        <tfoot><tr><td>${esc(t("total"))}</td><td class="r num">${money(total)}</td><td colspan="4"></td></tr></tfoot>
+      <div class="table-wrap"><table class="edit fx-table">
+        <thead><tr><th>${esc(t("category"))}</th><th>${esc(t("fx_provider"))}</th><th class="r">${esc(t("amount"))}</th><th>${esc(t("due_day"))}</th><th>${esc(t("status"))} · ${esc(monthLabel(ym))}</th><th>${esc(t("fx_account"))}</th><th>${esc(t("comment"))}</th><th></th></tr></thead>
+        <tbody>${rows || `<tr><td colspan="8" class="empty">${esc(t("no_entries"))}</td></tr>`}</tbody>
+        <tfoot><tr><td>${esc(t("total"))}</td><td></td><td class="r num">${money(total)}</td><td colspan="5"></td></tr></tfoot>
       </table></div>
       <form class="form-row" id="fxAdd">
         <label class="w-l">${esc(t("name"))}<input type="text" name="name" required></label>
+        <label class="w-m">${esc(t("fx_provider"))}<input type="text" name="provider"></label>
         <label class="w-s">${esc(t("amount"))}<input type="number" name="amount" step="0.01" min="0" required></label>
         <label class="w-s">${esc(t("due_day"))}<input type="number" name="dueDay" min="1" max="31"></label>
         <label>${esc(t("comment"))}<input type="text" name="comment"></label>
@@ -885,32 +971,64 @@ async function renderFixed(view, demo) {
     </div>`;
 
   const find = id => cats.find(c => c.id === id);
-  $$(".cell-input", view).forEach(inp => inp.addEventListener("change", () => {
+  const prov = (c, pid) => fxProviders(c).find(p => p.id === pid);
+  const done = c => { if (c) fxSync(c); saveData("fixed"); renderFixed(view, demo); };
+  $$(".cell-input:not(.pv-input)", view).forEach(inp => inp.addEventListener("change", () => {
     const c = find(inp.dataset.id); if (!c) return;
     const f = inp.dataset.f;
     if (f === "name") c.name = (c.key && inp.value.trim() === t(c.key)) ? "" : inp.value.trim();
-    else if (f === "amount") c.amount = n(inp.value);
     else if (f === "dueDay") c.dueDay = inp.value ? Math.min(31, Math.max(1, n(inp.value))) : "";
     else c[f] = inp.value;
-    saveData("fixed"); renderFixed(view, demo);
+    done(c);
   }));
-  $$("[data-act]", view).forEach(b => b.addEventListener("click", () => {
+  $$(".pv-input", view).forEach(inp => inp.addEventListener("change", () => {
+    const c = find(inp.dataset.id), p = c && prov(c, inp.dataset.p); if (!p) return;
+    const f = inp.dataset.pf;
+    p[f] = f === "amount" ? n(inp.value) : f === "iban" ? inp.value.trim().toUpperCase().replace(/\s+/g, "") : inp.value.trim();
+    done(c);
+  }));
+  $$("[data-act]", view).forEach(b => b.addEventListener("click", e => {
     const c = find(b.dataset.id); if (!c) return;
-    if (b.dataset.act === "toggle") { c.paid = c.paid || {}; if (c.paid[ym]) delete c.paid[ym]; else c.paid[ym] = true; }
-    if (b.dataset.act === "del") { if (!confirmDel()) return; d.categories = cats.filter(x => x.id !== c.id); }
-    saveData("fixed"); renderFixed(view, demo);
+    const act = b.dataset.act, p = b.dataset.p ? prov(c, b.dataset.p) : null;
+    if (act === "open") { if (S.fxOpen.has(c.id)) S.fxOpen.delete(c.id); else S.fxOpen.add(c.id); return renderFixed(view, demo); }
+    if (act === "toggle") { const all = fxAllPaid(c, ym); for (const x of fxProviders(c)) { x.paid = x.paid || {}; if (all) delete x.paid[ym]; else x.paid[ym] = true; } }
+    if (act === "ptoggle" && p) { p.paid = p.paid || {}; if (p.paid[ym]) delete p.paid[ym]; else p.paid[ym] = true; }
+    if (act === "addp") { fxProviders(c).push({ id: uid(), name: "", amount: 0, iban: "", pid: "", comment: "", paid: {}, files: [] }); S.fxOpen.add(c.id); }
+    if (act === "pdel" && p) { if (!confirmDel()) return; deleteFiles(p.files); c.providers = fxProviders(c).filter(x => x !== p); }
+    if (act === "del") { if (!confirmDel()) return; fxProviders(c).forEach(x => deleteFiles(x.files)); d.categories = cats.filter(x => x.id !== c.id); return done(null); }
+    if ((act === "frename" || act === "fdel") && p) {
+      const f = (p.files || []).find(x => x.id === b.dataset.f); if (!f) return;
+      if (act === "frename") { const name = prompt(t("fx_rename"), f.name); if (!name || !name.trim()) return; f.name = name.trim().slice(0, 120); }
+      else { if (!confirmDel()) return; deleteFiles([f]); p.files = p.files.filter(x => x !== f); }
+    }
+    done(c);
+  }));
+  $$("[data-up]", view).forEach(inp => inp.addEventListener("change", async () => {
+    const c = find(inp.dataset.id), p = c && prov(c, inp.dataset.up); if (!p) return;
+    const files = [...inp.files];
+    if (!files.length) return;
+    toast(t("fx_uploading"));
+    let added = 0;
+    for (const f of files) {
+      try { const r = await uploadPdf(f); (p.files = p.files || []).push({ id: r.id, name: r.name || f.name, size: r.size || f.size, at: r.at || "" }); added++; }
+      catch (err) { toast(f.name + ": " + err.message); }
+    }
+    if (added) done(c);
   }));
   $("#fxAdd", view).addEventListener("submit", e => {
     e.preventDefault();
     const f = new FormData(e.target);
-    d.categories.push({ id: uid(), key: null, name: f.get("name").trim(), amount: n(f.get("amount")),
-      dueDay: f.get("dueDay") ? n(f.get("dueDay")) : "", comment: f.get("comment") || "", paid: {}, items: [] });
-    saveData("fixed"); renderFixed(view, demo);
+    const amount = n(f.get("amount"));
+    const c = { id: uid(), key: null, name: f.get("name").trim(), amount, dueDay: f.get("dueDay") ? n(f.get("dueDay")) : "", comment: f.get("comment") || "", paid: {}, items: [],
+      providers: [{ id: uid(), name: (f.get("provider") || "").trim(), amount, iban: "", pid: "", comment: "", paid: {}, files: [] }] };
+    d.categories.push(c);
+    done(c);
   });
   $("#fxExport", view).addEventListener("click", () => {
-    const rows = [[t("category"), t("amount"), t("due_day"), t("status") + " " + monthLabel(ym), t("comment")]];
-    cats.forEach(c => rows.push([catName(c), catAmount(c), c.dueDay || "", c.paid && c.paid[ym] ? t("paid") : t("unpaid"), c.comment || ""]));
-    rows.push([t("total"), total, "", "", ""]);
+    const rows = [[t("category"), t("fx_provider"), t("amount"), t("fx_iban"), t("fx_pid"), t("due_day"), t("status") + " " + monthLabel(ym), t("comment"), t("fx_files")]];
+    cats.forEach(c => fxProviders(c).forEach(p => rows.push([catName(c), p.name || "", n(p.amount), p.iban || "", p.pid || "", c.dueDay || "",
+      p.paid && p.paid[ym] ? t("paid") : t("unpaid"), [c.comment, p.comment].filter(Boolean).join(" · "), (p.files || []).map(f => f.name).join("; ")])));
+    rows.push([t("total"), "", total, "", "", "", "", "", ""]);
     exportXlsx(`fixed-costs-${ym}.xlsx`, t("tab_fixed"), rows);
   });
 }
@@ -1343,7 +1461,7 @@ async function renderPayDetail(view, range, fresh = false) {
 async function renderMonthly(view, demo) {
   view.innerHTML = demo + `<div class="loading">${esc(t("loading"))}</div>`;
   const [r, fx, vr] = await Promise.all([loadSyrve("monthly"), loadData("fixed"), loadData("variable")]);
-  const fixedTotal = fx.categories.reduce((a, c) => a + n(c.amount), 0);
+  const fixedTotal = fx.categories.reduce((a, c) => a + fxAmount(c), 0);
   const rows = r.months.map(m => ({ ...m, ...monthProfit(m, fixedTotal, vr) }));
   const cur = rows[rows.length - 1] || { income: 0, profit: 0 };
   const prev = rows[rows.length - 2] || { income: 0 };
@@ -2396,7 +2514,13 @@ function demoApi(path, opts) {
       fixed: { categories: [
         ["rent", 4500, 1], ["utilities", 1200, 10], ["internet", 90, 15], ["salaries", 18500, 5],
         ["program", 350, 20], ["cleaning", 600, 28], ["outsourcing", 800, 25],
-      ].map(([k, a, dd], i) => ({ id: "f" + i, key: k, name: "", amount: a, dueDay: dd, comment: "", paid: i < 3 ? { [ymNow()]: true } : {}, items: [] })) },
+      ].map(([k, a, dd], i) => ({ id: "f" + i, key: k, name: "", amount: a, dueDay: dd, comment: "", paid: i < 3 ? { [ymNow()]: true } : {}, items: [],
+        ...(k === "salaries" ? { providers: [
+          { id: "p1", name: "გიორგი ბერიძე", amount: 7000, iban: "GE00TB0000000000000001", pid: "01001010101", comment: "მზარეული", paid: { [ymNow()]: true }, files: [{ id: "demo1", name: "ხელშეკრულება.pdf", size: 182000, at: "" }] },
+          { id: "p2", name: "ნინო კაპანაძე", amount: 6500, iban: "GE00BG0000000000000002", pid: "01001020202", comment: "", paid: {}, files: [] },
+          { id: "p3", name: "შპს კლინ", amount: 5000, iban: "", pid: "405000111", comment: "", paid: {}, files: [] }] } : {}),
+        ...(k === "rent" ? { providers: [{ id: "p4", name: "შპს ქონება", amount: 4500, iban: "GE00BG0000000000000003", pid: "405111222", comment: "", paid: { [ymNow()]: true },
+          files: [{ id: "demo2", name: "იჯარა 2026.pdf", size: 2400000, at: "" }] }] } : {}) })) },
       variable: { entries: [
         { id: "v1", date: todayISO(), type: "goods", name: "Flour 00, 50kg", amount: 310, comment: "" },
         { id: "v2", date: todayISO(), type: "jars", name: "Pesto jars 250ml ×200", amount: 180, comment: "" },
