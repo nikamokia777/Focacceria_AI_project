@@ -286,6 +286,18 @@
     .chip-x { border: 0; background: #f0eee9; color: var(--muted); width: 20px; height: 20px; border-radius: 50%; font-size: 11px; line-height: 1; padding: 0; }
     .chip-x:hover { background: #fde4e2; color: var(--red); }
     @media (max-width: 700px) { .rs-sum { grid-template-columns: 1fr; } }
+    /* semi-finished goods */
+    .table-card .table.semi-table { min-width: 860px; }
+    .semi-recipe { position: sticky; left: 16px; max-width: min(1200px, calc(100vw - 72px)); }
+    .semi-recipe.nested { position: static; max-width: none; margin: 4px 0 6px 18px; border-left: 3px solid var(--line); padding-left: 10px; }
+    .semi-lines { min-width: 1080px; }
+    .semi-lines th { white-space: nowrap; font-size: 11px; }
+    .semi-lines .semi-has { cursor: pointer; }
+    .semi-lines .semi-has:hover td { background: #faf9f6; }
+    .semi-lines tfoot td { background: var(--head); border-top: 1px solid var(--line); }
+    .semi-info { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 10px; color: var(--muted); }
+    .semi-info b { color: var(--dark); font-weight: 600; }
+    .semi-subhead { margin: 2px 0 4px; }
     /* report: stock usage */
     .report-days { flex-wrap: wrap; gap: 8px; }
     .table-card .table.usage-table { min-width: 860px; }

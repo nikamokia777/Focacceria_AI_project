@@ -10,7 +10,7 @@ const T = {
     appSub: "PriceCheck",
     navMain: "მთავარი",
     navDashboard: "დეშბორდი",
-    tabs: { products: "პროდუქტები", distributors: "დისტრიბუცია", bazaar: "ბაზარი", orders: "შეკვეთები", storage: "საწყობი", report: "რეპორტი", mistakes: "შეცდომები", debts: "ვალები", history: "ისტორია" },
+    tabs: { products: "პროდუქტები", semi: "ნახევარფაბრიკატები", distributors: "დისტრიბუცია", bazaar: "ბაზარი", orders: "შეკვეთები", storage: "საწყობი", report: "რეპორტი", mistakes: "შეცდომები", debts: "ვალები", history: "ისტორია" },
     sync: { ok: "✓ სინქრ.", saving: "ინახება…", error: "⚠ კავშირი" },
     search: "ძებნა…",
     searchProduct: "პროდუქტის ძებნა…",
@@ -162,6 +162,20 @@ const T = {
         add: "+ პროდუქტი", remove: "მოხსნა", noCode: "კოდი არ აქვს",
       },
     },
+    semi: {
+      search: "ნახევარფაბრიკატის ძებნა…", kg: "კგ", semiTag: "ნ/ფ", total: "სულ",
+      kpi: { items: "ნახევარფაბრიკატი", withRecipe: "რეცეპტით", pending: "ფასები იკითხება" },
+      pendingNote: "Syrve-დან თვითღირებულებები ნაწილ-ნაწილ იკითხება", error: "Syrve-დან მონაცემი ვერ მივიღე: ",
+      col: { name: "ნახევარფაბრიკატი", unit: "ერთ.", norm: "ნორმა", output: "სულ გამოსავალი", recipeCost: "რეცეპტის თვითღირებულება", perUnitRow: "1 ერთეულზე", perKgRow: "1 კგ-ზე",
+        sku: "SKU", product: "პროდუქტი", gross: "ბრუტო (ერთ.)", grossKg: "ბრუტო, კგ", cold: "ცივი დამუშ. დანაკარგი", netKg: "ნეტო, კგ", heat: "თერმ. დამუშ. დანაკარგი",
+        outKg: "გამოსავალი, კგ", cost: "თვითღირ., ₾", perUnit: "ფასი ერთეულზე", perKg: "ფასი 1 კგ-ზე" },
+      norm: "ნორმა", output: "სულ გამოსავალი", writeoff: "ჩამოწერის მეთოდი", cost: "თვითღირებულება", validFrom: "რეცეპტი მოქმედებს",
+      writeoffNames: { ingredients: "ინგრედიენტების ჩამოწერა", product: "თავად ნახევარფაბრიკატის ჩამოწერა" },
+      subOf: (name, out, unit) => `${name} — რეცეპტი ${out} ${unit}-ზე`,
+      noRecipe: "რეცეპტი არ აქვს", noRecipeLong: "Syrve-ში ამ ნახევარფაბრიკატს დღეს მოქმედი რეცეპტი არ აქვს.",
+      empty: "ნახევარფაბრიკატი არ მოიძებნა",
+      note: "Syrve-დან: ნახევარფაბრიკატები და მათი დღეს მოქმედი რეცეპტები, Syrve-ის თვითღირებულებით (როგორც მენიუში). დააჭირეთ — რეცეპტი; ▸ ინგრედიენტზე — მისი რეცეპტი.",
+    },
     report: {
       title: "საქონლის ხარჯი",
       presets: { today: "დღეს", yesterday: "გუშინ", week: "ეს კვირა", month: "ეს თვე", lastMonth: "წინა თვე" },
@@ -188,7 +202,7 @@ const T = {
     appSub: "PriceCheck",
     navMain: "Main",
     navDashboard: "Dashboard",
-    tabs: { products: "Products", distributors: "Distributors", bazaar: "Bazaar", orders: "Orders", storage: "Storage", report: "Report", mistakes: "Mistakes", debts: "Debts", history: "History" },
+    tabs: { products: "Products", semi: "Semi-finished", distributors: "Distributors", bazaar: "Bazaar", orders: "Orders", storage: "Storage", report: "Report", mistakes: "Mistakes", debts: "Debts", history: "History" },
     sync: { ok: "✓ Synced", saving: "Saving…", error: "⚠ Offline" },
     search: "Search…",
     searchProduct: "Search products…",
@@ -334,6 +348,20 @@ const T = {
         add: "+ product", remove: "Remove", noCode: "no code",
       },
     },
+    semi: {
+      search: "Search semi-finished…", kg: "kg", semiTag: "semi", total: "Total",
+      kpi: { items: "Semi-finished goods", withRecipe: "With a recipe", pending: "Prices being read" },
+      pendingNote: "Syrve cost prices are read a batch at a time", error: "Could not get data from Syrve: ",
+      col: { name: "Semi-finished good", unit: "Unit", norm: "Usage norm", output: "Total output", recipeCost: "Recipe cost", perUnitRow: "Per unit", perKgRow: "Per kg",
+        sku: "SKU", product: "Product", gross: "Gross (unit)", grossKg: "Gross, kg", cold: "Cold loss", netKg: "Net, kg", heat: "Heat loss",
+        outKg: "Output, kg", cost: "Cost, ₾", perUnit: "Price per unit", perKg: "Price per kg" },
+      norm: "Usage norm", output: "Total output", writeoff: "Write-off method", cost: "Cost", validFrom: "Recipe valid from",
+      writeoffNames: { ingredients: "Write off ingredients", product: "Write off the semi-finished good" },
+      subOf: (name, out, unit) => `${name} — recipe for ${out} ${unit}`,
+      noRecipe: "no recipe", noRecipeLong: "This semi-finished good has no recipe valid today in Syrve.",
+      empty: "No semi-finished goods found",
+      note: "From Syrve: semi-finished goods and their recipes valid today, at Syrve's cost prices (as in the Menu). Click a row for its recipe; ▸ on an ingredient opens its own recipe.",
+    },
     report: {
       title: "Stock usage",
       presets: { today: "Today", yesterday: "Yesterday", week: "This week", month: "This month", lastMonth: "Last month" },
@@ -358,7 +386,7 @@ const T = {
   },
 };
 
-const TABS = ["products", "distributors", "bazaar", "orders", "storage", "report", "mistakes", "debts", "history"];
+const TABS = ["products", "semi", "distributors", "bazaar", "orders", "storage", "report", "mistakes", "debts", "history"];
 
 // ── Categories ───────────────────────────────────────────────────────────────
 
@@ -1010,6 +1038,156 @@ function DebtsTab({ t }) {
       <div className="strong big">{t.debtsTitle}</div>
       <div className="muted">{t.debtsSoon}</div>
     </div>
+  );
+}
+
+// ── Semi-finished goods (Syrve recipes) ──────────────────────────────────────
+
+const fmtQ = (v, d = 4) => (v === null || v === undefined ? "—" : Number(v).toFixed(d));
+const WRITEOFF = { ASSEMBLE: "ingredients", WRITEOFF_INGREDIENTS: "ingredients", INGREDIENTS: "ingredients", DIRECT: "product", WRITEOFF_PRODUCT: "product", PRODUCT: "product" };
+
+// One recipe card, like Syrve's „Recipe“ tab; a semi-finished ingredient opens its own card underneath.
+function SemiRecipe({ t, item, byId, depth = 0 }) {
+  const s = t.semi;
+  const [open, setOpen] = useState({});
+  const wo = WRITEOFF[String(item.writeoff || "").toUpperCase()];
+  return (
+    <div className={"semi-recipe" + (depth ? " nested" : "")}>
+      <div className="table-scroll">
+        <table className="table mini semi-lines">
+          <thead><tr>
+            <th className="r">№</th><th>{s.col.sku}</th><th>{s.col.product}</th><th>{s.col.unit}</th>
+            <th className="r">{s.col.gross}</th><th className="r">{s.col.grossKg}</th><th className="r">{s.col.cold}</th>
+            <th className="r">{s.col.netKg}</th><th className="r">{s.col.heat}</th><th className="r">{s.col.outKg}</th>
+            <th className="r">{s.col.cost}</th><th className="r">{s.col.perUnit}</th><th className="r">{s.col.perKg}</th>
+          </tr></thead>
+          <tbody>
+            {item.lines.flatMap((l) => {
+              const sub = l.semi && byId.get(l.id);
+              const isOpen = !!open[l.n];
+              return [
+                <tr key={l.n} className={sub ? "semi-has" : ""} onClick={sub ? () => setOpen({ ...open, [l.n]: !isOpen }) : undefined}>
+                  <td className="r muted mono">{l.n}</td><td className="muted mono small">{l.sku || "—"}</td>
+                  <td className="strong">{sub && <span className="caret">{isOpen ? "▾" : "▸"}</span>}{l.name}{l.semi && <span className="tag">{s.semiTag}</span>}</td>
+                  <td className="muted">{l.unit}</td>
+                  <td className="r mono">{fmtQ(l.gross, 3)}</td><td className="r mono">{fmtQ(l.grossKg)}</td><td className="r mono">{fmtQ(l.coldPct, 2)}%</td>
+                  <td className="r mono">{fmtQ(l.netKg)}</td><td className="r mono">{fmtQ(l.heatPct, 2)}%</td><td className="r mono">{fmtQ(l.outKg)}</td>
+                  <td className="r mono">{l.cost === null ? "—" : l.cost.toFixed(2)}</td><td className="r mono">{l.unitCost === null ? "—" : l.unitCost.toFixed(2)}</td>
+                  <td className="r mono">{l.perKg === null ? "—" : l.perKg.toFixed(2)}</td>
+                </tr>,
+                sub && isOpen && (
+                  <tr key={l.n + ":sub"} className="sub"><td colSpan={13}>
+                    <div className="muted small semi-subhead">{s.subOf(sub.name, qtyStr(sub.out), sub.unit)}</div>
+                    <SemiRecipe t={t} item={sub} byId={byId} depth={depth + 1} />
+                  </td></tr>
+                ),
+              ];
+            })}
+          </tbody>
+          <tfoot><tr>
+            <td colSpan={5} className="strong">{s.total}</td>
+            <td className="r mono strong">{fmtQ(item.grossKg)}</td><td></td><td className="r mono strong">{fmtQ(item.netKg)}</td><td></td>
+            <td className="r mono strong">{fmtQ(item.outKg)}</td><td className="r mono strong">{item.cost === null ? "—" : item.cost.toFixed(2)}</td><td></td><td></td>
+          </tr></tfoot>
+        </table>
+      </div>
+      {depth === 0 && (
+        <div className="semi-info small">
+          <span>{s.norm}: <b>{qtyStr(item.out)} {item.unit}</b></span>
+          <span>{s.output}: <b>{fmtQ(item.outKg)} {s.kg}</b></span>
+          <span>{s.writeoff}: <b>{wo ? s.writeoffNames[wo] : item.writeoff || "—"}</b></span>
+          <span>{s.cost}: <b>{item.cost === null ? "—" : item.cost.toFixed(2) + " ₾"}</b></span>
+          {item.from && <span>{s.validFrom}: <b>{item.from.split("-").reverse().join(".")}</b></span>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SemiTab({ t, guard }) {
+  const s = t.semi;
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState("");
+  const [sort, setSort] = useState({ key: "name", dir: 1 });
+  const seq = useRef(0);
+
+  const load = useCallback(async (fresh, tries = 0, last = null) => {
+    const n = ++seq.current;
+    setBusy(true);
+    try {
+      const r = await guard(() => api("/api/semi" + (fresh ? "?fresh=1" : "")));
+      if (n !== seq.current) return;
+      setData(r); setErr(""); setBusy(false);
+      // Syrve's cost prices come a batch at a time: ask again while some are missing and it is moving
+      if (r.pending > 0 && tries < 8 && r.pending !== last) setTimeout(() => { if (n === seq.current) load(false, tries + 1, r.pending); }, 1500);
+    } catch (e) { if (n === seq.current) { setErr(e.message); setBusy(false); } }
+  }, [guard]);
+  useEffect(() => { load(false); }, [load]);
+
+  if (!data) return <div className="card">{err ? <div className="empty error-text">{s.error}{err}</div> : <Empty>{t.loading}</Empty>}</div>;
+
+  const byId = new Map(data.items.map((i) => [i.id, i]));
+  const qn = norm(q);
+  const val = (i, k) => (k === "name" ? i.name : i[k] ?? -1);
+  const rows = data.items.filter((i) => !qn || norm(i.name).includes(qn) || norm(i.sku).includes(qn))
+    .sort((a, b) => { const x = val(a, sort.key), y = val(b, sort.key); return (typeof x === "string" ? x.localeCompare(y) : x - y) * sort.dir || a.name.localeCompare(b.name); });
+  const head = (key, label, right) => (
+    <th className={(right ? "r " : "") + "sortable" + (sort.key === key ? " on" : "")} onClick={() => setSort(sort.key === key ? { key, dir: -sort.dir } : { key, dir: key === "name" ? 1 : -1 })}>
+      {label}<span className="sort-mark">{sort.key === key ? (sort.dir < 0 ? " ▼" : " ▲") : ""}</span>
+    </th>
+  );
+  const errors = Object.values(data.errors || {}).filter(Boolean).join(" · ");
+  const withRecipe = data.items.filter((i) => !i.noRecipe).length;
+
+  return (
+    <>
+      <div className="kpis">
+        <div className="card kpi"><div className="kpi-label">{s.kpi.items}</div><div className="kpi-value">{data.items.length}</div></div>
+        <div className="card kpi"><div className="kpi-label">{s.kpi.withRecipe}</div><div className="kpi-value">{withRecipe}</div></div>
+        <div className="card kpi"><div className="kpi-label">{s.kpi.pending}</div><div className="kpi-value">{data.pending ? data.pending : "✓"}</div>
+          {data.pending > 0 && <div className="muted small">{s.pendingNote}</div>}</div>
+      </div>
+      {errors && <div className="card notice error-text">{s.error}{errors}</div>}
+      <div className="card table-card">
+        <div className="toolbar inner">
+          <input className="input grow" placeholder={s.search} value={q} onChange={(e) => setQ(e.target.value)} />
+          <button className="btn-outline" disabled={busy} onClick={() => load(true)}>{t.stock.refresh}</button>
+        </div>
+        <div className="table-scroll">
+          <table className="table usage-table semi-table">
+            <thead><tr>
+              <th className="r">#</th>{head("name", s.col.name)}<th>{s.col.unit}</th>
+              {head("out", s.col.norm, true)}{head("outKg", s.col.output, true)}{head("cost", s.col.recipeCost, true)}{head("perUnit", s.col.perUnitRow, true)}{head("perKg", s.col.perKgRow, true)}
+            </tr></thead>
+            <tbody>
+              {rows.flatMap((i, k) => [
+                <tr key={i.id} className={"usage-row" + (open === i.id ? " row-open" : "")} onClick={() => setOpen(open === i.id ? "" : i.id)}>
+                  <td className="r muted mono">{k + 1}</td>
+                  <td className="strong"><span className="caret">{open === i.id ? "▾" : "▸"}</span>{i.name}{i.sku && <span className="muted small"> · {i.sku}</span>}
+                    {i.noRecipe && <span className="tag">{s.noRecipe}</span>}</td>
+                  <td className="muted">{i.unit}</td>
+                  <td className="r mono">{i.out === null ? "—" : qtyStr(i.out)}</td>
+                  <td className="r mono">{i.outKg === undefined ? "—" : fmtQ(i.outKg) + " " + s.kg}</td>
+                  <td className="r mono strong">{i.cost === null || i.cost === undefined ? "—" : money(i.cost)}</td>
+                  <td className="r mono">{i.perUnit === null || i.perUnit === undefined ? "—" : money(i.perUnit)}</td>
+                  <td className="r mono">{i.perKg === null || i.perKg === undefined ? "—" : money(i.perKg)}</td>
+                </tr>,
+                open === i.id && (
+                  <tr key={i.id + ":r"} className="sub"><td colSpan={8}>
+                    {i.noRecipe ? <div className="muted small">{s.noRecipeLong}</div> : <SemiRecipe t={t} item={i} byId={byId} />}
+                  </td></tr>
+                ),
+              ])}
+            </tbody>
+          </table>
+        </div>
+        {!rows.length && <Empty>{s.empty}</Empty>}
+        <div className="muted small table-foot">{s.note}</div>
+      </div>
+    </>
   );
 }
 
@@ -1897,6 +2075,7 @@ function App() {
         {!loaded ? <div className="card"><Empty>{t.loading}</Empty></div> : (
           <>
             {tab === "products" && <ProductsTab t={t} lang={lang} products={products} onEdit={(p) => setModal({ ...p })} onAdd={newProduct} />}
+            {tab === "semi" && <SemiTab t={t} guard={guard} />}
             {tab === "distributors" && <DistributorsTab t={t} products={products} />}
             {tab === "bazaar" && <BazaarTab t={t} lang={lang} products={products} onEdit={(p) => setModal({ ...p })} onAdd={newProduct} />}
             {tab === "orders" && <OrdersTab t={t} lang={lang} products={products} order={order} orderOps={orderOps} />}

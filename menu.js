@@ -129,7 +129,7 @@ function entryRows(xml) {
 // read next (it is asked again after every batch, so a list can stop as soon as it has what it needs);
 // products read within COST_TTL are skipped unless in `forceIds`. At most `budget` reports per call.
 // Returns lookups: unit(id) = cost of one unit; dish(id) = Syrve's total recipe cost.
-async function syrveCosts(env, base, pick, budget, forceIds = []) {
+export async function syrveCosts(env, base, pick, budget, forceIds = []) {
   const store = (await env.STORE.get(COSTS_KEY, "json")) || { unit: {}, dish: {} };
   const force = new Set(forceIds);
   const done = new Set();
@@ -167,7 +167,7 @@ async function syrveCosts(env, base, pick, budget, forceIds = []) {
 
 // Cost of one unit of a product: Syrve's cost price, or, when Syrve gives none (0 for a semi-finished
 // product), the sum of its recipe's ingredients × their cost prices — the same arithmetic as the card.
-function unitCost(base, costs, pid, path = new Set()) {
+export function unitCost(base, costs, pid, path = new Set()) {
   const u = costs.unit(pid);
   const chart = u ? null : recipeOf(base, pid, path);
   if (!chart) return { cost: u, partial: false };

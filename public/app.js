@@ -13,6 +13,7 @@ const T = {
     navDashboard: "დეშბორდი",
     tabs: {
       products: "პროდუქტები",
+      semi: "ნახევარფაბრიკატები",
       distributors: "დისტრიბუცია",
       bazaar: "ბაზარი",
       orders: "შეკვეთები",
@@ -276,6 +277,53 @@ const T = {
         noCode: "კოდი არ აქვს"
       }
     },
+    semi: {
+      search: "ნახევარფაბრიკატის ძებნა…",
+      kg: "კგ",
+      semiTag: "ნ/ფ",
+      total: "სულ",
+      kpi: {
+        items: "ნახევარფაბრიკატი",
+        withRecipe: "რეცეპტით",
+        pending: "ფასები იკითხება"
+      },
+      pendingNote: "Syrve-დან თვითღირებულებები ნაწილ-ნაწილ იკითხება",
+      error: "Syrve-დან მონაცემი ვერ მივიღე: ",
+      col: {
+        name: "ნახევარფაბრიკატი",
+        unit: "ერთ.",
+        norm: "ნორმა",
+        output: "სულ გამოსავალი",
+        recipeCost: "რეცეპტის თვითღირებულება",
+        perUnitRow: "1 ერთეულზე",
+        perKgRow: "1 კგ-ზე",
+        sku: "SKU",
+        product: "პროდუქტი",
+        gross: "ბრუტო (ერთ.)",
+        grossKg: "ბრუტო, კგ",
+        cold: "ცივი დამუშ. დანაკარგი",
+        netKg: "ნეტო, კგ",
+        heat: "თერმ. დამუშ. დანაკარგი",
+        outKg: "გამოსავალი, კგ",
+        cost: "თვითღირ., ₾",
+        perUnit: "ფასი ერთეულზე",
+        perKg: "ფასი 1 კგ-ზე"
+      },
+      norm: "ნორმა",
+      output: "სულ გამოსავალი",
+      writeoff: "ჩამოწერის მეთოდი",
+      cost: "თვითღირებულება",
+      validFrom: "რეცეპტი მოქმედებს",
+      writeoffNames: {
+        ingredients: "ინგრედიენტების ჩამოწერა",
+        product: "თავად ნახევარფაბრიკატის ჩამოწერა"
+      },
+      subOf: (name, out, unit) => `${name} — რეცეპტი ${out} ${unit}-ზე`,
+      noRecipe: "რეცეპტი არ აქვს",
+      noRecipeLong: "Syrve-ში ამ ნახევარფაბრიკატს დღეს მოქმედი რეცეპტი არ აქვს.",
+      empty: "ნახევარფაბრიკატი არ მოიძებნა",
+      note: "Syrve-დან: ნახევარფაბრიკატები და მათი დღეს მოქმედი რეცეპტები, Syrve-ის თვითღირებულებით (როგორც მენიუში). დააჭირეთ — რეცეპტი; ▸ ინგრედიენტზე — მისი რეცეპტი."
+    },
     report: {
       title: "საქონლის ხარჯი",
       presets: {
@@ -353,6 +401,7 @@ const T = {
     navDashboard: "Dashboard",
     tabs: {
       products: "Products",
+      semi: "Semi-finished",
       distributors: "Distributors",
       bazaar: "Bazaar",
       orders: "Orders",
@@ -616,6 +665,53 @@ const T = {
         noCode: "no code"
       }
     },
+    semi: {
+      search: "Search semi-finished…",
+      kg: "kg",
+      semiTag: "semi",
+      total: "Total",
+      kpi: {
+        items: "Semi-finished goods",
+        withRecipe: "With a recipe",
+        pending: "Prices being read"
+      },
+      pendingNote: "Syrve cost prices are read a batch at a time",
+      error: "Could not get data from Syrve: ",
+      col: {
+        name: "Semi-finished good",
+        unit: "Unit",
+        norm: "Usage norm",
+        output: "Total output",
+        recipeCost: "Recipe cost",
+        perUnitRow: "Per unit",
+        perKgRow: "Per kg",
+        sku: "SKU",
+        product: "Product",
+        gross: "Gross (unit)",
+        grossKg: "Gross, kg",
+        cold: "Cold loss",
+        netKg: "Net, kg",
+        heat: "Heat loss",
+        outKg: "Output, kg",
+        cost: "Cost, ₾",
+        perUnit: "Price per unit",
+        perKg: "Price per kg"
+      },
+      norm: "Usage norm",
+      output: "Total output",
+      writeoff: "Write-off method",
+      cost: "Cost",
+      validFrom: "Recipe valid from",
+      writeoffNames: {
+        ingredients: "Write off ingredients",
+        product: "Write off the semi-finished good"
+      },
+      subOf: (name, out, unit) => `${name} — recipe for ${out} ${unit}`,
+      noRecipe: "no recipe",
+      noRecipeLong: "This semi-finished good has no recipe valid today in Syrve.",
+      empty: "No semi-finished goods found",
+      note: "From Syrve: semi-finished goods and their recipes valid today, at Syrve's cost prices (as in the Menu). Click a row for its recipe; ▸ on an ingredient opens its own recipe."
+    },
     report: {
       title: "Stock usage",
       presets: {
@@ -688,7 +784,7 @@ const T = {
     }
   }
 };
-const TABS = ["products", "distributors", "bazaar", "orders", "storage", "report", "mistakes", "debts", "history"];
+const TABS = ["products", "semi", "distributors", "bazaar", "orders", "storage", "report", "mistakes", "debts", "history"];
 const CATEGORIES = ["ხორცეული", "ყველი", "ზეთი", "პასტა", "ბოსტნეული", "რძის პროდუქტი", "ყავა", "თხილეული", "გაყინული", "სხვა"];
 const CAT_EN = {
   "ხორცეული": "Meat",
@@ -1574,6 +1670,266 @@ function DebtsTab({
   }, t.debtsTitle), React.createElement("div", {
     className: "muted"
   }, t.debtsSoon));
+}
+const fmtQ = (v, d = 4) => v === null || v === undefined ? "—" : Number(v).toFixed(d);
+const WRITEOFF = {
+  ASSEMBLE: "ingredients",
+  WRITEOFF_INGREDIENTS: "ingredients",
+  INGREDIENTS: "ingredients",
+  DIRECT: "product",
+  WRITEOFF_PRODUCT: "product",
+  PRODUCT: "product"
+};
+function SemiRecipe({
+  t,
+  item,
+  byId,
+  depth = 0
+}) {
+  const s = t.semi;
+  const [open, setOpen] = useState({});
+  const wo = WRITEOFF[String(item.writeoff || "").toUpperCase()];
+  return React.createElement("div", {
+    className: "semi-recipe" + (depth ? " nested" : "")
+  }, React.createElement("div", {
+    className: "table-scroll"
+  }, React.createElement("table", {
+    className: "table mini semi-lines"
+  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", {
+    className: "r"
+  }, "№"), React.createElement("th", null, s.col.sku), React.createElement("th", null, s.col.product), React.createElement("th", null, s.col.unit), React.createElement("th", {
+    className: "r"
+  }, s.col.gross), React.createElement("th", {
+    className: "r"
+  }, s.col.grossKg), React.createElement("th", {
+    className: "r"
+  }, s.col.cold), React.createElement("th", {
+    className: "r"
+  }, s.col.netKg), React.createElement("th", {
+    className: "r"
+  }, s.col.heat), React.createElement("th", {
+    className: "r"
+  }, s.col.outKg), React.createElement("th", {
+    className: "r"
+  }, s.col.cost), React.createElement("th", {
+    className: "r"
+  }, s.col.perUnit), React.createElement("th", {
+    className: "r"
+  }, s.col.perKg))), React.createElement("tbody", null, item.lines.flatMap(l => {
+    const sub = l.semi && byId.get(l.id);
+    const isOpen = !!open[l.n];
+    return [React.createElement("tr", {
+      key: l.n,
+      className: sub ? "semi-has" : "",
+      onClick: sub ? () => setOpen({
+        ...open,
+        [l.n]: !isOpen
+      }) : undefined
+    }, React.createElement("td", {
+      className: "r muted mono"
+    }, l.n), React.createElement("td", {
+      className: "muted mono small"
+    }, l.sku || "—"), React.createElement("td", {
+      className: "strong"
+    }, sub && React.createElement("span", {
+      className: "caret"
+    }, isOpen ? "▾" : "▸"), l.name, l.semi && React.createElement("span", {
+      className: "tag"
+    }, s.semiTag)), React.createElement("td", {
+      className: "muted"
+    }, l.unit), React.createElement("td", {
+      className: "r mono"
+    }, fmtQ(l.gross, 3)), React.createElement("td", {
+      className: "r mono"
+    }, fmtQ(l.grossKg)), React.createElement("td", {
+      className: "r mono"
+    }, fmtQ(l.coldPct, 2), "%"), React.createElement("td", {
+      className: "r mono"
+    }, fmtQ(l.netKg)), React.createElement("td", {
+      className: "r mono"
+    }, fmtQ(l.heatPct, 2), "%"), React.createElement("td", {
+      className: "r mono"
+    }, fmtQ(l.outKg)), React.createElement("td", {
+      className: "r mono"
+    }, l.cost === null ? "—" : l.cost.toFixed(2)), React.createElement("td", {
+      className: "r mono"
+    }, l.unitCost === null ? "—" : l.unitCost.toFixed(2)), React.createElement("td", {
+      className: "r mono"
+    }, l.perKg === null ? "—" : l.perKg.toFixed(2))), sub && isOpen && React.createElement("tr", {
+      key: l.n + ":sub",
+      className: "sub"
+    }, React.createElement("td", {
+      colSpan: 13
+    }, React.createElement("div", {
+      className: "muted small semi-subhead"
+    }, s.subOf(sub.name, qtyStr(sub.out), sub.unit)), React.createElement(SemiRecipe, {
+      t: t,
+      item: sub,
+      byId: byId,
+      depth: depth + 1
+    })))];
+  })), React.createElement("tfoot", null, React.createElement("tr", null, React.createElement("td", {
+    colSpan: 5,
+    className: "strong"
+  }, s.total), React.createElement("td", {
+    className: "r mono strong"
+  }, fmtQ(item.grossKg)), React.createElement("td", null), React.createElement("td", {
+    className: "r mono strong"
+  }, fmtQ(item.netKg)), React.createElement("td", null), React.createElement("td", {
+    className: "r mono strong"
+  }, fmtQ(item.outKg)), React.createElement("td", {
+    className: "r mono strong"
+  }, item.cost === null ? "—" : item.cost.toFixed(2)), React.createElement("td", null), React.createElement("td", null))))), depth === 0 && React.createElement("div", {
+    className: "semi-info small"
+  }, React.createElement("span", null, s.norm, ": ", React.createElement("b", null, qtyStr(item.out), " ", item.unit)), React.createElement("span", null, s.output, ": ", React.createElement("b", null, fmtQ(item.outKg), " ", s.kg)), React.createElement("span", null, s.writeoff, ": ", React.createElement("b", null, wo ? s.writeoffNames[wo] : item.writeoff || "—")), React.createElement("span", null, s.cost, ": ", React.createElement("b", null, item.cost === null ? "—" : item.cost.toFixed(2) + " ₾")), item.from && React.createElement("span", null, s.validFrom, ": ", React.createElement("b", null, item.from.split("-").reverse().join(".")))));
+}
+function SemiTab({
+  t,
+  guard
+}) {
+  const s = t.semi;
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState("");
+  const [sort, setSort] = useState({
+    key: "name",
+    dir: 1
+  });
+  const seq = useRef(0);
+  const load = useCallback(async (fresh, tries = 0, last = null) => {
+    const n = ++seq.current;
+    setBusy(true);
+    try {
+      const r = await guard(() => api("/api/semi" + (fresh ? "?fresh=1" : "")));
+      if (n !== seq.current) return;
+      setData(r);
+      setErr("");
+      setBusy(false);
+      if (r.pending > 0 && tries < 8 && r.pending !== last) setTimeout(() => {
+        if (n === seq.current) load(false, tries + 1, r.pending);
+      }, 1500);
+    } catch (e) {
+      if (n === seq.current) {
+        setErr(e.message);
+        setBusy(false);
+      }
+    }
+  }, [guard]);
+  useEffect(() => {
+    load(false);
+  }, [load]);
+  if (!data) return React.createElement("div", {
+    className: "card"
+  }, err ? React.createElement("div", {
+    className: "empty error-text"
+  }, s.error, err) : React.createElement(Empty, null, t.loading));
+  const byId = new Map(data.items.map(i => [i.id, i]));
+  const qn = norm(q);
+  const val = (i, k) => k === "name" ? i.name : i[k] ?? -1;
+  const rows = data.items.filter(i => !qn || norm(i.name).includes(qn) || norm(i.sku).includes(qn)).sort((a, b) => {
+    const x = val(a, sort.key),
+      y = val(b, sort.key);
+    return (typeof x === "string" ? x.localeCompare(y) : x - y) * sort.dir || a.name.localeCompare(b.name);
+  });
+  const head = (key, label, right) => React.createElement("th", {
+    className: (right ? "r " : "") + "sortable" + (sort.key === key ? " on" : ""),
+    onClick: () => setSort(sort.key === key ? {
+      key,
+      dir: -sort.dir
+    } : {
+      key,
+      dir: key === "name" ? 1 : -1
+    })
+  }, label, React.createElement("span", {
+    className: "sort-mark"
+  }, sort.key === key ? sort.dir < 0 ? " ▼" : " ▲" : ""));
+  const errors = Object.values(data.errors || {}).filter(Boolean).join(" · ");
+  const withRecipe = data.items.filter(i => !i.noRecipe).length;
+  return React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "kpis"
+  }, React.createElement("div", {
+    className: "card kpi"
+  }, React.createElement("div", {
+    className: "kpi-label"
+  }, s.kpi.items), React.createElement("div", {
+    className: "kpi-value"
+  }, data.items.length)), React.createElement("div", {
+    className: "card kpi"
+  }, React.createElement("div", {
+    className: "kpi-label"
+  }, s.kpi.withRecipe), React.createElement("div", {
+    className: "kpi-value"
+  }, withRecipe)), React.createElement("div", {
+    className: "card kpi"
+  }, React.createElement("div", {
+    className: "kpi-label"
+  }, s.kpi.pending), React.createElement("div", {
+    className: "kpi-value"
+  }, data.pending ? data.pending : "✓"), data.pending > 0 && React.createElement("div", {
+    className: "muted small"
+  }, s.pendingNote))), errors && React.createElement("div", {
+    className: "card notice error-text"
+  }, s.error, errors), React.createElement("div", {
+    className: "card table-card"
+  }, React.createElement("div", {
+    className: "toolbar inner"
+  }, React.createElement("input", {
+    className: "input grow",
+    placeholder: s.search,
+    value: q,
+    onChange: e => setQ(e.target.value)
+  }), React.createElement("button", {
+    className: "btn-outline",
+    disabled: busy,
+    onClick: () => load(true)
+  }, t.stock.refresh)), React.createElement("div", {
+    className: "table-scroll"
+  }, React.createElement("table", {
+    className: "table usage-table semi-table"
+  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", {
+    className: "r"
+  }, "#"), head("name", s.col.name), React.createElement("th", null, s.col.unit), head("out", s.col.norm, true), head("outKg", s.col.output, true), head("cost", s.col.recipeCost, true), head("perUnit", s.col.perUnitRow, true), head("perKg", s.col.perKgRow, true))), React.createElement("tbody", null, rows.flatMap((i, k) => [React.createElement("tr", {
+    key: i.id,
+    className: "usage-row" + (open === i.id ? " row-open" : ""),
+    onClick: () => setOpen(open === i.id ? "" : i.id)
+  }, React.createElement("td", {
+    className: "r muted mono"
+  }, k + 1), React.createElement("td", {
+    className: "strong"
+  }, React.createElement("span", {
+    className: "caret"
+  }, open === i.id ? "▾" : "▸"), i.name, i.sku && React.createElement("span", {
+    className: "muted small"
+  }, " · ", i.sku), i.noRecipe && React.createElement("span", {
+    className: "tag"
+  }, s.noRecipe)), React.createElement("td", {
+    className: "muted"
+  }, i.unit), React.createElement("td", {
+    className: "r mono"
+  }, i.out === null ? "—" : qtyStr(i.out)), React.createElement("td", {
+    className: "r mono"
+  }, i.outKg === undefined ? "—" : fmtQ(i.outKg) + " " + s.kg), React.createElement("td", {
+    className: "r mono strong"
+  }, i.cost === null || i.cost === undefined ? "—" : money(i.cost)), React.createElement("td", {
+    className: "r mono"
+  }, i.perUnit === null || i.perUnit === undefined ? "—" : money(i.perUnit)), React.createElement("td", {
+    className: "r mono"
+  }, i.perKg === null || i.perKg === undefined ? "—" : money(i.perKg))), open === i.id && React.createElement("tr", {
+    key: i.id + ":r",
+    className: "sub"
+  }, React.createElement("td", {
+    colSpan: 8
+  }, i.noRecipe ? React.createElement("div", {
+    className: "muted small"
+  }, s.noRecipeLong) : React.createElement(SemiRecipe, {
+    t: t,
+    item: i,
+    byId: byId
+  })))])))), !rows.length && React.createElement(Empty, null, s.empty), React.createElement("div", {
+    className: "muted small table-foot"
+  }, s.note)));
 }
 const pad2 = n => String(n).padStart(2, "0");
 const isoDay = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
@@ -3010,6 +3366,9 @@ function App() {
       ...p
     }),
     onAdd: newProduct
+  }), tab === "semi" && React.createElement(SemiTab, {
+    t: t,
+    guard: guard
   }), tab === "distributors" && React.createElement(DistributorsTab, {
     t: t,
     products: products

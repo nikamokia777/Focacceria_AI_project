@@ -18,6 +18,7 @@
 //   GET/POST /api/stock        the Storage tab: Syrve stock, minimums, priorities (POST { id, ... });
 //                              GET ?date=YYYY-MM-DD = the end of a past day, read-only
 //   GET      /api/report/usage the „რეპორტი“ tab: stock used in a period (?from&to), see usage.js
+//   GET      /api/semi         the „ნახევარფაბრიკატები“ tab: semi-finished goods and their recipes, see semi.js
 //   *        /api/dash/...     the Dashboard (costs, ratings, tasks, Syrve data) — see dashboard.js
 //
 // Everything else is served from the static files in /public.
@@ -39,6 +40,7 @@ import { scheduledBankSync } from "./bank.js";
 import { scheduledMenuCosts } from "./menu.js";
 import { scheduledWaybills } from "./waybills.js";
 import { handleUsage, handleUsageItem } from "./usage.js";
+import { handleSemi } from "./semi.js";
 
 const JSON_HEADERS = { "Content-Type": "application/json", "Cache-Control": "no-store" };
 
@@ -210,6 +212,7 @@ const PROTECTED = {
   "/api/stock": handleStock,
   "/api/report/usage": handleUsage, // „რეპორტი“ → „საქონლის ხარჯი“ (usage.js)
   "/api/report/usage/item": handleUsageItem, // one product: deliveries + dishes (usage.js)
+  "/api/semi": handleSemi, // „ნახევარფაბრიკატები“: semi-finished goods with recipes (semi.js)
 };
 
 export default {
