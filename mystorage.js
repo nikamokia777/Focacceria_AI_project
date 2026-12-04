@@ -348,13 +348,19 @@ export async function myItem(env, id, from, to, ctx) {
   for (const l of lines) if (l.at >= state.t0 + "T00:00") moves.push({ at: l.at, kind: "in", qty: l.amt, n: l.n, seller: l.seller, name: l.name, code: l.code, raw: l.qty, rawUnit: l.unit, how: l.how, sum: l.sum });
   for (const [d, [s, w]] of Object.entries(days)) {
     if (d < state.t0) continue;
-    if (Math.abs(s) > 1e-9) moves.push({ at: d + "T23:59", kind: "sale", qty: -r3(s) });
-    if (Math.abs(w) > 1e-9) moves.push({ at: d + "T23:58", kind: "wo", qty: -r3(w) });
+    // exact: the running balance adds unrounded day totals (as the list does) and rounds once
+    if (Math.abs(s) > 1e-9) moves.push({ at: d + "T23:59", kind: "sale", qty: -r3(s), exact: -s });
+    if (Math.abs(w) > 1e-9) moves.push({ at: d + "T23:58", kind: "wo", qty: -r3(w), exact: -w });
   }
   for (const [at, delta, f, t, note] of state.edits[id] || []) if (at >= state.t0 + "T00:00") moves.push({ at, kind: "edit", qty: delta, from: f, to: t, note });
   moves.sort((a, b) => a.at.localeCompare(b.at));
   let run = 0;
-  for (const m of moves) { m.before = r3(run); if (m.qty !== null) run += m.qty; m.after = r3(run); }
+  for (const m of moves) {
+    m.before = r3(run);
+    if (m.qty !== null) run += m.exact ?? m.qty;
+    m.after = r3(run);
+    delete m.exact;
+  }
   res.moves = moves.filter((m) => m.at.slice(0, 10) >= from && m.at.slice(0, 10) <= to);
   return res;
 }
