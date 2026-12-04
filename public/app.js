@@ -182,38 +182,51 @@ const T = {
       low: "იწურება",
       withMin: "მინიმუმით",
       allStores: "ყველა საწყობი",
+      onlyDiff: "მხოლოდ სხვაობით",
+      onlySame: "მხოლოდ ემთხვევა",
       prioNames: {
         red: "მაღალი პრიორიტეტი",
         yellow: "საშუალო პრიორიტეტი",
         cyan: "დაბალი პრიორიტეტი"
       },
       refresh: "↻ განახლება",
+      views: {
+        compare: "შედარება",
+        syrve: "Syrve",
+        my: "MyStorage"
+      },
       col: {
         prio: "პრიორიტეტი",
         name: "პროდუქტი",
         syrve: "Syrve",
-        live: "რეალური",
         min: "მინიმუმი",
         inv: "ინვენტ. სხვაობა",
-        status: "სტატუსი"
+        status: "სტატუსი",
+        diff: "სხვაობა",
+        same: "ემთხვევა"
       },
       kpi: {
         products: "პროდუქტი",
         low: "იწურება",
         lastInv: "ბოლო ინვენტარიზაცია",
         asOf: "Syrve განახლდა",
-        endOfDay: "ნაშთი დღის ბოლოს"
+        endOfDay: "ნაშთი დღის ბოლოს",
+        match: "Syrve ↔ MyStorage",
+        since: d => `MyStorage ${d}-დან`
       },
       today: "დღეს",
       yesterday: "გუშინ",
       date: "თარიღი",
-      pastNote: "წარსული დღე: Syrve-ს ნაშთი ამ დღის ბოლოს (როგორც Syrve Office-ის „Stock balance“). რეალური, მინიმუმი და შეტყობინებები მხოლოდ დღევანდელზეა.",
+      pastNote: "წარსული დღე: Syrve-ს ნაშთი ამ დღის ბოლოს (როგორც Syrve Office-ის „Stock balance“). MyStorage, მინიმუმი და შეტყობინებები მხოლოდ დღევანდელზეა.",
       noInv: "2 თვეში არ ყოფილა",
       invDoc: (n, c) => `${n ? "№ " + n + " · " : ""}${c} პოზიციაში სხვაობა`,
-      manual: "ხელით",
-      resetCorr: "Syrve-ს რიცხვზე დაბრუნება",
-      corrHint: "ხელით ცვლილება Syrve-ზე არ მოქმედებს და ახალი ინვენტარიზაციისას თავისით უქმდება.",
-      minHint: "როცა რეალური რაოდენობა მინიმუმამდე ჩამოვა, ბოტი Telegram-ის ჯგუფში შეტყობინებას გაგზავნის.",
+      myHint: "MyStorage — ჩვენი საწყობი. ახალი რიცხვის ჩაწერა ხელით ცვლილებაა: ისტორიაში ინახება (როდის, რა იყო, რა გახდა).",
+      diffHint: "MyStorage − Syrve (ყველა საწყობი ერთად).",
+      sameHint: "✓ — MyStorage და Syrve ერთნაირია; ✗ — განსხვავდება.",
+      sameYes: "ემთხვევა",
+      sameNo: "არ ემთხვევა",
+      notStarted: "MyStorage ჯერ არ დაწყებულა — ის პირველი Excel-ის ინვენტარიზაციით იწყება.",
+      minHint: "როცა MyStorage (თუ პროდუქტი ჯერ არ ითვლება — Syrve) მინიმუმამდე ჩამოვა, ბოტი Telegram-ის ჯგუფში შეტყობინებას გაგზავნის.",
       alarm: {
         open: "🔔 გაგზავნილია",
         approved: "✅ შეკვეთილი",
@@ -231,50 +244,137 @@ const T = {
       error: "Syrve-დან მონაცემი ვერ მივიღე: ",
       showing: (a, b) => `ნაჩვენებია ${a} / ${b} — დააზუსტეთ ძებნა`,
       empty: "პროდუქტები არ მოიძებნა",
-      rs: {
-        col: "საწყობი RS",
-        diff: "სხვაობა",
-        colHint: "ამ თვის rs.ge ზედნადებები (1-დან, ნულიდან) − დაბრუნება − რაც Syrve-მ გაიტანა (გაყიდვა, ჩამოწერა, ინვენტარიზაცია).",
-        diffHint: "RS − Syrve (Syrve-იც 1-დან, ნულიდან). 0 = ყველა ზედნადები Syrve-შია იგივე რაოდენობით.",
-        open: "ზედნადებები",
-        errors: "rs.ge / Syrve-დან ყველაფერი ვერ წავიკითხე: ",
-        off: "საწყობი RS მხოლოდ მიმდინარე თვისთვის ითვლება.",
-        sum: (from, to) => `${from} – ${to}`,
-        rsIn: "rs.ge ზედნადებები",
-        rsRet: "დაბრუნება",
-        usage: "Syrve-მ გაიტანა",
-        rs: "საწყობი RS",
-        start: "Syrve თვის დასაწყისში",
-        now: "Syrve ახლა",
-        delta: "Syrve ამ თვეში",
-        syrveIn: "Syrve-ის ზედნადებები",
-        syrveRet: "Syrve-ის დაბრუნება",
-        diffLine: "სხვაობა = RS − Syrve ამ თვეში",
-        warn: n => `⚠ ${n} ხაზი ერთეულში ვერ გადავიყვანე და არ ითვლება — შეავსეთ „ზომა (ნეტო)“ პროდუქტებში.`,
-        col2: {
-          n: "ზედნადები",
-          day: "თარიღი",
+      my: {
+        open: "მოძრაობები",
+        kpi: {
+          start: "MyStorage დაიწყო",
+          startNote: "პირველი ინვენტარიზაციით",
+          notStarted: "ჯერ არ დაწყებულა",
+          counted: "ითვლება",
+          lastTake: "ბოლო ინვენტარიზაცია",
+          unlinked: "დაუკავშირებელი ზედნადების ხაზი"
+        },
+        show: "ნახვა",
+        startTitle: "MyStorage-ის დასაწყებად:",
+        startSteps: ["„⬇ Excel“ — ჩამოტვირთეთ ფაილი (ყველა პროდუქტი, Syrve-ს რაოდენობით).", "დათვლისას შეავსეთ სვეტი „ფაქტიური“ (ცარიელი = არ დათვლილა).", "„⬆ ინვენტარიზაციის ატვირთვა“ — აირჩიეთ ფაილი, დათვლის თარიღი და „გახსნამდე“ / „დახურვის შემდეგ“."],
+        syrveError: "Syrve-დან გაყიდვები / ჩამოწერები ვერ წავიკითხე: ",
+        export: "Excel",
+        import: "ინვენტარიზაციის ატვირთვა",
+        history: "ისტორია",
+        onlyCounted: "მხოლოდ დათვლილი",
+        onlyNot: "ჯერ არ ითვლება",
+        parts: {
+          base: "ინვენტარიზაციით",
+          in: "+ ზედნადები",
+          sale: "− გაყიდვა",
+          wo: "− ჩამოწერა",
+          edit: "± ხელით"
+        },
+        col: {
+          lastIn: "ბოლო შემოსვლა",
+          date: "თარიღი",
+          move: "მოძრაობა",
+          detail: "დეტალი",
+          change: "ცვლილება",
+          after: "ნაშთი",
+          product: "პროდუქტი",
+          counted: "ფაქტიური",
+          diff: "სხვაობა",
+          file: "ფაილი",
+          rows: "ხაზი",
+          take: "ინვენტარიზაცია",
+          other: "იყო",
+          confirmed: "დადასტურდა",
+          was: "იყო",
+          now: "გახდა",
+          waybill: "ზედნადები",
           seller: "მომწოდებელი",
-          name: "rs.ge დასახელება",
-          qty: "რაოდ.",
-          amt: "ერთეულში",
-          syrve: "Syrve"
+          rsName: "rs.ge დასახელება",
+          qty: "რაოდ."
+        },
+        kinds: {
+          start: "ინვენტარიზაცია",
+          in: "ზედნადები",
+          sale: "გაყიდვა",
+          wo: "ჩამოწერა",
+          edit: "ხელით"
+        },
+        moveNote: {
+          start: "საწყისი ნაშთი (დათვლილი)",
+          sale: "Syrve: დღის გაყიდვები რეცეპტით",
+          wo: "Syrve: ჩამოწერის აქტები"
         },
         how: {
           size: "ზომით",
           learned: "Syrve-დან",
-          pc: "1:1"
+          pc: "1:1",
+          unit: ""
         },
-        ret: "დაბრუნება",
-        inSyrve: "✓",
-        missing: "✗ Syrve-ში არ არის",
-        notOnDoc: "⚠ Syrve-ის ზედნადებზე ეს პროდუქტი არ არის",
-        noWb: "ამ თვეში ზედნადები არ არის.",
-        prods: "პროდუქტები, რომელთა ზედნადებებიც ითვლება:",
-        noProds: "პროდუქტი არ არის დაკავშირებული — RS არ ითვლება.",
+        warn: n => `⚠ ${n} ზედნადების ხაზი ერთეულში ვერ გადავიყვანე და არ ითვლება — შეავსეთ „ზომა (ნეტო)“ პროდუქტებში.`,
+        warnLine: "ერთეულში ვერ გადავიყვანე — შეავსეთ „ზომა (ნეტო)“ პროდუქტებში",
+        period: "პერიოდი:",
+        noMoves: "ამ პერიოდში მოძრაობა არ არის.",
+        notStartedItem: "MyStorage ჯერ არ დაწყებულა — მოძრაობები პირველი ინვენტარიზაციის შემდეგ ჩანს.",
+        fromTake: d => `ინვენტარიზაცია ${d}`,
+        prods: "PriceCheck-ის პროდუქტები, რომელთა დადასტურებული ზედნადებებიც აქ ემატება:",
+        noProds: "პროდუქტი არ არის დაკავშირებული — ზედნადებები არ ემატება.",
         add: "+ პროდუქტი",
         remove: "მოხსნა",
-        noCode: "კოდი არ აქვს"
+        noCode: "კოდი არ აქვს",
+        missSyrve: "სხვაობა Syrve-სთან",
+        missMy: "სხვაობა MyStorage-სთან",
+        takeOf: (d, m) => `ინვენტარიზაცია ${d} (${m})`,
+        modes: {
+          open: "გახსნამდე",
+          close: "დახურვის შემდეგ"
+        },
+        confirm: "დადასტურება",
+        confirmAll: "ყველას დადასტურება",
+        fix: "= ფაქტიური",
+        fixHint: "MyStorage-ს ხელით ასწორებს დათვლილ რაოდენობაზე (ისტორიაში ჩაიწერება) და ხაზს ადასტურებს.",
+        unlinkedTitle: "დადასტურებული ზედნადებების ხაზები, რომლებიც არც ერთ პროდუქტს არ ემატება",
+        unlinkedNote: "დააკავშირეთ: საწყობის პროდუქტზე ▸ → „+ პროდუქტი“ (PriceCheck-ის პროდუქტს სწორი კოდი და მომწოდებელი უნდა ჰქონდეს).",
+        hist: {
+          takes: "ინვენტარიზაციები",
+          noTakes: "ჯერ არ ატვირთულა",
+          archived: "დადასტურებული სხვაობები",
+          noArchived: "ჯერ არაფერი",
+          edits: "ხელით ცვლილებები",
+          noEdits: "ჯერ არაფერი"
+        },
+        startTag: "დასაწყისი",
+        importedAt: "აიტვირთა",
+        del: "წაშლა",
+        missRows: n => `${n} ხაზი ვერ ვიცანი`,
+        deleteFirst: "ეს პირველი ინვენტარიზაციაა — წაშლის შემდეგ MyStorage თავიდან დაიწყება (ხელით ცვლილებებიც წაიშლება). წავშალო?",
+        deleteOne: d => `წავშალო ინვენტარიზაცია ${d}?`,
+        importTitle: "ინვენტარიზაციის ატვირთვა",
+        importFirst: "პირველი ინვენტარიზაცია: დათვლილი რაოდენობა გახდება MyStorage-ის საწყისი ნაშთი. ცარიელი „ფაქტიური“ = პროდუქტი ჯერ არ ითვლება.",
+        importLater: "MyStorage არ შეიცვლება — ნახავთ სხვაობებს Syrve-სთან და MyStorage-სთან ცალ-ცალკე; „დადასტურება“ მათ ისტორიაში გადაიტანს.",
+        file: "Excel-ის ფაილი",
+        countDay: "დათვლის თარიღი",
+        readRows: (a, b) => `წაკითხულია ${a} ხაზი, დათვლილი — ${b}`,
+        cancel: "გაუქმება",
+        doImport: "ატვირთვა",
+        note: "MyStorage = ინვენტარიზაცია + Telegram-ში დადასტურებული ზედნადებები − Syrve-ის გაყიდვები (რეცეპტით) − Syrve-ის ჩამოწერის აქტები ± ხელით ცვლილებები. Syrve-ის საკუთარი ზედნადებები და ინვენტარიზაციები მასზე არ მოქმედებს.",
+        xl: {
+          sheet: "ინვენტარიზაცია",
+          name: "პროდუქტი",
+          group: "ჯგუფი",
+          unit: "ერთეული",
+          counted: "ფაქტიური"
+        },
+        errors: {
+          no_header: "ფაილში ვერ ვიპოვე სვეტი „ფაქტიური“.",
+          xlsx: "Excel-ის ბიბლიოთეკა ვერ ჩაიტვირთა — შეამოწმეთ ინტერნეტი.",
+          no_rows: "ფაილში დათვლილი რაოდენობა ვერ ვიპოვე (სვეტი „ფაქტიური“ ცარიელია ან პროდუქტები ვერ ვიცანი).",
+          bad_day: "დათვლის თარიღი არასწორია.",
+          before_start: "ეს თარიღი MyStorage-ის დაწყებამდეა.",
+          not_latest: "მხოლოდ ბოლო ინვენტარიზაცია იშლება.",
+          no_start: "ჯერ ატვირთეთ პირველი ინვენტარიზაცია (MyStorage → ⬆).",
+          bad_number: "რიცხვი არასწორია.",
+          not_found: "ვერ მოიძებნა."
+        }
       }
     },
     semi: {
@@ -570,38 +670,51 @@ const T = {
       low: "Running low",
       withMin: "With minimum",
       allStores: "All stores",
+      onlyDiff: "Only differences",
+      onlySame: "Only matching",
       prioNames: {
         red: "High priority",
         yellow: "Moderate priority",
         cyan: "Low priority"
       },
       refresh: "↻ Refresh",
+      views: {
+        compare: "Compare",
+        syrve: "Syrve",
+        my: "MyStorage"
+      },
       col: {
         prio: "Priority",
         name: "Product",
         syrve: "Syrve",
-        live: "Real",
         min: "Minimum",
         inv: "Reconciliation Δ",
-        status: "Status"
+        status: "Status",
+        diff: "Difference",
+        same: "Matches"
       },
       kpi: {
         products: "Products",
         low: "Running low",
         lastInv: "Last reconciliation",
         asOf: "Syrve updated",
-        endOfDay: "Stock at end of day"
+        endOfDay: "Stock at end of day",
+        match: "Syrve ↔ MyStorage",
+        since: d => `MyStorage since ${d}`
       },
       today: "Today",
       yesterday: "Yesterday",
       date: "Date",
-      pastNote: "A past day: Syrve's stock at the end of that day (like Syrve Office's \"Stock balance\"). Real amounts, minimums and alarms are for today only.",
+      pastNote: "A past day: Syrve's stock at the end of that day (like Syrve Office's \"Stock balance\"). MyStorage, minimums and alarms are for today only.",
       noInv: "none in 2 months",
       invDoc: (n, c) => `${n ? "№ " + n + " · " : ""}${c} item(s) differed`,
-      manual: "manual",
-      resetCorr: "Back to the Syrve number",
-      corrHint: "A manual change does not touch Syrve and is cleared automatically by the next reconciliation.",
-      minHint: "When the real amount falls to the minimum, the bot posts an alarm in the Telegram group.",
+      myHint: "MyStorage — our own warehouse count. Typing a new number is a hand edit, kept in History (when, before, after).",
+      diffHint: "MyStorage − Syrve (all stores together).",
+      sameHint: "✓ — MyStorage and Syrve are equal; ✗ — they differ.",
+      sameYes: "matches",
+      sameNo: "differs",
+      notStarted: "MyStorage hasn't started yet — it starts with the first Excel stocktake.",
+      minHint: "When MyStorage (Syrve, for an item MyStorage doesn't count yet) falls to the minimum, the bot posts an alarm in the Telegram group.",
       alarm: {
         open: "🔔 Sent",
         approved: "✅ Ordered",
@@ -619,50 +732,137 @@ const T = {
       error: "Could not get data from Syrve: ",
       showing: (a, b) => `Showing ${a} of ${b} — narrow the search`,
       empty: "No products found",
-      rs: {
-        col: "Storage RS",
-        diff: "Difference",
-        colHint: "This month's rs.ge waybills (from the 1st, starting at zero) − returns − what Syrve took out (sales, write-offs, inventory).",
-        diffHint: "RS − Syrve (Syrve also from the 1st, starting at zero). 0 = every waybill is in Syrve with the same amount.",
-        open: "Waybills",
-        errors: "Could not read everything from rs.ge / Syrve: ",
-        off: "Storage RS is counted for the current month only.",
-        sum: (from, to) => `${from} – ${to}`,
-        rsIn: "rs.ge waybills",
-        rsRet: "Returns",
-        usage: "Taken out by Syrve",
-        rs: "Storage RS",
-        start: "Syrve at the start of the month",
-        now: "Syrve now",
-        delta: "Syrve this month",
-        syrveIn: "Syrve invoices",
-        syrveRet: "Syrve returns",
-        diffLine: "Difference = RS − Syrve this month",
-        warn: n => `⚠ ${n} line(s) could not be converted to the unit and don't count — fill in „ზომა (ნეტო)“ in Products.`,
-        col2: {
-          n: "Waybill",
-          day: "Date",
+      my: {
+        open: "Movements",
+        kpi: {
+          start: "MyStorage started",
+          startNote: "with the first stocktake",
+          notStarted: "not started yet",
+          counted: "Counted",
+          lastTake: "Last stocktake",
+          unlinked: "Unlinked waybill lines"
+        },
+        show: "show",
+        startTitle: "To start MyStorage:",
+        startSteps: ["„⬇ Excel“ — download the sheet (every product, with Syrve's amount).", "When counting, fill in the „ფაქტიური“ (counted) column (empty = not counted).", "„⬆ Upload stocktake“ — pick the file, the count date and „before opening“ / „after closing“."],
+        syrveError: "Could not read Syrve sales / write-offs: ",
+        export: "Excel",
+        import: "Upload stocktake",
+        history: "History",
+        onlyCounted: "Counted only",
+        onlyNot: "Not counted yet",
+        parts: {
+          base: "Stocktake",
+          in: "+ Waybills",
+          sale: "− Sales",
+          wo: "− Write-offs",
+          edit: "± By hand"
+        },
+        col: {
+          lastIn: "Last arrival",
+          date: "Date",
+          move: "Movement",
+          detail: "Detail",
+          change: "Change",
+          after: "Balance",
+          product: "Product",
+          counted: "Counted",
+          diff: "Difference",
+          file: "File",
+          rows: "Lines",
+          take: "Stocktake",
+          other: "Was",
+          confirmed: "Confirmed",
+          was: "Before",
+          now: "After",
+          waybill: "Waybill",
           seller: "Supplier",
-          name: "rs.ge name",
-          qty: "Qty",
-          amt: "In unit",
-          syrve: "Syrve"
+          rsName: "rs.ge name",
+          qty: "Qty"
+        },
+        kinds: {
+          start: "Stocktake",
+          in: "Waybill",
+          sale: "Sales",
+          wo: "Write-off",
+          edit: "By hand"
+        },
+        moveNote: {
+          start: "Opening amount (counted)",
+          sale: "Syrve: the day's sales by recipe",
+          wo: "Syrve: write-off acts"
         },
         how: {
           size: "by size",
           learned: "from Syrve",
-          pc: "1:1"
+          pc: "1:1",
+          unit: ""
         },
-        ret: "return",
-        inSyrve: "✓",
-        missing: "✗ not in Syrve",
-        notOnDoc: "⚠ not on the Syrve invoice",
-        noWb: "No waybills this month.",
-        prods: "Products whose waybills count:",
-        noProds: "No product linked — RS is not counted.",
+        warn: n => `⚠ ${n} waybill line(s) could not be converted to the unit and don't count — fill in „ზომა (ნეტო)“ in Products.`,
+        warnLine: "Could not convert to the unit — fill in „ზომა (ნეტო)“ in Products",
+        period: "Period:",
+        noMoves: "No movements in this period.",
+        notStartedItem: "MyStorage hasn't started — movements show after the first stocktake.",
+        fromTake: d => `stocktake ${d}`,
+        prods: "PriceCheck products whose approved waybills are added here:",
+        noProds: "No product linked — no waybills are added.",
         add: "+ product",
         remove: "Remove",
-        noCode: "no code"
+        noCode: "no code",
+        missSyrve: "Difference from Syrve",
+        missMy: "Difference from MyStorage",
+        takeOf: (d, m) => `stocktake ${d} (${m})`,
+        modes: {
+          open: "before opening",
+          close: "after closing"
+        },
+        confirm: "Confirm",
+        confirmAll: "Confirm all",
+        fix: "= counted",
+        fixHint: "Corrects MyStorage by hand to the counted amount (kept in History) and confirms the line.",
+        unlinkedTitle: "Approved waybill lines that aren't added to any product",
+        unlinkedNote: "Link them: ▸ on a storage product → „+ product“ (the PriceCheck product needs the right code and supplier).",
+        hist: {
+          takes: "Stocktakes",
+          noTakes: "None uploaded yet",
+          archived: "Confirmed differences",
+          noArchived: "Nothing yet",
+          edits: "Hand edits",
+          noEdits: "Nothing yet"
+        },
+        startTag: "start",
+        importedAt: "uploaded",
+        del: "Delete",
+        missRows: n => `${n} line(s) not recognised`,
+        deleteFirst: "This is the first stocktake — deleting it restarts MyStorage (hand edits are deleted too). Delete?",
+        deleteOne: d => `Delete the stocktake of ${d}?`,
+        importTitle: "Upload a stocktake",
+        importFirst: "First stocktake: the counted amounts become MyStorage's opening amounts. An empty „ფაქტიური“ = the product isn't counted yet.",
+        importLater: "MyStorage won't change — you'll see the differences from Syrve and from MyStorage separately; „Confirm“ moves them to History.",
+        file: "Excel file",
+        countDay: "Count date",
+        readRows: (a, b) => `${a} line(s) read, ${b} counted`,
+        cancel: "Cancel",
+        doImport: "Upload",
+        note: "MyStorage = stocktake + waybills approved in Telegram − Syrve sales (by recipe) − Syrve write-off acts ± hand edits. Syrve's own invoices and reconciliations don't change it.",
+        xl: {
+          sheet: "Stocktake",
+          name: "პროდუქტი",
+          group: "ჯგუფი",
+          unit: "ერთეული",
+          counted: "ფაქტიური"
+        },
+        errors: {
+          no_header: "Could not find the „ფაქტიური“ (counted) column.",
+          xlsx: "The Excel library could not load — check the internet connection.",
+          no_rows: "No counted amounts in the file (the „ფაქტიური“ column is empty or the products weren't recognised).",
+          bad_day: "Wrong count date.",
+          before_start: "This date is before MyStorage started.",
+          not_latest: "Only the newest stocktake can be deleted.",
+          no_start: "Upload the first stocktake first (MyStorage → ⬆).",
+          bad_number: "Not a number.",
+          not_found: "Not found."
+        }
       }
     },
     semi: {
@@ -2395,128 +2595,200 @@ function StockLink({
 }
 const signed = n => (n > 0 ? "+" : "") + qtyStr(n);
 const isZero = n => Math.abs(num(n)) < 0.0005;
-function RsDetail({
+const dmy = day => day ? String(day).slice(0, 10).split("-").reverse().join(".") : "";
+const stampStr = at => at ? dmy(at) + (at.slice(11, 16) && at.slice(11, 16) !== "00:00" ? " " + at.slice(11, 16) : "") : "";
+const shiftDay = (day, n) => new Date(Date.parse(day + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
+const XLSX_URL = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
+let xlsxLoading = null;
+function loadXlsx() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (!xlsxLoading) {
+    xlsxLoading = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = XLSX_URL;
+      s.onload = () => window.XLSX ? resolve(window.XLSX) : reject(new Error("xlsx"));
+      s.onerror = () => {
+        xlsxLoading = null;
+        reject(new Error("xlsx"));
+      };
+      document.head.appendChild(s);
+    });
+  }
+  return xlsxLoading;
+}
+async function exportStocktake(t, items, today) {
+  const X = await loadXlsx();
+  const h = t.stock.my.xl;
+  const aoa = [[h.name, h.group, h.unit, "Syrve", "MyStorage", h.counted, "ID"], ...items.map(it => [it.name, it.group || "", it.unit, it.syrveAll ?? it.syrve, it.my === null ? "" : it.my, "", it.id])];
+  const ws = X.utils.aoa_to_sheet(aoa);
+  ws["!cols"] = [{
+    wch: 42
+  }, {
+    wch: 18
+  }, {
+    wch: 8
+  }, {
+    wch: 10
+  }, {
+    wch: 11
+  }, {
+    wch: 12
+  }, {
+    wch: 38
+  }];
+  const wb = X.utils.book_new();
+  X.utils.book_append_sheet(wb, ws, h.sheet);
+  X.writeFile(wb, `focacceria-stocktake-${today}.xlsx`);
+}
+async function readStocktake(file) {
+  const X = await loadXlsx();
+  const wb = X.read(await file.arrayBuffer(), {
+    type: "array"
+  });
+  const aoa = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {
+    header: 1,
+    raw: true,
+    defval: ""
+  });
+  const h = aoa.findIndex(r => r.some(c => /ფაქტიური|counted/i.test(String(c))));
+  if (h < 0) throw new Error("no_header");
+  const head = aoa[h].map(c => String(c).trim());
+  const col = re => head.findIndex(c => re.test(c));
+  const ci = col(/^id$/i),
+    cn = col(/პროდუქტი|product|name/i),
+    cc = col(/ფაქტიური|counted/i);
+  return aoa.slice(h + 1).map(r => ({
+    id: ci >= 0 ? String(r[ci]).trim() : "",
+    name: cn >= 0 ? String(r[cn]).trim() : "",
+    counted: String(r[cc] ?? "").trim()
+  })).filter(r => r.id || r.name);
+}
+function ImportModal({
   t,
-  item,
+  guard,
+  today,
+  started,
+  onDone,
+  onClose
+}) {
+  const s = t.stock.my;
+  const [rows, setRows] = useState(null);
+  const [file, setFile] = useState("");
+  const [day, setDay] = useState(today);
+  const [mode, setMode] = useState("open");
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const pick = async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    setErr("");
+    setRows(null);
+    try {
+      setRows(await readStocktake(f));
+      setFile(f.name);
+    } catch (x) {
+      setErr(s.errors[x.message] || x.message);
+    }
+  };
+  const counted = rows ? rows.filter(r => r.counted !== "").length : 0;
+  const go = async () => {
+    setBusy(true);
+    setErr("");
+    try {
+      onDone(await guard(() => api("/api/stock/my", {
+        action: "import",
+        day,
+        mode,
+        file,
+        rows
+      })));
+    } catch (x) {
+      setErr(s.errors[x.message] || x.message);
+      setBusy(false);
+    }
+  };
+  return React.createElement("div", {
+    className: "modal-back",
+    onMouseDown: e => e.target === e.currentTarget && onClose()
+  }, React.createElement("div", {
+    className: "card modal"
+  }, React.createElement("div", {
+    className: "modal-head"
+  }, React.createElement("div", {
+    className: "strong big"
+  }, s.importTitle), React.createElement("button", {
+    className: "x-plain",
+    onClick: onClose
+  }, "×")), React.createElement("div", {
+    className: "muted small my-import-note"
+  }, started ? s.importLater : s.importFirst), React.createElement("label", {
+    className: "field"
+  }, React.createElement("span", {
+    className: "field-label"
+  }, s.file), React.createElement("input", {
+    className: "input",
+    type: "file",
+    accept: ".xlsx,.xls,.csv",
+    onChange: pick
+  })), rows && React.createElement("div", {
+    className: "small"
+  }, s.readRows(rows.length, counted)), React.createElement("div", {
+    className: "my-import-when"
+  }, React.createElement("label", {
+    className: "field"
+  }, React.createElement("span", {
+    className: "field-label"
+  }, s.countDay), React.createElement("input", {
+    className: "input",
+    type: "date",
+    max: today,
+    value: day,
+    onChange: e => setDay(e.target.value || today)
+  })), React.createElement("div", {
+    className: "segmented"
+  }, ["open", "close"].map(m => React.createElement("button", {
+    key: m,
+    className: mode === m ? "on" : "",
+    onClick: () => setMode(m)
+  }, s.modes[m])))), err && React.createElement("div", {
+    className: "error-text small"
+  }, err), React.createElement("div", {
+    className: "my-foot"
+  }, React.createElement("button", {
+    className: "btn-outline",
+    onClick: onClose
+  }, s.cancel), React.createElement("button", {
+    className: "btn-dark",
+    disabled: busy || !counted,
+    onClick: go
+  }, busy ? t.loading : s.doImport))));
+}
+function ProdLinks({
+  t,
+  prods,
   products,
   readOnly,
-  off,
   onSave
 }) {
-  const r = t.stock.rs;
-  const rs = item.rs;
+  const s = t.stock.my;
   const [adding, setAdding] = useState(false);
-  if (off) return React.createElement("div", {
-    className: "rs-detail muted small"
-  }, r.off);
-  const linked = rs ? rs.prods : [];
   const pById = new Map(products.map(p => [p.id, p]));
-  const u = item.unit;
-  const setProds = list => onSave({
-    id: item.id,
-    prods: list
-  });
   return React.createElement("div", {
-    className: "rs-detail"
-  }, rs && React.createElement("div", {
-    className: "rs-sum"
-  }, React.createElement("div", null, React.createElement("div", {
-    className: "rs-line"
-  }, React.createElement("span", null, r.rsIn), React.createElement("span", {
-    className: "mono"
-  }, "+", qtyStr(rs.rsIn), " ", u)), rs.rsRet !== 0 && React.createElement("div", {
-    className: "rs-line"
-  }, React.createElement("span", null, r.rsRet), React.createElement("span", {
-    className: "mono"
-  }, "−", qtyStr(rs.rsRet), " ", u)), React.createElement("div", {
-    className: "rs-line"
-  }, React.createElement("span", null, r.usage), React.createElement("span", {
-    className: "mono"
-  }, signed(-rs.usage), " ", u)), React.createElement("div", {
-    className: "rs-line strong"
-  }, React.createElement("span", null, r.rs), React.createElement("span", {
-    className: "mono"
-  }, qtyStr(rs.amount), " ", u))), React.createElement("div", null, React.createElement("div", {
-    className: "rs-line"
-  }, React.createElement("span", null, r.start), React.createElement("span", {
-    className: "mono"
-  }, qtyStr(rs.start), " ", u)), React.createElement("div", {
-    className: "rs-line"
-  }, React.createElement("span", null, r.syrveIn), React.createElement("span", {
-    className: "mono"
-  }, "+", qtyStr(rs.syrveIn), " ", u)), rs.syrveRet !== 0 && React.createElement("div", {
-    className: "rs-line"
-  }, React.createElement("span", null, r.syrveRet), React.createElement("span", {
-    className: "mono"
-  }, "−", qtyStr(rs.syrveRet), " ", u)), React.createElement("div", {
-    className: "rs-line"
-  }, React.createElement("span", null, r.now), React.createElement("span", {
-    className: "mono"
-  }, qtyStr(item.syrve), " ", u)), React.createElement("div", {
-    className: "rs-line strong"
-  }, React.createElement("span", null, r.delta), React.createElement("span", {
-    className: "mono"
-  }, signed(rs.delta), " ", u))), React.createElement("div", {
-    className: "rs-diff"
-  }, React.createElement("div", {
-    className: "muted small"
-  }, r.diffLine), React.createElement("div", {
-    className: "rs-diff-value mono " + (isZero(rs.diff) ? "s-ok" : "red-text")
-  }, signed(rs.diff), " ", u))), rs && rs.warn > 0 && React.createElement("div", {
-    className: "warn-line small"
-  }, r.warn(rs.warn)), rs && (rs.wbs.length ? React.createElement("div", {
-    className: "table-scroll"
-  }, React.createElement("table", {
-    className: "table mini rs-wbs"
-  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, r.col2.n), React.createElement("th", null, r.col2.day), React.createElement("th", null, r.col2.seller), React.createElement("th", null, r.col2.name), React.createElement("th", {
-    className: "r"
-  }, r.col2.qty), React.createElement("th", {
-    className: "r"
-  }, r.col2.amt), React.createElement("th", null, r.col2.syrve))), React.createElement("tbody", null, rs.wbs.flatMap(wb => wb.lines.map((l, i) => React.createElement("tr", {
-    key: wb.n + (wb.ret ? "r" : "") + i,
-    className: wb.ret ? "rs-ret" : ""
-  }, React.createElement("td", {
-    className: "mono nowrap"
-  }, i === 0 ? wb.n : "", i === 0 && wb.ret && React.createElement("span", {
-    className: "tag"
-  }, r.ret)), React.createElement("td", {
-    className: "nowrap"
-  }, i === 0 ? fmtDate(wb.day + "T00:00", true).slice(0, 10) : ""), React.createElement("td", null, i === 0 ? wb.seller : ""), React.createElement("td", null, l.name, l.code && React.createElement("span", {
-    className: "muted small"
-  }, " · ", l.code)), React.createElement("td", {
-    className: "r mono nowrap"
-  }, qtyStr(l.qty), " ", l.unit), React.createElement("td", {
-    className: "r mono nowrap"
-  }, l.amt === null ? React.createElement("span", {
-    className: "red-text"
-  }, "⚠") : React.createElement(React.Fragment, null, wb.ret ? "−" : "", qtyStr(l.amt), " ", u), l.how && r.how[l.how] && React.createElement("span", {
-    className: "tag"
-  }, r.how[l.how])), React.createElement("td", {
-    className: "nowrap"
-  }, i !== 0 || wb.ret ? "" : !wb.inSyrve ? React.createElement("span", {
-    className: "red-text"
-  }, r.missing) : wb.syrve === 0 ? React.createElement("span", {
-    className: "warn-text"
-  }, r.notOnDoc) : React.createElement("span", {
-    className: "s-ok"
-  }, r.inSyrve, " ", qtyStr(wb.syrve), " ", u)))))))) : React.createElement("div", {
-    className: "muted small rs-empty"
-  }, r.noWb)), React.createElement("div", {
     className: "rs-prods"
   }, React.createElement("span", {
     className: "muted small"
-  }, linked.length ? r.prods : r.noProds), linked.map(id => {
+  }, prods.length ? s.prods : s.noProds), prods.map(id => {
     const p = pById.get(id);
     return React.createElement("span", {
       key: id,
       className: "chip"
     }, p ? p.name : "#" + id, p && React.createElement("span", {
       className: "muted"
-    }, " · ", p.supplier || "—", " · ", p.code || r.noCode), !readOnly && React.createElement("button", {
+    }, " · ", p.supplier || "—", " · ", p.code || s.noCode), !readOnly && React.createElement("button", {
       className: "chip-x",
-      title: r.remove,
-      "aria-label": r.remove,
-      onClick: () => setProds(linked.filter(x => x !== id))
+      title: s.remove,
+      "aria-label": s.remove,
+      onClick: () => onSave(prods.filter(x => x !== id))
     }, "✕"));
   }), !readOnly && (adding ? React.createElement("select", {
     className: "input link-select",
@@ -2525,23 +2797,590 @@ function RsDetail({
     onBlur: () => setAdding(false),
     onChange: e => {
       setAdding(false);
-      if (e.target.value) setProds([...linked, Number(e.target.value)]);
+      if (e.target.value) onSave([...prods, Number(e.target.value)]);
     }
   }, React.createElement("option", {
     value: ""
-  }, "—"), products.filter(p => !linked.includes(p.id)).map(p => React.createElement("option", {
+  }, "—"), products.filter(p => !prods.includes(p.id)).map(p => React.createElement("option", {
     key: p.id,
     value: p.id
   }, p.name, p.supplier ? " · " + p.supplier : ""))) : React.createElement("button", {
     className: "link-btn",
     onClick: () => setAdding(true)
-  }, r.add))));
+  }, s.add)));
 }
-const shiftDay = (day, n) => new Date(Date.parse(day + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
+function MyItemDetail({
+  t,
+  guard,
+  item,
+  t0,
+  today,
+  products,
+  onSaveProds
+}) {
+  const s = t.stock.my;
+  const [from, setFrom] = useState(() => {
+    const d = shiftDay(today, -30);
+    return t0 && t0 > d ? t0 : d;
+  });
+  const [to, setTo] = useState(today);
+  const [d, setD] = useState(null);
+  const [err, setErr] = useState("");
+  const load = useCallback(async () => {
+    try {
+      setD(await guard(() => api(`/api/stock/my/item?id=${encodeURIComponent(item.id)}&from=${from}&to=${to}`)));
+      setErr("");
+    } catch (e) {
+      setErr(e.message);
+    }
+  }, [guard, item.id, from, to]);
+  useEffect(() => {
+    load();
+  }, [load]);
+  const u = item.unit,
+    p = item.myParts;
+  const detail = m => {
+    if (m.kind === "in") return React.createElement(React.Fragment, null, "№ ", m.n, " · ", m.seller, " — ", m.name, " ", React.createElement("span", {
+      className: "mono"
+    }, qtyStr(m.raw), " ", m.rawUnit), m.how && s.how[m.how] && React.createElement("span", {
+      className: "tag"
+    }, s.how[m.how]));
+    if (m.kind === "edit") return React.createElement(React.Fragment, null, m.from === null ? "—" : qtyStr(m.from), " → ", qtyStr(m.to), " ", u, m.note && React.createElement("span", {
+      className: "tag"
+    }, m.note.startsWith("= ") ? s.fromTake(dmy(m.note.slice(2))) : m.note));
+    return React.createElement("span", {
+      className: "muted"
+    }, s.moveNote[m.kind]);
+  };
+  return React.createElement("div", {
+    className: "rs-detail"
+  }, p && React.createElement("div", {
+    className: "rs-sum"
+  }, React.createElement("div", null, React.createElement("div", {
+    className: "rs-line"
+  }, React.createElement("span", null, s.parts.base), React.createElement("span", {
+    className: "mono"
+  }, p.base === null ? "—" : qtyStr(p.base) + " " + u)), React.createElement("div", {
+    className: "rs-line"
+  }, React.createElement("span", null, s.parts.in), React.createElement("span", {
+    className: "mono"
+  }, "+", qtyStr(p.in), " ", u)), React.createElement("div", {
+    className: "rs-line"
+  }, React.createElement("span", null, s.parts.sale), React.createElement("span", {
+    className: "mono"
+  }, "−", qtyStr(p.sale), " ", u)), React.createElement("div", {
+    className: "rs-line"
+  }, React.createElement("span", null, s.parts.wo), React.createElement("span", {
+    className: "mono"
+  }, "−", qtyStr(p.wo), " ", u)), React.createElement("div", {
+    className: "rs-line"
+  }, React.createElement("span", null, s.parts.edit), React.createElement("span", {
+    className: "mono"
+  }, signed(p.edit), " ", u)), React.createElement("div", {
+    className: "rs-line strong"
+  }, React.createElement("span", null, "MyStorage"), React.createElement("span", {
+    className: "mono"
+  }, qtyStr(item.my), " ", u)))), p && p.warn > 0 && React.createElement("div", {
+    className: "warn-line small"
+  }, s.warn(p.warn)), t0 ? React.createElement("div", {
+    className: "toolbar my-range"
+  }, React.createElement("span", {
+    className: "muted small"
+  }, s.period), React.createElement("input", {
+    type: "date",
+    className: "input",
+    min: t0,
+    max: to,
+    value: from,
+    onChange: e => setFrom(e.target.value || t0)
+  }), React.createElement("span", {
+    className: "muted"
+  }, "—"), React.createElement("input", {
+    type: "date",
+    className: "input",
+    min: from,
+    max: today,
+    value: to,
+    onChange: e => setTo(e.target.value || today)
+  })) : React.createElement("div", {
+    className: "muted small"
+  }, s.notStartedItem), err && React.createElement("div", {
+    className: "error-text small"
+  }, err), !d ? React.createElement("div", {
+    className: "muted small"
+  }, t.loading) : t0 && (d.moves.length ? React.createElement("div", {
+    className: "table-scroll"
+  }, React.createElement("table", {
+    className: "table mini my-moves"
+  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, s.col.date), React.createElement("th", null, s.col.move), React.createElement("th", null, s.col.detail), React.createElement("th", {
+    className: "r"
+  }, s.col.change), React.createElement("th", {
+    className: "r"
+  }, s.col.after))), React.createElement("tbody", null, d.moves.map((m, i) => React.createElement("tr", {
+    key: i
+  }, React.createElement("td", {
+    className: "nowrap mono"
+  }, m.kind === "sale" || m.kind === "wo" ? dmy(m.at) : stampStr(m.at)), React.createElement("td", {
+    className: "nowrap"
+  }, React.createElement("span", {
+    className: "pill mv-" + m.kind
+  }, s.kinds[m.kind])), React.createElement("td", null, detail(m)), React.createElement("td", {
+    className: "r mono nowrap"
+  }, m.qty === null ? React.createElement("span", {
+    className: "red-text",
+    title: s.warnLine
+  }, "⚠") : m.kind === "start" ? qtyStr(m.qty) + " " + u : signed(m.qty) + " " + u), React.createElement("td", {
+    className: "r mono nowrap strong"
+  }, qtyStr(m.after), " ", u)))))) : React.createElement("div", {
+    className: "muted small"
+  }, s.noMoves)), React.createElement(ProdLinks, {
+    t: t,
+    prods: d?.prods || [],
+    products: products,
+    onSave: async list => {
+      await onSaveProds(list);
+      load();
+    }
+  }));
+}
+function MissBlock({
+  t,
+  take,
+  side,
+  lines,
+  onAct
+}) {
+  const s = t.stock.my;
+  return React.createElement("div", {
+    className: "card my-miss"
+  }, React.createElement("div", {
+    className: "my-miss-head"
+  }, React.createElement("div", null, React.createElement("b", null, side === "s" ? s.missSyrve : s.missMy), " ", React.createElement("span", {
+    className: "muted small"
+  }, "· ", s.takeOf(dmy(take.day), s.modes[take.mode]), " · ", lines.length)), React.createElement("button", {
+    className: "btn-outline",
+    onClick: () => onAct({
+      action: "confirm",
+      take: take.id,
+      side,
+      ids: lines.map(l => l.id)
+    })
+  }, s.confirmAll)), React.createElement("div", {
+    className: "table-scroll"
+  }, React.createElement("table", {
+    className: "table mini"
+  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, s.col.product), React.createElement("th", {
+    className: "r"
+  }, s.col.counted), React.createElement("th", {
+    className: "r"
+  }, side === "s" ? "Syrve" : "MyStorage"), React.createElement("th", {
+    className: "r"
+  }, s.col.diff), React.createElement("th", null))), React.createElement("tbody", null, lines.map(l => React.createElement("tr", {
+    key: l.id
+  }, React.createElement("td", {
+    className: "strong"
+  }, l.name), React.createElement("td", {
+    className: "r mono nowrap"
+  }, qtyStr(l.counted), " ", l.unit), React.createElement("td", {
+    className: "r mono nowrap"
+  }, qtyStr(l.other), " ", l.unit), React.createElement("td", {
+    className: "r mono nowrap " + (l.diff < 0 ? "red-text" : "s-ok")
+  }, signed(l.diff)), React.createElement("td", {
+    className: "r nowrap"
+  }, side === "m" && React.createElement("button", {
+    className: "link-btn",
+    title: s.fixHint,
+    onClick: () => onAct({
+      action: "fix",
+      take: take.id,
+      id: l.id
+    })
+  }, s.fix), " ", React.createElement("button", {
+    className: "btn-outline",
+    onClick: () => onAct({
+      action: "confirm",
+      take: take.id,
+      side,
+      ids: [l.id]
+    })
+  }, s.confirm))))))));
+}
+function MyHistory({
+  t,
+  ov,
+  onAct
+}) {
+  const s = t.stock.my;
+  const archived = ov.takes.flatMap(tk => tk.lines.filter(l => l.done).map(l => ({
+    ...l,
+    take: tk
+  }))).sort((a, b) => b.done.localeCompare(a.done));
+  const del = (tk, i) => {
+    if (i !== 0) return;
+    if (confirm(tk.first ? s.deleteFirst : s.deleteOne(dmy(tk.day)))) onAct({
+      action: "delete",
+      take: tk.id
+    });
+  };
+  return React.createElement("div", {
+    className: "my-history"
+  }, React.createElement("div", {
+    className: "card table-card"
+  }, React.createElement("div", {
+    className: "strong my-title"
+  }, s.hist.takes), ov.takes.length ? React.createElement("div", {
+    className: "table-scroll"
+  }, React.createElement("table", {
+    className: "table mini"
+  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, s.col.date), React.createElement("th", null, s.col.file), React.createElement("th", {
+    className: "r"
+  }, s.col.rows), React.createElement("th", {
+    className: "r"
+  }, s.missSyrve), React.createElement("th", {
+    className: "r"
+  }, s.missMy), React.createElement("th", null))), React.createElement("tbody", null, ov.takes.map((tk, i) => React.createElement("tr", {
+    key: tk.id
+  }, React.createElement("td", {
+    className: "nowrap"
+  }, dmy(tk.day), " · ", s.modes[tk.mode], tk.first && React.createElement("span", {
+    className: "tag"
+  }, s.startTag), React.createElement("div", {
+    className: "muted small"
+  }, s.importedAt, " ", stampStr(tk.at))), React.createElement("td", null, tk.file || "—", tk.miss.length > 0 && React.createElement("div", {
+    className: "warn-text small",
+    title: tk.miss.join(", ")
+  }, s.missRows(tk.miss.length))), React.createElement("td", {
+    className: "r mono"
+  }, tk.count), React.createElement("td", {
+    className: "r mono"
+  }, tk.lines.filter(l => l.side === "s").length), React.createElement("td", {
+    className: "r mono"
+  }, tk.first ? "—" : tk.lines.filter(l => l.side === "m").length), React.createElement("td", {
+    className: "r"
+  }, i === 0 && React.createElement("button", {
+    className: "link-btn red-text",
+    onClick: () => del(tk, i)
+  }, s.del))))))) : React.createElement(Empty, null, s.hist.noTakes)), React.createElement("div", {
+    className: "card table-card"
+  }, React.createElement("div", {
+    className: "strong my-title"
+  }, s.hist.archived), archived.length ? React.createElement("div", {
+    className: "table-scroll"
+  }, React.createElement("table", {
+    className: "table mini"
+  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, s.col.product), React.createElement("th", null, s.col.take), React.createElement("th", {
+    className: "r"
+  }, s.col.counted), React.createElement("th", {
+    className: "r"
+  }, s.col.other), React.createElement("th", {
+    className: "r"
+  }, s.col.diff), React.createElement("th", null, s.col.confirmed))), React.createElement("tbody", null, archived.map(l => React.createElement("tr", {
+    key: l.take.id + l.side + l.id
+  }, React.createElement("td", {
+    className: "strong"
+  }, l.name), React.createElement("td", {
+    className: "nowrap"
+  }, dmy(l.take.day)), React.createElement("td", {
+    className: "r mono nowrap"
+  }, qtyStr(l.counted), " ", l.unit), React.createElement("td", {
+    className: "r mono nowrap"
+  }, l.side === "s" ? "Syrve" : "MyStorage", " ", qtyStr(l.other)), React.createElement("td", {
+    className: "r mono nowrap"
+  }, signed(l.diff)), React.createElement("td", {
+    className: "nowrap muted"
+  }, stampStr(l.done))))))) : React.createElement(Empty, null, s.hist.noArchived)), React.createElement("div", {
+    className: "card table-card"
+  }, React.createElement("div", {
+    className: "strong my-title"
+  }, s.hist.edits), ov.edits.length ? React.createElement("div", {
+    className: "table-scroll"
+  }, React.createElement("table", {
+    className: "table mini"
+  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, s.col.date), React.createElement("th", null, s.col.product), React.createElement("th", {
+    className: "r"
+  }, s.col.was), React.createElement("th", {
+    className: "r"
+  }, s.col.now), React.createElement("th", {
+    className: "r"
+  }, s.col.change), React.createElement("th", null))), React.createElement("tbody", null, ov.edits.map((e, i) => React.createElement("tr", {
+    key: i
+  }, React.createElement("td", {
+    className: "nowrap mono"
+  }, stampStr(e.at)), React.createElement("td", {
+    className: "strong"
+  }, e.name), React.createElement("td", {
+    className: "r mono nowrap"
+  }, e.from === null ? "—" : qtyStr(e.from) + " " + e.unit), React.createElement("td", {
+    className: "r mono nowrap"
+  }, qtyStr(e.to), " ", e.unit), React.createElement("td", {
+    className: "r mono nowrap"
+  }, signed(e.delta)), React.createElement("td", {
+    className: "muted small"
+  }, e.note && e.note.startsWith("= ") ? s.fromTake(dmy(e.note.slice(2))) : e.note)))))) : React.createElement(Empty, null, s.hist.noEdits)));
+}
+function MyTab({
+  t,
+  guard,
+  data,
+  save,
+  reload
+}) {
+  const s = t.stock.my;
+  const [ov, setOv] = useState(null);
+  const [err, setErr] = useState("");
+  const [q, setQ] = useState("");
+  const [only, setOnly] = useState("");
+  const [open, setOpen] = useState("");
+  const [importing, setImporting] = useState(false);
+  const [sub, setSub] = useState("");
+  const [xlBusy, setXlBusy] = useState(false);
+  const loadOv = useCallback(async () => {
+    try {
+      setOv(await guard(() => api("/api/stock/my")));
+      setErr("");
+    } catch (e) {
+      setErr(e.message);
+    }
+  }, [guard]);
+  useEffect(() => {
+    loadOv();
+  }, [loadOv]);
+  const act = async body => {
+    try {
+      setOv(await guard(() => api("/api/stock/my", body)));
+      setErr("");
+      reload();
+    } catch (e) {
+      setErr(s.errors[e.message] || e.message);
+    }
+  };
+  const xl = async () => {
+    setXlBusy(true);
+    try {
+      await exportStocktake(t, data.items, data.today);
+      setErr("");
+    } catch (e) {
+      setErr(s.errors[e.message] || e.message);
+    }
+    setXlBusy(false);
+  };
+  const t0 = data.my?.t0 || "";
+  const today = data.today;
+  const qn = norm(q);
+  const rows = data.items.filter(it => !qn || norm(it.name).includes(qn) || norm(it.group).includes(qn)).filter(it => !only || (only === "counted" ? it.my !== null : it.my === null)).sort((a, b) => (a.my === null) - (b.my === null) || a.name.localeCompare(b.name));
+  const open1 = ov ? ov.takes.flatMap(tk => ["s", "m"].map(side => ({
+    tk,
+    side,
+    lines: tk.lines.filter(l => l.side === side && !l.done)
+  }))).filter(b => b.lines.length) : [];
+  return React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "kpis"
+  }, React.createElement("div", {
+    className: "card kpi"
+  }, React.createElement("div", {
+    className: "kpi-label"
+  }, s.kpi.start), React.createElement("div", {
+    className: "kpi-value"
+  }, t0 ? dmy(t0) : "—"), React.createElement("div", {
+    className: "muted small"
+  }, t0 ? s.kpi.startNote : s.kpi.notStarted)), React.createElement("div", {
+    className: "card kpi"
+  }, React.createElement("div", {
+    className: "kpi-label"
+  }, s.kpi.counted), React.createElement("div", {
+    className: "kpi-value"
+  }, data.my?.tracked ?? 0, " / ", data.items.length)), React.createElement("div", {
+    className: "card kpi"
+  }, React.createElement("div", {
+    className: "kpi-label"
+  }, s.kpi.lastTake), React.createElement("div", {
+    className: "kpi-value"
+  }, ov?.takes[0] ? dmy(ov.takes[0].day) : "—"), ov?.takes[0] && React.createElement("div", {
+    className: "muted small"
+  }, s.modes[ov.takes[0].mode])), React.createElement("div", {
+    className: "card kpi"
+  }, React.createElement("div", {
+    className: "kpi-label"
+  }, s.kpi.unlinked), React.createElement("div", {
+    className: "kpi-value" + (data.my?.unmatched ? " warn-text" : "")
+  }, data.my?.unmatched ?? 0), data.my?.unmatched > 0 && React.createElement("button", {
+    className: "link-btn small",
+    onClick: () => setSub(sub === "unlinked" ? "" : "unlinked")
+  }, s.show))), !t0 && React.createElement("div", {
+    className: "card notice"
+  }, React.createElement("b", null, s.startTitle), React.createElement("ol", {
+    className: "my-steps"
+  }, s.startSteps.map((x, i) => React.createElement("li", {
+    key: i
+  }, x)))), data.my?.error && React.createElement("div", {
+    className: "card notice error-text small"
+  }, s.syrveError, data.my.error), err && React.createElement("div", {
+    className: "card notice error-text"
+  }, err), open1.map(b => React.createElement(MissBlock, {
+    key: b.tk.id + b.side,
+    t: t,
+    take: b.tk,
+    side: b.side,
+    lines: b.lines,
+    onAct: act
+  })), sub === "unlinked" && ov && React.createElement("div", {
+    className: "card table-card"
+  }, React.createElement("div", {
+    className: "strong my-title"
+  }, s.unlinkedTitle), React.createElement("div", {
+    className: "muted small my-sub"
+  }, s.unlinkedNote), React.createElement("div", {
+    className: "table-scroll"
+  }, React.createElement("table", {
+    className: "table mini"
+  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, s.col.date), React.createElement("th", null, s.col.waybill), React.createElement("th", null, s.col.seller), React.createElement("th", null, s.col.rsName), React.createElement("th", {
+    className: "r"
+  }, s.col.qty))), React.createElement("tbody", null, ov.unmatched.map((l, i) => React.createElement("tr", {
+    key: i
+  }, React.createElement("td", {
+    className: "nowrap mono"
+  }, stampStr(l.at)), React.createElement("td", {
+    className: "mono"
+  }, l.n), React.createElement("td", null, l.seller), React.createElement("td", null, l.name, l.code && React.createElement("span", {
+    className: "muted small"
+  }, " · ", l.code)), React.createElement("td", {
+    className: "r mono nowrap"
+  }, qtyStr(l.qty), " ", l.unit))))))), React.createElement("div", {
+    className: "card table-card"
+  }, React.createElement("div", {
+    className: "toolbar inner"
+  }, React.createElement("input", {
+    className: "input grow",
+    placeholder: t.stock.search,
+    value: q,
+    onChange: e => setQ(e.target.value)
+  }), React.createElement("select", {
+    className: "input",
+    value: only,
+    onChange: e => setOnly(e.target.value)
+  }, React.createElement("option", {
+    value: ""
+  }, t.stock.all), React.createElement("option", {
+    value: "counted"
+  }, s.onlyCounted), React.createElement("option", {
+    value: "not"
+  }, s.onlyNot)), React.createElement("button", {
+    className: "btn-outline",
+    disabled: xlBusy,
+    onClick: xl
+  }, "⬇ ", s.export), React.createElement("button", {
+    className: "btn-dark",
+    onClick: () => setImporting(true)
+  }, "⬆ ", s.import), React.createElement("button", {
+    className: "btn-outline" + (sub === "history" ? " on" : ""),
+    onClick: () => setSub(sub === "history" ? "" : "history")
+  }, s.history)), sub === "history" && ov && React.createElement("div", {
+    className: "my-hist-wrap"
+  }, React.createElement(MyHistory, {
+    t: t,
+    ov: ov,
+    onAct: act
+  })), React.createElement("div", {
+    className: "table-scroll"
+  }, React.createElement("table", {
+    className: "table stock-table my-table"
+  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, t.stock.col.name), React.createElement("th", {
+    className: "r"
+  }, s.parts.base), React.createElement("th", {
+    className: "r"
+  }, s.parts.in), React.createElement("th", {
+    className: "r"
+  }, s.parts.sale), React.createElement("th", {
+    className: "r"
+  }, s.parts.wo), React.createElement("th", {
+    className: "r"
+  }, s.parts.edit), React.createElement("th", {
+    className: "r"
+  }, "MyStorage"), React.createElement("th", null, s.col.lastIn))), React.createElement("tbody", null, rows.slice(0, MAX_STOCK_ROWS).flatMap(it => {
+    const p = it.myParts,
+      isOpen = open === it.id,
+      u = it.unit;
+    const cell = (v, sign) => p ? React.createElement("span", {
+      className: "mono"
+    }, sign === "-" ? v ? "−" + qtyStr(v) : "0" : sign === "+" ? v ? "+" + qtyStr(v) : "0" : sign === "±" ? signed(v) : v === null ? "—" : qtyStr(v)) : React.createElement("span", {
+      className: "muted"
+    }, "—");
+    return [React.createElement("tr", {
+      key: it.id,
+      className: (isOpen ? "row-open" : "") + (p ? "" : " my-off")
+    }, React.createElement("td", null, React.createElement("button", {
+      className: "name-btn strong",
+      "aria-expanded": isOpen,
+      onClick: () => setOpen(isOpen ? "" : it.id)
+    }, React.createElement("span", {
+      className: "caret"
+    }, isOpen ? "▾" : "▸"), it.name), it.group && React.createElement("span", {
+      className: "tag"
+    }, it.group)), React.createElement("td", {
+      className: "r nowrap"
+    }, cell(p?.base)), React.createElement("td", {
+      className: "r nowrap"
+    }, cell(p?.in, "+"), p?.warn > 0 && React.createElement("span", {
+      className: "red-text",
+      title: s.warn(p.warn)
+    }, " ⚠")), React.createElement("td", {
+      className: "r nowrap"
+    }, cell(p?.sale, "-")), React.createElement("td", {
+      className: "r nowrap"
+    }, cell(p?.wo, "-")), React.createElement("td", {
+      className: "r nowrap"
+    }, cell(p?.edit, "±")), React.createElement("td", {
+      className: "r mono nowrap strong"
+    }, it.my === null ? React.createElement("span", {
+      className: "muted"
+    }, "—") : React.createElement("span", {
+      className: it.my < 0 ? "red-text" : ""
+    }, qtyStr(it.my), " ", u)), React.createElement("td", {
+      className: "nowrap small"
+    }, p?.lastIn ? React.createElement(React.Fragment, null, dmy(p.lastIn.at), " ", React.createElement("span", {
+      className: "muted"
+    }, "+", qtyStr(p.lastIn.amt), " ", u)) : React.createElement("span", {
+      className: "muted"
+    }, "—"))), isOpen && React.createElement("tr", {
+      key: it.id + ":my",
+      className: "sub"
+    }, React.createElement("td", {
+      colSpan: 8
+    }, React.createElement(MyItemDetail, {
+      t: t,
+      guard: guard,
+      item: it,
+      t0: t0,
+      today: today,
+      products: data.products,
+      onSaveProds: prods => save({
+        id: it.id,
+        prods
+      })
+    })))];
+  })))), !rows.length && React.createElement(Empty, null, t.stock.empty), rows.length > MAX_STOCK_ROWS && React.createElement("div", {
+    className: "muted small table-foot"
+  }, t.stock.showing(MAX_STOCK_ROWS, rows.length)), React.createElement("div", {
+    className: "muted small table-foot"
+  }, s.note)), importing && React.createElement(ImportModal, {
+    t: t,
+    guard: guard,
+    today: today,
+    started: !!t0,
+    onClose: () => setImporting(false),
+    onDone: r => {
+      setOv(r);
+      setImporting(false);
+      setSub("");
+      reload();
+    }
+  }));
+}
 function StorageTab({
   t,
   guard
 }) {
+  const [view, setView] = useState("compare");
   const [data, setData] = useState(null);
   const [err, setErr] = useState("");
   const [q, setQ] = useState("");
@@ -2585,29 +3424,52 @@ function StorageTab({
         setBusy(false);
       }
     } catch (e) {
-      setErr(e.message);
+      setErr(t.stock.my.errors[e.message] || e.message);
     }
   };
-  if (!data) {
-    return React.createElement("div", {
+  const pickView = v => {
+    setView(v);
+    setOpen("");
+    setFilter("");
+    if (v !== "syrve") setDay("");
+  };
+  const switcher = React.createElement("div", {
+    className: "segmented view-switch"
+  }, ["compare", "syrve", "my"].map(v => React.createElement("button", {
+    key: v,
+    className: view === v ? "on" : "",
+    onClick: () => pickView(v)
+  }, t.stock.views[v])));
+  if (!data || view !== "syrve" && data.live === false) {
+    return React.createElement(React.Fragment, null, switcher, React.createElement("div", {
       className: "card"
     }, err ? React.createElement("div", {
       className: "empty error-text"
-    }, t.stock.error, err) : React.createElement(Empty, null, t.loading));
+    }, t.stock.error, err) : React.createElement(Empty, null, t.loading)));
   }
+  if (view === "my") return React.createElement(React.Fragment, null, switcher, React.createElement(MyTab, {
+    t: t,
+    guard: guard,
+    data: data,
+    save: save,
+    reload: () => load(false)
+  }));
   const live = data.live !== false;
   const today = data.today || new Date().toISOString().slice(0, 10);
   const yesterday = shiftDay(today, -1);
   const pickDay = v => setDay(!v || v >= today ? "" : v);
+  const compare = view === "compare";
+  const started = !!data.my?.t0;
+  const same = it => it.my === null ? null : isZero(it.my - it.syrveAll);
   const f = !live && (filter === "low" || filter === "min") ? "" : filter;
   const qn = norm(q);
-  const rows = data.items.filter(it => !qn || norm(it.name).includes(qn) || norm(it.group).includes(qn) || norm(it.link?.name).includes(qn)).filter(it => !f || (f === "low" ? isLow(it) : f === "min" ? it.min !== null : it.prio === f)).sort((a, b) => isLow(b) - isLow(a) || (PRIO_RANK[a.prio] ?? 3) - (PRIO_RANK[b.prio] ?? 3) || a.name.localeCompare(b.name));
+  const rows = data.items.filter(it => !qn || norm(it.name).includes(qn) || norm(it.group).includes(qn) || norm(it.link?.name).includes(qn)).filter(it => !f || (f === "low" ? isLow(it) : f === "min" ? it.min !== null : f === "diff" ? same(it) === false : f === "same" ? same(it) === true : it.prio === f)).sort((a, b) => isLow(b) - isLow(a) || (PRIO_RANK[a.prio] ?? 3) - (PRIO_RANK[b.prio] ?? 3) || a.name.localeCompare(b.name));
   const lowCount = data.items.filter(isLow).length;
+  const sameCount = data.items.filter(it => same(it) === true).length,
+    diffCount = data.items.filter(it => same(it) === false).length;
   const inv = data.inventory;
-  const rsOff = !data.rs || !!data.rs.off;
-  const rsErrors = data.rs && (data.rs.error || Object.values(data.rs.errors || {}).filter(Boolean).join(" · "));
-  const cols = live ? 9 : 6;
-  return React.createElement(React.Fragment, null, React.createElement("div", {
+  const cols = compare ? 8 : 4;
+  return React.createElement(React.Fragment, null, switcher, !compare && React.createElement("div", {
     className: "toolbar stock-days"
   }, React.createElement("div", {
     className: "segmented"
@@ -2635,13 +3497,25 @@ function StorageTab({
     className: "kpi-label"
   }, t.stock.kpi.products), React.createElement("div", {
     className: "kpi-value"
-  }, data.items.length)), live && React.createElement("div", {
+  }, data.items.length)), compare && React.createElement("div", {
     className: "card kpi"
   }, React.createElement("div", {
     className: "kpi-label"
   }, t.stock.kpi.low), React.createElement("div", {
     className: "kpi-value" + (lowCount ? " red-text" : "")
-  }, lowCount)), React.createElement("div", {
+  }, lowCount)), compare && React.createElement("div", {
+    className: "card kpi"
+  }, React.createElement("div", {
+    className: "kpi-label"
+  }, t.stock.kpi.match), React.createElement("div", {
+    className: "kpi-value"
+  }, started ? React.createElement(React.Fragment, null, React.createElement("span", {
+    className: "s-ok"
+  }, "✓ ", sameCount), " · ", React.createElement("span", {
+    className: diffCount ? "red-text" : ""
+  }, "✗ ", diffCount)) : "—"), React.createElement("div", {
+    className: "muted small"
+  }, started ? t.stock.kpi.since(dmy(data.my.t0)) : t.stock.my.kpi.notStarted)), !compare && React.createElement("div", {
     className: "card kpi"
   }, React.createElement("div", {
     className: "kpi-label"
@@ -2663,15 +3537,20 @@ function StorageTab({
     className: "kpi-value"
   }, fmtDate(data.day + "T00:00", true).slice(0, 10)))), !live && React.createElement("div", {
     className: "card notice muted small"
-  }, t.stock.pastNote), err && React.createElement("div", {
-    className: "card notice error-text"
-  }, t.stock.error, err), data.alarmProblem === "no_group" && React.createElement("div", {
+  }, t.stock.pastNote), compare && !started && React.createElement("div", {
     className: "card notice"
-  }, t.stock.noGroup), data.inventoryError && React.createElement("div", {
+  }, t.stock.notStarted, " ", React.createElement("button", {
+    className: "link-btn",
+    onClick: () => pickView("my")
+  }, "MyStorage →")), err && React.createElement("div", {
+    className: "card notice error-text"
+  }, t.stock.error, err), compare && data.alarmProblem === "no_group" && React.createElement("div", {
+    className: "card notice"
+  }, t.stock.noGroup), !compare && data.inventoryError && React.createElement("div", {
     className: "card notice muted small"
-  }, t.stock.invError, data.inventoryError), rsErrors && React.createElement("div", {
-    className: "card notice muted small"
-  }, t.stock.rs.errors, rsErrors), React.createElement("div", {
+  }, t.stock.invError, data.inventoryError), compare && data.my?.error && React.createElement("div", {
+    className: "card notice error-text small"
+  }, t.stock.my.syrveError, data.my.error), React.createElement("div", {
     className: "card table-card"
   }, React.createElement("div", {
     className: "toolbar inner"
@@ -2686,14 +3565,18 @@ function StorageTab({
     onChange: e => setFilter(e.target.value)
   }, React.createElement("option", {
     value: ""
-  }, t.stock.all), live && React.createElement("option", {
+  }, t.stock.all), compare && started && React.createElement("option", {
+    value: "diff"
+  }, t.stock.onlyDiff), compare && started && React.createElement("option", {
+    value: "same"
+  }, t.stock.onlySame), compare && React.createElement("option", {
     value: "low"
-  }, t.stock.low), live && React.createElement("option", {
+  }, t.stock.low), compare && React.createElement("option", {
     value: "min"
   }, t.stock.withMin), PRIORITIES.map(p => React.createElement("option", {
     key: p,
     value: p
-  }, t.stock.prioNames[p]))), data.stores.length > 1 && React.createElement("select", {
+  }, t.stock.prioNames[p]))), !compare && data.stores.length > 1 && React.createElement("select", {
     className: "input",
     value: data.store,
     onChange: e => save({
@@ -2711,93 +3594,87 @@ function StorageTab({
   }, t.stock.refresh)), React.createElement("div", {
     className: "table-scroll"
   }, React.createElement("table", {
-    className: "table stock-table" + (live ? "" : " past")
+    className: "table stock-table" + (compare ? "" : " past")
   }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, t.stock.col.prio), React.createElement("th", null, t.stock.col.name), React.createElement("th", {
     className: "r"
-  }, t.stock.col.syrve), React.createElement("th", {
+  }, t.stock.col.syrve), compare && React.createElement("th", {
     className: "r",
-    title: t.stock.rs.colHint
-  }, t.stock.rs.col), React.createElement("th", {
+    title: t.stock.myHint
+  }, "MyStorage"), compare && React.createElement("th", {
     className: "r",
-    title: t.stock.rs.diffHint
-  }, t.stock.rs.diff), live && React.createElement("th", {
-    className: "r",
-    title: t.stock.corrHint
-  }, t.stock.col.live), live && React.createElement("th", {
+    title: t.stock.diffHint
+  }, t.stock.col.diff), compare && React.createElement("th", {
+    title: t.stock.sameHint
+  }, t.stock.col.same), compare && React.createElement("th", {
     className: "r",
     title: t.stock.minHint
-  }, t.stock.col.min), React.createElement("th", {
+  }, t.stock.col.min), !compare && React.createElement("th", {
     className: "r"
-  }, t.stock.col.inv), live && React.createElement("th", null, t.stock.col.status))), React.createElement("tbody", null, rows.slice(0, MAX_STOCK_ROWS).flatMap(it => {
-    const low = isLow(it);
-    const isOpen = open === it.id;
-    const rs = rsOff ? null : it.rs;
+  }, t.stock.col.inv), compare && React.createElement("th", null, t.stock.col.status))), React.createElement("tbody", null, rows.slice(0, MAX_STOCK_ROWS).flatMap(it => {
+    const low = compare && isLow(it);
+    const isOpen = compare && open === it.id;
+    const sm = same(it);
     return [React.createElement("tr", {
       key: it.id,
       className: (low ? "row-low" : "") + (isOpen ? " row-open" : "")
     }, React.createElement("td", null, React.createElement(PrioPicker, {
       t: t,
       value: it.prio,
-      readOnly: !live,
+      readOnly: !compare,
       onChange: prio => save({
         id: it.id,
         prio
       })
-    })), React.createElement("td", null, React.createElement("button", {
+    })), React.createElement("td", null, compare ? React.createElement("button", {
       className: "name-btn strong",
       "aria-expanded": isOpen,
-      title: t.stock.rs.open,
+      title: t.stock.my.open,
       onClick: () => setOpen(isOpen ? "" : it.id)
     }, React.createElement("span", {
       className: "caret"
-    }, isOpen ? "▾" : "▸"), it.name), it.group && React.createElement("span", {
+    }, isOpen ? "▾" : "▸"), it.name) : React.createElement("span", {
+      className: "strong"
+    }, it.name), it.group && React.createElement("span", {
       className: "tag"
-    }, it.group), React.createElement(StockLink, {
+    }, it.group), compare && React.createElement(StockLink, {
       t: t,
       item: it,
       products: data.products,
-      readOnly: !live,
       onSave: link => save({
         id: it.id,
         link
       })
     })), React.createElement("td", {
-      className: "r mono nowrap" + (live ? " muted" : "")
-    }, qtyStr(it.syrve), " ", it.unit), React.createElement("td", {
-      className: "r mono nowrap"
-    }, rs ? React.createElement(React.Fragment, null, qtyStr(rs.amount), " ", it.unit, rs.warn > 0 && React.createElement("span", {
-      className: "red-text",
-      title: t.stock.rs.warn(rs.warn)
-    }, " ⚠")) : React.createElement("span", {
-      className: "muted"
-    }, "—")), React.createElement("td", {
-      className: "r mono nowrap"
-    }, rs ? React.createElement("span", {
-      className: isZero(rs.diff) ? "s-ok" : "red-text"
-    }, signed(rs.diff)) : React.createElement("span", {
-      className: "muted"
-    }, "—")), live && React.createElement("td", {
+      className: "r mono nowrap" + (compare ? " muted" : "")
+    }, qtyStr(compare ? it.syrveAll : it.syrve), " ", it.unit), compare && React.createElement("td", {
       className: "r nowrap"
-    }, React.createElement(NumInput, {
-      value: it.live,
-      title: t.stock.corrHint,
-      onSave: live => save({
+    }, started ? React.createElement(React.Fragment, null, React.createElement(NumInput, {
+      value: it.my,
+      placeholder: "—",
+      title: t.stock.myHint,
+      onSave: my => save({
         id: it.id,
-        live
+        my
       })
     }), React.createElement("span", {
       className: "unit-label"
-    }, it.unit), it.corr !== 0 && React.createElement("div", {
-      className: "small corr-note",
-      title: t.stock.corrHint
-    }, "✎ ", t.stock.manual, " ", it.corr > 0 ? "+" : "", qtyStr(it.corr), " ", React.createElement("button", {
-      className: "link-btn",
-      title: t.stock.resetCorr,
-      onClick: () => save({
-        id: it.id,
-        clearCorr: true
-      })
-    }, "↺"))), live && React.createElement("td", {
+    }, it.unit)) : React.createElement("span", {
+      className: "muted"
+    }, "—")), compare && React.createElement("td", {
+      className: "r mono nowrap"
+    }, sm === null ? React.createElement("span", {
+      className: "muted"
+    }, "—") : React.createElement("span", {
+      className: sm ? "s-ok" : "red-text"
+    }, signed(it.my - it.syrveAll))), compare && React.createElement("td", {
+      className: "nowrap"
+    }, sm === null ? React.createElement("span", {
+      className: "muted"
+    }, "—") : sm ? React.createElement("span", {
+      className: "pill same-yes"
+    }, "✓ ", t.stock.sameYes) : React.createElement("span", {
+      className: "pill same-no"
+    }, "✗ ", t.stock.sameNo)), compare && React.createElement("td", {
       className: "r nowrap"
     }, React.createElement(NumInput, {
       value: it.min,
@@ -2809,33 +3686,34 @@ function StorageTab({
       })
     }), React.createElement("span", {
       className: "unit-label"
-    }, it.unit)), React.createElement("td", {
+    }, it.unit)), !compare && React.createElement("td", {
       className: "r mono nowrap"
     }, it.inv === null ? React.createElement("span", {
       className: "muted"
     }, "—") : React.createElement("span", {
       className: it.inv < 0 ? "red-text" : ""
-    }, it.inv > 0 ? "+" : "", qtyStr(it.inv))), live && React.createElement("td", {
+    }, it.inv > 0 ? "+" : "", qtyStr(it.inv))), compare && React.createElement("td", {
       className: "nowrap"
     }, it.alarm ? React.createElement("span", {
       className: "pill alarm-" + it.alarm
     }, t.stock.alarm[it.alarm]) : low ? React.createElement("span", {
       className: "pill alarm-low"
     }, t.stock.alarm.low) : null)), isOpen && React.createElement("tr", {
-      key: it.id + ":rs",
+      key: it.id + ":my",
       className: "sub"
     }, React.createElement("td", {
       colSpan: cols
-    }, React.createElement(RsDetail, {
+    }, React.createElement(MyItemDetail, {
       t: t,
-      item: {
-        ...it,
-        rs
-      },
+      guard: guard,
+      item: it,
+      t0: data.my?.t0 || "",
+      today: today,
       products: data.products,
-      readOnly: !live,
-      off: rsOff,
-      onSave: save
+      onSaveProds: prods => save({
+        id: it.id,
+        prods
+      })
     })))];
   })))), !rows.length && React.createElement(Empty, null, t.stock.empty), rows.length > MAX_STOCK_ROWS && React.createElement("div", {
     className: "muted small table-foot"

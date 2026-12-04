@@ -105,13 +105,16 @@ export async function buildSemi(env, { fresh = false, budget = COST_BUDGET } = {
     const base = { id, name: p[0], sku: p[1], unit: p[3], group: p[4], out: chart ? chart.out : null, from: chart?.from || "", writeoff: chart?.writeoff || "" };
     if (!chart || !chart.items.length) return { ...base, lines: [], noRecipe: true };
     let missing = false;
+    const exact = { grossKg: 0, netKg: 0, outKg: 0, cost: 0 }; // totals are added up unrounded and rounded once
     const lines = chart.items.map(([pid, gross, net, outp, grossKg1, outKg1], i) => {
       const q = P[pid] || ["?", "", "", "", "", null];
       const c = costOf(pid);
       const unitC = c.cost === null || c.partial ? null : c.cost;
       if (unitC === null) missing = true;
-      const grossKg = grossKg1 ?? kgOf(q, gross), netKg = kgOf(q, net), outKg = outKg1 ?? kgOf(q, outp);
+      // Syrve sends amountIn1 / amountOut1 as 0 when it keeps no own kg figure for the line
+      const grossKg = grossKg1 > 0 ? grossKg1 : kgOf(q, gross), netKg = kgOf(q, net), outKg = outKg1 > 0 ? outKg1 : kgOf(q, outp);
       const cost = unitC === null ? null : unitC * gross;
+      exact.grossKg += grossKg; exact.netKg += netKg; exact.outKg += outKg; exact.cost += cost || 0;
       return {
         n: i + 1, id: pid, sku: q[1], name: q[0], unit: q[3], semi: q[2] === "PREPARED" && !!C[pid]?.items.length,
         gross: r4(gross), grossKg: r4(grossKg), coldPct: gross ? r2((1 - net / gross) * 100) : 0, netKg: r4(netKg),
@@ -119,10 +122,9 @@ export async function buildSemi(env, { fresh = false, budget = COST_BUDGET } = {
         unitCost: unitC === null ? null : r2(unitC), cost: cost === null ? null : r2(cost), perKg: cost !== null && grossKg ? r2(cost / grossKg) : null,
       };
     });
-    const sum = (f) => lines.reduce((a, l) => a + (l[f] || 0), 0);
-    const cost = missing ? null : sum("cost"), outKg = sum("outKg");
+    const cost = missing ? null : exact.cost, outKg = exact.outKg;
     return {
-      ...base, lines, grossKg: r4(sum("grossKg")), netKg: r4(sum("netKg")), outKg: r4(outKg),
+      ...base, lines, grossKg: r4(exact.grossKg), netKg: r4(exact.netKg), outKg: r4(outKg),
       cost: cost === null ? null : r2(cost), perUnit: cost === null ? null : r2(cost / chart.out), perKg: cost !== null && outKg ? r2(cost / outKg) : null,
     };
   }).sort((a, b) => a.name.localeCompare(b.name));

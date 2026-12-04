@@ -35,7 +35,7 @@ import {
 import { isLoggedIn, login, logout, passwordIsSet } from "./auth.js";
 import { handleUpdate, handleWhatsAppLink, setupWebhook, webhookSecret } from "./telegram.js";
 import { handleDashboard } from "./dashboard.js";
-import { buildStock, updateStock, checkStockAlarms, scheduledStockCheck } from "./stock.js";
+import { buildStock, updateStock, checkStockAlarms, scheduledStockCheck, handleMy, handleMyItem } from "./stock.js";
 import { scheduledBankSync } from "./bank.js";
 import { scheduledMenuCosts } from "./menu.js";
 import { scheduledWaybills } from "./waybills.js";
@@ -140,12 +140,17 @@ async function handleStock(request, env) {
   if (request.method === "POST") {
     const body = await readJson(request);
     if (!body || typeof body !== "object") return json({ error: "Expected { id, ... }" }, 400);
-    await updateStock(env, body);
+    try {
+      await updateStock(env, body);
+    } catch (err) {
+      if (["no_start", "bad_number", "not_found"].includes(err.message)) return json({ error: err.message }, 400);
+      throw err;
+    }
     day = ""; // edits are about today's stock
   } else if (request.method !== "GET") {
     return json({ error: "Method not allowed" }, 405);
   }
-  const data = await buildStock(env, { fresh, day, rs: true });
+  const data = await buildStock(env, { fresh, day });
   data.alarmProblem = data.live ? await checkStockAlarms(env, data) : "";
   return json(data);
 }
@@ -210,6 +215,8 @@ const PROTECTED = {
   "/api/log": handleLog,
   "/api/log/action": handleLogAction,
   "/api/stock": handleStock,
+  "/api/stock/my": handleMy, // MyStorage: Excel stocktakes, History (stock.js / mystorage.js)
+  "/api/stock/my/item": handleMyItem, // one item's MyStorage movements
   "/api/report/usage": handleUsage, // „რეპორტი“ → „საქონლის ხარჯი“ (usage.js)
   "/api/report/usage/item": handleUsageItem, // one product: deliveries + dishes (usage.js)
   "/api/semi": handleSemi, // „ნახევარფაბრიკატები“: semi-finished goods with recipes (semi.js)

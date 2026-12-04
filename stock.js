@@ -1,19 +1,22 @@
-// stock.js — the Storage tab in PriceCheck: what is left in the Syrve stores right now.
+// stock.js — the Storage tab in PriceCheck: Syrve's stores and MyStorage (our own count, mystorage.js).
 //
-// Syrve is only READ. Typing a new amount on the website stores a correction on top of
-// Syrve's number (typed − Syrve), so sales keep counting it down; the correction is
-// dropped automatically as soon as Syrve has a newer reconciliation (inventory document).
+// Syrve is only READ. Each item shows Syrve's amount and MyStorage's; typing a new MyStorage amount
+// stores a hand edit (typed − MyStorage), so arrivals and sales keep counting from it.
 //
-// Each product can have a minimum; when the live amount falls to it, the bot posts an
-// alarm in the employees' group with Approve / Disapprove (see telegram.js). The alarm
-// fires once and re-arms when the amount is above the minimum again.
+// Each product can have a minimum; when its amount (MyStorage, or Syrve's while MyStorage doesn't
+// count the item yet) falls to it, the bot posts an alarm in the employees' group with Approve /
+// Disapprove (see telegram.js). The alarm fires once and re-arms when the amount is above the minimum again.
 //
-// A past day (calendar) is read-only: Syrve's stock at the end of that day, like Syrve Office's
-// "Stock balance as of <day>"; corrections, minimums and alarms belong to today only.
+// A past day (calendar, „Syrve“ view) is read-only: Syrve's stock at the end of that day, like Syrve
+// Office's "Stock balance as of <day>"; MyStorage, minimums and alarms belong to today only.
+//
+// GET/POST /api/stock            the list (POST: { id, min?, prio?, link?, prods?, my? } or { store })
+// GET/POST /api/stock/my         stocktakes, History, unlinked waybill lines (POST: import / confirm / fix / delete)
+// GET      /api/stock/my/item    one item's MyStorage movements (?id&from&to)
 //
 // KV keys:
-//   stock:cfg                 { store, items: { <syrveProductId>: { min, prio, link, prods, corr, corrAt } } }
-//                             (prods: the products for „საწყობი RS“, see stockrs.js)
+//   stock:cfg                 { store, items: { <syrveProductId>: { min, prio, link, prods } } }
+//                             (prods: the products whose approved waybills count in MyStorage, see stockrs.js)
 //   stock:alarms              { <syrveProductId>: { token, state: "open" | "approved" | "rejected", at } }
 //   stockalarm:<token>        one alarm message in Telegram (telegram.js)
 //   dash:cache:stock2         today's Syrve answer (reused for 1 minute)
@@ -23,7 +26,7 @@ import { withSyrve, xmlRecords, nowLocal, localDate, ddmmyyyy } from "./dashboar
 import { loadBasePrices } from "./store.js";
 import { matchProduct, normName } from "./orders.js";
 import { sendStockAlarm } from "./telegram.js";
-import { buildRs } from "./stockrs.js";
+import { buildMy, addEdit, importTake, takeAction, myOverview, myItem, syncApproved, addDays as shift, isDay } from "./mystorage.js";
 
 const CFG_KEY = "stock:cfg";
 const ALARMS_KEY = "stock:alarms";
@@ -38,7 +41,6 @@ const STOCK_TYPES = new Set(["GOODS", "PREPARED"]);
 
 const num = (v) => Number(String(v ?? "").replace(",", ".")) || 0;
 const round3 = (n) => Math.round(n * 1000) / 1000;
-const localStamp = (env) => nowLocal(env).toISOString().slice(0, 16); // "YYYY-MM-DDTHH:MM", restaurant time
 const addDays = (day, n) => new Date(Date.parse(day + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
 
 // The day the Storage tab shows: "YYYY-MM-DD" before today, anything else (missing, future) = today.
@@ -143,7 +145,7 @@ async function fetchSyrve(env, day) {
 
 // The cached Syrve answer for `day` (default today); `keep: false` reads fresh data without
 // writing the cache (cron).
-async function syrveStock(env, { fresh = false, keep = true, day = localDate(env) } = {}) {
+export async function syrveStock(env, { fresh = false, keep = true, day = localDate(env) } = {}) {
   const live = day === localDate(env);
   const key = live ? CACHE_KEY : CACHE_KEY + ":" + day;
   if (!fresh) {
@@ -178,17 +180,20 @@ export async function buildStock(env, opts = {}) {
   const byName = new Map();
   for (const p of products) for (const n of [p.name, p.nameRs]) if (n && !byName.has(normName(n))) byName.set(normName(n), p);
 
-  let cfgChanged = false;
+  // MyStorage (today only); it counts the whole warehouse, so it is compared with all stores together
+  let my = { info: null, byId: {} };
+  if (live) {
+    try { my = await buildMy(env, { items: syrve.products.map(([id, name, unit]) => ({ id, name, unit })), cfg, products, fresh: opts.fresh }); }
+    catch (e) { my = { info: { error: String(e.message || e).slice(0, 200) }, byId: {} }; }
+  }
+
   const items = syrve.products.map(([id, name, unit, group]) => {
     const c = cfg.items[id] || {};
     const bal = syrve.bal[id] || {};
     const amount = round3(store ? num(bal[store]) : Object.values(bal).reduce((a, b) => a + b, 0));
-    // a newer reconciliation replaces the manual correction
-    if (live && c.corrAt && lastInv && lastInv.date > c.corrAt) {
-      delete c.corr; delete c.corrAt; cfgChanged = true;
-    }
-    // a past day is Syrve's number only: corrections, minimums and alarms are about today
-    const corr = live ? num(c.corr) : 0;
+    const all = round3(Object.values(bal).reduce((a, b) => a + b, 0));
+    // a past day is Syrve's number only: MyStorage, minimums and alarms are about today
+    const m = my.byId[id] || null;
     const min = live ? c.min ?? null : null;
     let link = null, auto = false;
     if (c.link && c.link !== "none") link = byId.get(Number(c.link)) || null;
@@ -198,39 +203,26 @@ export async function buildStock(env, opts = {}) {
     }
     return {
       id, name, unit, group,
-      syrve: amount, corr: round3(corr), corrAt: live ? c.corrAt || null : null, live: round3(amount + corr),
+      syrve: amount, syrveAll: all,
+      my: m ? m.my : null, myRaw: m ? round3(m.raw) : null,
+      myParts: m && m.tracked ? { base: m.base, in: m.in, sale: m.sale, wo: m.wo, edit: m.edit, warn: m.warn, lastIn: m.lastIn } : null,
+      live: m && m.tracked ? m.my : amount, // the amount minimums and alarms use
       min, prio: c.prio || "",
       link: link ? { id: link.id, name: link.name, auto } : null, noLink: c.link === "none",
       inv: lastInv && lastInv.d[id] !== undefined ? lastInv.d[id] : null,
       alarm: live ? alarms[id]?.state || "" : "",
     };
   });
-  if (cfgChanged) {
-    for (const [id, c] of Object.entries(cfg.items)) if (!Object.keys(c).length) delete cfg.items[id];
-    await saveCfg(env, cfg);
-  }
-
-  // „საწყობი RS“ / „სხვაობა“ (stockrs.js): only for the page, not for the cron
-  let rs = null;
-  if (opts.rs) {
-    try {
-      const r = await buildRs(env, { items, cfg, products, day, today: localDate(env), store, fresh: opts.fresh });
-      for (const it of items) it.rs = r.byId[it.id] || null;
-      rs = r.info;
-    } catch (e) {
-      rs = { error: String(e.message || e).slice(0, 200) };
-    }
-  }
 
   return {
     day, live, today: localDate(env), asOf: syrve.asOf, store, stores: syrve.stores, items,
     inventory: lastInv ? { num: lastInv.num, date: lastInv.date, count: Object.keys(lastInv.d).length } : null,
-    inventoryError: syrve.inventoryError, rs,
+    inventoryError: syrve.inventoryError, my: my.info,
     products: products.map((p) => ({ id: p.id, name: p.name, supplier: p.supplier, code: p.code })),
   };
 }
 
-// body: { id, min?, prio?, link?, prods?, live?, clearCorr? } or { store }
+// body: { id, min?, prio?, link?, prods?, my? } or { store }
 export async function updateStock(env, body) {
   const cfg = await loadCfg(env);
   if ("store" in body) cfg.store = String(body.store || "").toLowerCase();
@@ -247,21 +239,74 @@ export async function updateStock(env, body) {
       else if (Number(body.link) > 0) c.link = Number(body.link);
       else delete c.link;
     }
-    // the products whose waybills count in „საწყობი RS“ (an empty list = none)
+    // the products whose approved waybills count in MyStorage (an empty list = none)
     if (Array.isArray(body.prods)) c.prods = [...new Set(body.prods.map(Number).filter((x) => Number.isInteger(x) && x > 0))].slice(0, 20);
-    if ("live" in body && String(body.live).trim() !== "") {
-      // correction against the Syrve amount the page was showing (cached for a minute)
-      const syrve = await syrveStock(env);
-      const bal = syrve.bal[id] || {};
-      const store = syrve.stores.some((s) => s.id === cfg.store) ? cfg.store : "";
-      const amount = store ? num(bal[store]) : Object.values(bal).reduce((a, b) => a + b, 0);
-      const corr = round3(num(body.live) - amount);
-      if (corr) { c.corr = corr; c.corrAt = localStamp(env); } else { delete c.corr; delete c.corrAt; }
-    }
-    if (body.clearCorr) { delete c.corr; delete c.corrAt; }
+    // old hand corrections on top of Syrve (before MyStorage) are dropped
+    delete c.corr; delete c.corrAt;
     if (Object.keys(c).length) cfg.items[id] = c; else delete cfg.items[id];
   }
   await saveCfg(env, cfg);
+  // a hand edit of MyStorage: typed − what MyStorage shows now
+  if (id && "my" in body && String(body.my ?? "").trim() !== "") {
+    const v = Number(String(body.my).replace(",", "."));
+    if (!Number.isFinite(v)) throw new Error("bad_number");
+    const it = (await buildStock(env, {})).items.find((x) => x.id === id);
+    if (!it) throw new Error("not_found");
+    if (it.myRaw === null) throw new Error("no_start");
+    const delta = round3(v - it.myRaw);
+    if (delta) await addEdit(env, id, delta, it.my, v);
+  }
+}
+
+// ── MyStorage: stocktakes, History, one item ─────────────────────────────────
+
+// What mystorage.js needs: the storage items, links and PriceCheck products (with sizes and codes).
+async function myCtx(env) {
+  const [syrve, cfg, products] = await Promise.all([syrveStock(env), loadCfg(env), loadBasePrices(env)]);
+  return { items: syrve.products.map(([id, name, unit, group]) => ({ id, name, unit, group })), cfg, products };
+}
+// Syrve's stock at boundary B (B 00:00 = the end of the day before; today or later = now), all stores.
+const syrveAt = (env) => (B) => syrveStock(env, { day: stockDay(env, shift(B, -1)) });
+
+const jsonOut = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+const MY_ERRORS = new Set(["bad_day", "before_start", "no_rows", "not_found", "not_latest", "bad_action", "no_start", "bad_number"]);
+
+export async function handleMy(request, env) {
+  try {
+    if (request.method === "POST") {
+      let body = null;
+      try { body = await request.json(); } catch (_) {}
+      if (!body || typeof body !== "object") return jsonOut({ error: "Expected { action, ... }" }, 400);
+      const ctx = await myCtx(env);
+      if (body.action === "import") {
+        const take = await importTake(env, body, syrveAt(env), ctx);
+        return jsonOut({ ...(await myOverview(env, ctx)), imported: take.id });
+      }
+      const currentMy = async (id) => (await buildStock(env, {})).items.find((x) => x.id === id)?.my ?? null;
+      await takeAction(env, body, currentMy);
+      return jsonOut(await myOverview(env, ctx));
+    }
+    if (request.method !== "GET") return jsonOut({ error: "Method not allowed" }, 405);
+    return jsonOut(await myOverview(env, await myCtx(env)));
+  } catch (e) {
+    const msg = String(e.message || e);
+    if (MY_ERRORS.has(msg)) return jsonOut({ error: msg }, 400);
+    throw e;
+  }
+}
+
+export async function handleMyItem(request, env) {
+  if (request.method !== "GET") return jsonOut({ error: "Method not allowed" }, 405);
+  const q = new URL(request.url).searchParams;
+  const today = localDate(env);
+  const to = isDay(q.get("to")) ? q.get("to") : today;
+  const from = isDay(q.get("from")) ? q.get("from") : shift(to, -30);
+  try {
+    return jsonOut(await myItem(env, String(q.get("id") || "").toLowerCase(), from, to, await myCtx(env)));
+  } catch (e) {
+    if (String(e.message) === "not_found") return jsonOut({ error: "not_found" }, 404);
+    throw e;
+  }
 }
 
 // ── alarms ───────────────────────────────────────────────────────────────────
@@ -323,8 +368,10 @@ export async function setTaskNote(env, id, note) {
   return true;
 }
 
-// Cron (every 15 minutes): fresh Syrve numbers, alarms only — the page cache is left alone.
+// Cron (every 15 minutes): keep the approved waybills (the bot's log is short), then fresh Syrve
+// numbers for the alarms — the page cache is left alone.
 export async function scheduledStockCheck(env) {
+  await syncApproved(env);
   const cfg = await loadCfg(env);
   if (!Object.values(cfg.items).some((c) => c.min !== undefined)) return; // no minimums set yet
   const data = await buildStock(env, { fresh: true, keep: false });

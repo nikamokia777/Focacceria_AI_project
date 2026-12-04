@@ -1,40 +1,23 @@
-// stockrs.js — the Storage tab's „საწყობი RS“ and „სხვაობა“ columns (PriceCheck → საწყობი).
+// stockrs.js — linking rs.ge waybill lines to Syrve storage items (used by MyStorage, mystorage.js).
 //
-// For a Syrve storage item linked to PriceCheck products (one item can have several products,
-// e.g. two suppliers), this month only, starting from zero on the 1st:
-//   RS          = rs.ge waybills received − our return waybills − what Syrve took out
-//   Syrve Δ     = Syrve now − Syrve at the start of the 1st
-//   სხვაობა     = RS − Syrve Δ  (= rs.ge in − returns  minus  Syrve incoming invoices − Syrve returns)
-//   "Syrve took out" (usage) = Syrve at the start + Syrve invoices − Syrve returns − Syrve now,
-//   i.e. every Syrve change except incoming invoices and returns: sales, write-offs, production,
-//   inventory.
-// So სხვაობა is 0 when every waybill is in Syrve with the same amount.
+// (Until Dec 2026 it also made the Storage tab's „საწყობი RS“ column; MyStorage replaced it.)
 //
+// A storage item is linked to PriceCheck products (one item can have several, e.g. two suppliers):
+// set on the page (stock:cfg items[id].prods), else the matches agreed with the owner (DEFAULT_PRODS).
 // A waybill line belongs to a product when its rs.ge code is one of the product's codes AND the
 // seller is the product's supplier; a product without a code matches the rs.ge name exactly.
-// Waybills that count: like Debts — active and closed, confirmed on rs.ge or not; rejected,
-// cancelled and saved ones don't.
 //
 // Units: rs.ge კგ / გრ / ტ / ლ lines are converted directly. A line in pieces uses the product's
-// typed „ზომა (ნეტო)“, else a factor learned from Syrve (the same waybill number in Syrve, e.g.
-// 1 ცალი on rs.ge = 50 კგ in Syrve), else pieces → pieces 1 : 1. Otherwise the line shows ⚠ and
-// isn't counted.
-//
-// Only the current month is shown; a day in an earlier month leaves the columns empty.
+// typed „ზომა (ნეტო)“, else a factor learned from Syrve earlier (stock:rsfactor, e.g. 1 ცალი on rs.ge
+// = 50 კგ in Syrve), else pieces → pieces 1 : 1. Otherwise the line can't be counted (⚠).
 //
 // KV keys:
-//   dash:cache:stockrs:<YYYY-MM>  the month's rs.ge lines and Syrve documents (10 minutes)
-//   stock:rsfactor                { <productId>: { f, fam, wb } } learned piece → Syrve unit factors
+//   stock:rsfactor                { <productId>: { f, fam, wb } } piece → Syrve unit factors (read only now)
 //   stock:cfg items[id].prods     the item's linked products (set on the page); without it DEFAULT_PRODS
 
-import { withSyrve, xmlRecords, ddmmyyyy } from "./dashboard.js";
-import { listBuyerGoods, listOutgoingWaybillsStrict, getWaybill, normalizeWaybillNumber } from "./rsge.js";
 import { nameKey, sameKey, similarKey } from "./names.js";
 
-const CACHE = "dash:cache:stockrs:";
-const TTL = 600; // seconds
-const FACTOR_KEY = "stock:rsfactor";
-const MAX_RETURNS = 15; // return waybills read per month (one rs.ge call each)
+export const FACTOR_KEY = "stock:rsfactor";
 
 // The matches agreed with the owner on 14 Nov 2026: Syrve product id → PriceCheck product ids.
 export const DEFAULT_PRODS = {
@@ -77,9 +60,6 @@ export const DEFAULT_PRODS = {
 };
 
 const num = (v) => Number(String(v ?? "").replace(",", ".")) || 0;
-const round3 = (n) => Math.round(n * 1000) / 1000;
-const r6 = (n) => Math.round(n * 1e6) / 1e6;
-const addDays = (day, n) => new Date(Date.parse(day + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
 
 // ── units ────────────────────────────────────────────────────────────────────
 
@@ -142,7 +122,7 @@ export function sameSeller(supplier, sellerTin, sellerName) {
 }
 
 // Which product (of the linked ones) a line belongs to: a code match beats a name match.
-function matcher(linked) {
+export function matcher(linked) {
   const byCode = new Map(); // code → [{ p, item }]
   const byName = new Map(); // normalized name → [{ p, item }] (products without a code)
   for (const { p, item } of linked) {
@@ -161,212 +141,7 @@ function matcher(linked) {
   };
 }
 
-// ── the month's data (rs.ge + Syrve), cached ──────────────────────────────────
-
-const countsRs = (status, confirmed) => {
-  const s = String(status ?? "").trim();
-  return s !== "0" && s !== "" && !s.startsWith("-") && String(confirmed ?? "").trim() !== "-1";
-};
-
-async function fetchMonth(env, ym, toDay) {
-  const from = ym + "-01";
-  const out = { ym, from, to: toDay, lines: [], rets: [], inv: [], sret: [], start: {}, errors: {} };
-
-  if (!env.RSGE_SERVICE_USER || !env.RSGE_SERVICE_PASSWORD) out.errors.rs = "rs.ge is not configured";
-  else {
-    try {
-      for (const g of await listBuyerGoods(env, from, toDay)) {
-        if (!countsRs(g.status, g.isConfirmed)) continue;
-        // [number, day, sellerTin, sellerName, name, code, unitId, qty, amount]
-        out.lines.push([normalizeWaybillNumber(g.number) || g.number, String(g.createDate).slice(0, 10), g.sellerTin, g.sellerName,
-          g.name, g.code, g.unitId, g.quantity, g.amount]);
-      }
-    } catch (e) { out.errors.rs = String(e.message || e).slice(0, 200); }
-    // our return waybills (type 5) are listed 3 days at a time, then read one by one for their goods
-    try {
-      let read = 0;
-      for (let d = from; d <= toDay; d = addDays(d, 3)) {
-        const e = addDays(d, 2) < toDay ? addDays(d, 2) : toDay;
-        for (const w of await listOutgoingWaybillsStrict(env, d, e, "5")) {
-          if (!countsRs(w.status, "") || !w.id) continue;
-          if (++read > MAX_RETURNS) { out.errors.ret = "too many return waybills"; break; }
-          const full = await getWaybill(env, w.id);
-          for (const g of full?.goods || []) {
-            out.rets.push([normalizeWaybillNumber(w.number) || w.number, String(w.createDate || full.createDate).slice(0, 10),
-              w.buyerTin || full.buyerTin, w.buyerName || full.buyerName, g.name, g.code, g.unitId, g.quantity, g.amount]);
-          }
-        }
-      }
-    } catch (e) { out.errors.ret = String(e.message || e).slice(0, 200); }
-  }
-
-  try {
-    await withSyrve(env, async (get) => {
-      // the stock at the start of the 1st (asked as 00:00 of that day, see stock.js)
-      for (const b of JSON.parse(await get("/v2/reports/balance/stores", { timestamp: from + "T00:00:00" }))) {
-        const p = String(b.product || "").toLowerCase();
-        if (!p) continue;
-        const s = String(b.store || "").toLowerCase();
-        out.start[p] = out.start[p] || {};
-        out.start[p][s] = round3((out.start[p][s] || 0) + num(b.amount));
-      }
-      // processed incoming invoices; Syrve's "to" may not include its day, so one day more
-      const xml = await get("/documents/export/incomingInvoice", { from, to: addDays(toDay, 1) });
-      for (const m of xml.matchAll(/<document>([\s\S]*?)<\/document>/g)) {
-        const head = xmlRecords("<h>" + m[1].replace(/<items>[\s\S]*<\/items>/, "") + "</h>", "h")[0] || {};
-        if (head.status && head.status !== "PROCESSED") continue;
-        const day = String(head.dateIncoming || head.incomingDate || "").slice(0, 10);
-        if (!day || day < from || day > toDay) continue;
-        const number = normalizeWaybillNumber(head.documentNumber) || String(head.documentNumber || "").trim();
-        for (const it of xmlRecords(m[1], "item")) {
-          // [number, day, productId, amount (Syrve unit), storeId]
-          out.inv.push([number, day, String(it.product || "").toLowerCase(), num(it.amount), String(it.store || "").toLowerCase()]);
-        }
-      }
-      // our returns to suppliers in Syrve
-      try {
-        const rx = await get("/reports/storeOperations", {
-          dateFrom: ddmmyyyy(from), dateTo: ddmmyyyy(toDay), documentTypes: "RETURNED_INVOICE",
-          productDetalization: "true", showCostCorrections: "false",
-        });
-        for (const r of xmlRecords(rx, "storeReportItemDto")) {
-          const p = String(r.product || "").toLowerCase();
-          if (!p || r.incoming === "true") continue;
-          if (r.documentType && r.documentType !== "RETURNED_INVOICE") continue; // only returns, whatever Syrve sends
-          const d = String(r.date || r.dateTime || "");
-          const ru = d.match(/^(\d{2})\.(\d{2})\.(\d{4})/);
-          // [day, productId, amount, storeId]
-          out.sret.push([ru ? `${ru[3]}-${ru[2]}-${ru[1]}` : d.slice(0, 10), p, Math.abs(num(r.amount)), String(r.primaryStore || r.store || "").toLowerCase()]);
-        }
-      } catch (e) { out.errors.sret = String(e.message || e).slice(0, 200); }
-    });
-  } catch (e) { out.errors.syrve = String(e.message || e).slice(0, 200); }
-  return out;
-}
-
-export async function loadMonth(env, ym, toDay, fresh = false) {
-  const key = CACHE + ym;
-  if (!fresh) {
-    const hit = await env.STORE.get(key, "json");
-    if (hit && hit.to === toDay && Date.now() - hit._at < TTL * 1000) return hit;
-  }
-  const value = await fetchMonth(env, ym, toDay);
-  value._at = Date.now();
-  await env.STORE.put(key, JSON.stringify(value), { expirationTtl: 3600 });
-  return value;
-}
-
 // ── per item ─────────────────────────────────────────────────────────────────
 
 // The linked products of a storage item: set on the page (cfg.prods), else the agreed default.
 export const prodsOf = (id, c) => (Array.isArray(c?.prods) ? c.prods : DEFAULT_PRODS[id] || []);
-
-// items: [{ id, unit, syrve }] (syrve = Syrve's amount at the end of `day`, store filtered)
-// returns { byId: { id: rs }, info } and saves newly learned factors
-export async function buildRs(env, { items, cfg, products, day, today, store, fresh = false }) {
-  const ym = today.slice(0, 7);
-  if (day.slice(0, 7) !== ym) return { byId: {}, info: { off: true } };
-  const linked = [];
-  const pById = new Map(products.map((p) => [p.id, p]));
-  const itemById = new Map(items.map((it) => [it.id, it]));
-  for (const it of items) {
-    for (const pid of prodsOf(it.id, cfg.items[it.id])) {
-      const p = pById.get(Number(pid));
-      if (p) linked.push({ p, item: it });
-    }
-  }
-  if (!linked.length) return { byId: {}, info: { month: ym } };
-
-  const month = await loadMonth(env, ym, today, fresh);
-  const factors = (await env.STORE.get(FACTOR_KEY, "json")) || {};
-  const find = matcher(linked);
-  const inStore = (s) => !store || !s || s === store;
-
-  // Syrve invoice amounts per waybill number and item; returns per item (up to `day`)
-  const syrveDoc = new Map(); // number → Map(itemId → amount)
-  const syrveIn = {}, syrveRet = {};
-  for (const [n, d, p, a, s] of month.inv) {
-    if (d > day || !inStore(s)) continue;
-    if (!syrveDoc.has(n)) syrveDoc.set(n, new Map());
-    const m = syrveDoc.get(n);
-    m.set(p, (m.get(p) || 0) + a);
-    syrveIn[p] = (syrveIn[p] || 0) + a;
-  }
-  for (const [d, p, a, s] of month.sret) if (d <= day && inStore(s)) syrveRet[p] = (syrveRet[p] || 0) + a;
-
-  // assign the lines
-  const per = new Map(); // itemId → { wbs: Map(number → wb) }
-  const assign = (row, ret) => {
-    const [n, d, tin, seller, name, code, unitId, qty, amount] = row;
-    if (d > day) return;
-    const hit = find({ code, name }, tin, seller);
-    if (!hit) return;
-    const it = hit.item;
-    if (!per.has(it.id)) per.set(it.id, new Map());
-    const wbs = per.get(it.id);
-    const k = (ret ? "r:" : "") + n;
-    if (!wbs.has(k)) wbs.set(k, { n, day: d, seller, ret, lines: [] });
-    wbs.get(k).lines.push({ pid: hit.p.id, name, code, unitId, qty, sum: amount });
-  };
-  for (const row of month.lines) assign(row, false);
-  for (const row of month.rets) assign(row, true);
-
-  // learn piece → Syrve unit factors from waybills that are in Syrve
-  let learned = false;
-  for (const [itemId, wbs] of per) {
-    const fam = famOf(itemById.get(itemId).unit);
-    if (!fam) continue;
-    for (const wb of wbs.values()) {
-      if (wb.ret || !syrveDoc.has(wb.n)) continue;
-      const pieces = wb.lines.filter((l) => !RS_UNITS[l.unitId] || RS_UNITS[l.unitId][0] === "pc");
-      if (!pieces.length || pieces.length !== wb.lines.length) continue;
-      const pids = new Set(pieces.map((l) => l.pid));
-      if (pids.size !== 1) continue;
-      const qty = pieces.reduce((a, l) => a + l.qty, 0);
-      const amt = syrveDoc.get(wb.n).get(itemId) || 0;
-      if (qty <= 0 || amt <= 0) continue;
-      const pid = [...pids][0];
-      const f = r6(amt / qty);
-      const old = factors[pid];
-      if (!old || old.f !== f || old.fam !== fam) { factors[pid] = { f, fam, wb: wb.n }; learned = true; }
-    }
-  }
-  if (learned) await env.STORE.put(FACTOR_KEY, JSON.stringify(factors));
-
-  const byId = {};
-  for (const it of items) {
-    if (!prodsOf(it.id, cfg.items[it.id]).length) continue;
-    const fam = famOf(it.unit);
-    const wbs = [...(per.get(it.id) || new Map()).values()].sort((a, b) => a.day.localeCompare(b.day) || a.n.localeCompare(b.n));
-    let rsIn = 0, rsRet = 0, warn = 0;
-    for (const wb of wbs) {
-      for (const l of wb.lines) {
-        const c = convert(l, pById.get(l.pid), fam, factors);
-        l.amt = c.amt === null ? null : round3(c.amt);
-        l.how = c.how;
-        l.unit = rsUnitLabel(l.unitId) || l.unitId;
-        if (c.amt === null) { warn++; continue; }
-        if (wb.ret) rsRet += c.amt; else rsIn += c.amt;
-      }
-      if (!wb.ret) {
-        const doc = syrveDoc.get(wb.n);
-        wb.inSyrve = !!doc;
-        wb.syrve = doc ? round3(doc.get(it.id) || 0) : null;
-      }
-    }
-    const startBal = month.start[it.id] || {};
-    const start = store ? num(startBal[store]) : Object.values(startBal).reduce((a, b) => a + b, 0);
-    const sIn = syrveIn[it.id] || 0, sRet = syrveRet[it.id] || 0;
-    const usage = start + sIn - sRet - it.syrve;
-    const amount = rsIn - rsRet - usage;
-    const delta = it.syrve - start;
-    byId[it.id] = {
-      amount: round3(amount), diff: round3(amount - delta),
-      rsIn: round3(rsIn), rsRet: round3(rsRet), start: round3(start), syrveIn: round3(sIn), syrveRet: round3(sRet),
-      usage: round3(usage), delta: round3(delta), warn,
-      prods: prodsOf(it.id, cfg.items[it.id]).map(Number),
-      wbs: wbs.map((wb) => ({ ...wb, lines: wb.lines.map(({ unitId, ...l }) => l) })),
-    };
-  }
-  return { byId, info: { month: ym, from: month.from, to: day, at: month._at, errors: month.errors } };
-}
