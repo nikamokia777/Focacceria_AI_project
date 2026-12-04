@@ -266,10 +266,18 @@ const T = {
         parts: {
           base: "ინვენტარიზაციით",
           in: "+ ზედნადები",
+          buy: "+ ბაზარი",
+          cook: "± მომზადება",
           sale: "− გაყიდვა",
           wo: "− ჩამოწერა",
           edit: "± ხელით"
         },
+        subs: {
+          stock: "ნაშთი",
+          buys: "ბაზარი",
+          cooks: "მომზადებული"
+        },
+        unlinkedTg: n => `Telegram-ის ${n} ხაზი ვერ ვიცანი — დააკავშირეთ „ბაზარში“ / „მომზადებულში“.`,
         col: {
           lastIn: "ბოლო შემოსვლა",
           date: "თარიღი",
@@ -290,11 +298,15 @@ const T = {
           waybill: "ზედნადები",
           seller: "მომწოდებელი",
           rsName: "rs.ge დასახელება",
-          qty: "რაოდ."
+          qty: "რაოდ.",
+          exp: "ვადა"
         },
         kinds: {
           start: "ინვენტარიზაცია",
           in: "ზედნადები",
+          buy: "ბაზარი",
+          cook: "მომზადდა",
+          used: "მომზადებაში",
           sale: "გაყიდვა",
           wo: "ჩამოწერა",
           edit: "ხელით"
@@ -302,8 +314,10 @@ const T = {
         moveNote: {
           start: "საწყისი ნაშთი (დათვლილი)",
           sale: "Syrve: დღის გაყიდვები რეცეპტით",
-          wo: "Syrve: ჩამოწერის აქტები"
+          wo: "Syrve: ჩამოწერის აქტები",
+          semiSale: "დღის გაყიდვები — ნ/ფ თვითონ (Syrve-ის ინგრედიენტების ნაცვლად)"
         },
+        usedFor: n => `${n}-ის მოსამზადებლად`,
         how: {
           size: "ზომით",
           learned: "Syrve-დან",
@@ -356,7 +370,70 @@ const T = {
         readRows: (a, b) => `წაკითხულია ${a} ხაზი, დათვლილი — ${b}`,
         cancel: "გაუქმება",
         doImport: "ატვირთვა",
-        note: "MyStorage = ინვენტარიზაცია + Telegram-ში დადასტურებული ზედნადებები − Syrve-ის გაყიდვები (რეცეპტით) − Syrve-ის ჩამოწერის აქტები ± ხელით ცვლილებები. Syrve-ის საკუთარი ზედნადებები და ინვენტარიზაციები მასზე არ მოქმედებს.",
+        note: "MyStorage = ინვენტარიზაცია + Telegram-ში დადასტურებული ზედნადებები + ბაზარი („მივიღეთ:“) ± მომზადებული ნახევარფაბრიკატები („მოვამზადეთ:“ — ემატება, მისი ინგრედიენტები აკლდება) − Syrve-ის გაყიდვები (რეცეპტით; ჩვენ მიერ თვლილი ნ/ფ აკლდება თვითონ) − Syrve-ის ჩამოწერის აქტები ± ხელით ცვლილებები.",
+        tg: {
+          periods: {
+            week: "კვირა",
+            month: "თვე",
+            year: "წელი"
+          },
+          prevNote: "შედარება — წინა იგივე სიგრძის პერიოდთან",
+          kpi: {
+            buys: "შესყიდვა",
+            spent: "დაიხარჯა",
+            vsPrev: "წინასთან:",
+            products: "პროდუქტი",
+            batches: "მომზადება",
+            cookCost: "თვითღირებულება",
+            semis: "ნ/ფ მომზადდა"
+          },
+          col: {
+            bought: "შეძენილი",
+            spent: "თანხა",
+            avg: "საშ. ფასი",
+            prev: "წინა პერიოდი",
+            change: "ცვლილება",
+            by: "ვინ",
+            written: "ჩატში ეწერა",
+            unitPrice: "ერთეულის ფასი",
+            kind: "ტიპი",
+            link: "რომელი პროდუქტია",
+            cooked: "მომზადდა",
+            costUnit: "თვითღირ. ერთეულზე",
+            shelf: "ვარგისიანობა",
+            lastBatch: "ბოლო მომზადება",
+            ingredient: "ინგრედიენტი",
+            used: "გამოყენდა",
+            cost: "ღირებულება",
+            priceFrom: "ფასი საიდან"
+          },
+          kinds: {
+            buy: "ბაზარი",
+            cook: "მომზადება"
+          },
+          src: {
+            buy: "ბაზარი",
+            wb: "ზედნადები",
+            cook: "ჩვენი ნ/ფ",
+            syrve: "Syrve-ის თვითღირებულება"
+          },
+          unlinkedTitle: "Telegram-ის ხაზები, რომლებიც ვერ ვიცანი",
+          unlinkedNote: "აირჩიეთ პროდუქტი — ეს სახელი დაიმახსოვრება და შემდეგში ბოტი თავად იცნობს.",
+          noUnit: "ერთეული ვერ გადავიყვანე — წაშალეთ და ჩატში თავიდან დაწერეთ პროდუქტის ერთეულში.",
+          del: "წაშლა",
+          deleteOne: "წავშალო ეს ჩანაწერი? MyStorage-ში აღარ ჩაითვლება.",
+          noBuys: "ამ პერიოდში ბაზრიდან შესყიდვა არ არის.",
+          noBatches: "ამ პერიოდში არ მომზადებულა.",
+          noRecipe: "Syrve-ში რეცეპტი არ აქვს — ინგრედიენტები არ აკლდება.",
+          noPrice: "ფასი არ ვიცით",
+          days: "დღე",
+          exp: "ვადა",
+          shelfHint: "ვარგისიანობა დღეებში — ერთხელ ჩაწერეთ, ყველა შემდეგ მომზადებაზე ვრცელდება შეცვლამდე.",
+          pending: n => `Syrve-დან ${n} ინგრედიენტის თვითღირებულება იკითხება…`,
+          costError: "Syrve-ის თვითღირებულება ვერ წავიკითხე: ",
+          buysNote: "Telegram: „მივიღეთ:“ — თითო ხაზზე პროდუქტი, რაოდენობა და გადახდილი თანხა (მაგ. „პომიდორი 3 კგ 18₾“). ფასი = თანხა ÷ რაოდენობა.",
+          cooksNote: "Telegram: „მოვამზადეთ:“ — თითო ხაზზე ნახევარფაბრიკატი და რაოდენობა. თვითღირებულება = რეცეპტი × ჩვენი ბოლო შესყიდვის ფასი (ბაზარი / ზედნადები), სადაც არ გვაქვს — Syrve-ის."
+        },
         xl: {
           sheet: "ინვენტარიზაცია",
           name: "პროდუქტი",
@@ -754,10 +831,18 @@ const T = {
         parts: {
           base: "Stocktake",
           in: "+ Waybills",
+          buy: "+ Bazaar",
+          cook: "± Cooking",
           sale: "− Sales",
           wo: "− Write-offs",
           edit: "± By hand"
         },
+        subs: {
+          stock: "Stock",
+          buys: "Bazaar",
+          cooks: "Cooked"
+        },
+        unlinkedTg: n => `${n} Telegram line(s) not recognised — link them in „Bazaar“ / „Cooked“.`,
         col: {
           lastIn: "Last arrival",
           date: "Date",
@@ -778,11 +863,15 @@ const T = {
           waybill: "Waybill",
           seller: "Supplier",
           rsName: "rs.ge name",
-          qty: "Qty"
+          qty: "Qty",
+          exp: "Expires"
         },
         kinds: {
           start: "Stocktake",
           in: "Waybill",
+          buy: "Bazaar",
+          cook: "Cooked",
+          used: "Cooking",
           sale: "Sales",
           wo: "Write-off",
           edit: "By hand"
@@ -790,8 +879,10 @@ const T = {
         moveNote: {
           start: "Opening amount (counted)",
           sale: "Syrve: the day's sales by recipe",
-          wo: "Syrve: write-off acts"
+          wo: "Syrve: write-off acts",
+          semiSale: "the day's sales — the semi-finished good itself (instead of Syrve's ingredients)"
         },
+        usedFor: n => `to cook ${n}`,
         how: {
           size: "by size",
           learned: "from Syrve",
@@ -844,7 +935,70 @@ const T = {
         readRows: (a, b) => `${a} line(s) read, ${b} counted`,
         cancel: "Cancel",
         doImport: "Upload",
-        note: "MyStorage = stocktake + waybills approved in Telegram − Syrve sales (by recipe) − Syrve write-off acts ± hand edits. Syrve's own invoices and reconciliations don't change it.",
+        note: "MyStorage = stocktake + waybills approved in Telegram + bazaar („მივიღეთ:“) ± cooked semi-finished goods („მოვამზადეთ:“ — added, their ingredients taken) − Syrve sales (by recipe; a semi-finished good we track is taken itself) − Syrve write-off acts ± hand edits.",
+        tg: {
+          periods: {
+            week: "Week",
+            month: "Month",
+            year: "Year"
+          },
+          prevNote: "compared with the previous period of the same length",
+          kpi: {
+            buys: "Purchases",
+            spent: "Spent",
+            vsPrev: "vs previous:",
+            products: "Products",
+            batches: "Batches",
+            cookCost: "Cost",
+            semis: "Semi-finished cooked"
+          },
+          col: {
+            bought: "Bought",
+            spent: "Paid",
+            avg: "Avg. price",
+            prev: "Previous period",
+            change: "Change",
+            by: "Who",
+            written: "Written in chat",
+            unitPrice: "Unit price",
+            kind: "Type",
+            link: "Which product",
+            cooked: "Cooked",
+            costUnit: "Cost per unit",
+            shelf: "Shelf life",
+            lastBatch: "Last batch",
+            ingredient: "Ingredient",
+            used: "Used",
+            cost: "Cost",
+            priceFrom: "Price from"
+          },
+          kinds: {
+            buy: "Bazaar",
+            cook: "Cooked"
+          },
+          src: {
+            buy: "bazaar",
+            wb: "waybill",
+            cook: "our semi-finished",
+            syrve: "Syrve cost price"
+          },
+          unlinkedTitle: "Telegram lines that weren't recognised",
+          unlinkedNote: "Pick the product — the name is remembered and the bot recognises it next time.",
+          noUnit: "Could not convert the unit — delete it and write it again in the product's unit.",
+          del: "Delete",
+          deleteOne: "Delete this entry? It no longer counts in MyStorage.",
+          noBuys: "No bazaar purchases in this period.",
+          noBatches: "Not cooked in this period.",
+          noRecipe: "No recipe in Syrve — no ingredients are taken.",
+          noPrice: "no price known",
+          days: "days",
+          exp: "expires",
+          shelfHint: "Shelf life in days — type it once, it applies to every following batch until changed.",
+          pending: n => `Reading ${n} ingredient cost price(s) from Syrve…`,
+          costError: "Could not read Syrve cost prices: ",
+          buysNote: "Telegram: „მივიღეთ:“ — one product per line with amount and the price paid (e.g. „პომიდორი 3 კგ 18₾“). Price = paid ÷ amount.",
+          cooksNote: "Telegram: „მოვამზადეთ:“ — one semi-finished good per line with the amount. Cost = recipe × our latest purchase price (bazaar / waybill), Syrve's where we have none."
+        },
         xl: {
           sheet: "Stocktake",
           name: "პროდუქტი",
@@ -2845,6 +2999,16 @@ function MyItemDetail({
     }, qtyStr(m.raw), " ", m.rawUnit), m.how && s.how[m.how] && React.createElement("span", {
       className: "tag"
     }, s.how[m.how]));
+    if (m.kind === "buy") return React.createElement(React.Fragment, null, m.by, " — ", m.name, " ", React.createElement("span", {
+      className: "mono"
+    }, m.raw === null ? "" : qtyStr(m.raw), " ", m.rawUnit), m.total ? React.createElement("span", {
+      className: "muted"
+    }, " · ", qtyStr(m.total), " ₾") : null);
+    if (m.kind === "cook") return React.createElement(React.Fragment, null, m.by, " — ", m.name);
+    if (m.kind === "used") return React.createElement(React.Fragment, null, m.by, " — ", s.usedFor(m.name));
+    if (m.kind === "sale" && m.semi) return React.createElement("span", {
+      className: "muted"
+    }, s.moveNote.semiSale);
     if (m.kind === "edit") return React.createElement(React.Fragment, null, m.from === null ? "—" : qtyStr(m.from), " → ", qtyStr(m.to), " ", u, m.note && React.createElement("span", {
       className: "tag"
     }, m.note.startsWith("= ") ? s.fromTake(dmy(m.note.slice(2))) : m.note));
@@ -2865,6 +3029,14 @@ function MyItemDetail({
   }, React.createElement("span", null, s.parts.in), React.createElement("span", {
     className: "mono"
   }, "+", qtyStr(p.in), " ", u)), React.createElement("div", {
+    className: "rs-line"
+  }, React.createElement("span", null, s.parts.buy), React.createElement("span", {
+    className: "mono"
+  }, "+", qtyStr(p.buy || 0), " ", u)), React.createElement("div", {
+    className: "rs-line"
+  }, React.createElement("span", null, s.parts.cook), React.createElement("span", {
+    className: "mono"
+  }, signed(p.cook || 0), " ", u)), React.createElement("div", {
     className: "rs-line"
   }, React.createElement("span", null, s.parts.sale), React.createElement("span", {
     className: "mono"
@@ -3118,6 +3290,546 @@ function MyHistory({
     className: "muted small"
   }, e.note && e.note.startsWith("= ") ? s.fromTake(dmy(e.note.slice(2))) : e.note)))))) : React.createElement(Empty, null, s.hist.noEdits)));
 }
+const pctChange = (a, b) => a && b ? Math.round((a / b - 1) * 1000) / 10 : null;
+function Change({
+  v
+}) {
+  if (v === null || v === undefined) return React.createElement("span", {
+    className: "muted"
+  }, "—");
+  if (!v) return React.createElement("span", {
+    className: "muted"
+  }, "0%");
+  return React.createElement("span", {
+    className: v > 0 ? "red-text" : "s-ok"
+  }, v > 0 ? "▲ +" : "▼ ", v, "%");
+}
+function PeriodBar({
+  t,
+  today,
+  range,
+  setRange
+}) {
+  const s = t.stock.my.tg;
+  const [from, to] = range;
+  const len = Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1;
+  const cur = to === today ? {
+    7: "week",
+    30: "month",
+    365: "year"
+  }[len] : null;
+  return React.createElement("div", {
+    className: "toolbar my-range my-period"
+  }, React.createElement("div", {
+    className: "segmented"
+  }, [["week", 7], ["month", 30], ["year", 365]].map(([k, d]) => React.createElement("button", {
+    key: k,
+    className: cur === k ? "on" : "",
+    onClick: () => setRange([shiftDay(today, -(d - 1)), today])
+  }, s.periods[k]))), React.createElement("input", {
+    type: "date",
+    className: "input",
+    max: to,
+    value: from,
+    onChange: e => e.target.value && setRange([e.target.value, to])
+  }), React.createElement("span", {
+    className: "muted"
+  }, "—"), React.createElement("input", {
+    type: "date",
+    className: "input",
+    min: from,
+    max: today,
+    value: to,
+    onChange: e => e.target.value && setRange([from, e.target.value])
+  }), React.createElement("span", {
+    className: "muted small"
+  }, s.prevNote));
+}
+function useMyTg(t, guard, today, reload) {
+  const [range, setRange] = useState(() => [shiftDay(today, -29), today]);
+  const [d, setD] = useState(null);
+  const [err, setErr] = useState("");
+  const tries = useRef(0);
+  const url = `/api/stock/my/tg?from=${range[0]}&to=${range[1]}`;
+  const load = useCallback(async () => {
+    try {
+      setD(await guard(() => api(url)));
+      setErr("");
+    } catch (e) {
+      setErr(e.message);
+    }
+  }, [guard, url]);
+  useEffect(() => {
+    tries.current = 0;
+    load();
+  }, [load]);
+  useEffect(() => {
+    if (!d || !d.pending || tries.current >= 8) return;
+    const id = setTimeout(() => {
+      tries.current++;
+      load();
+    }, 1500);
+    return () => clearTimeout(id);
+  }, [d, load]);
+  const act = async body => {
+    try {
+      setD(await guard(() => api(url, body)));
+      setErr("");
+      reload();
+    } catch (e) {
+      setErr(t.stock.my.errors[e.message] || e.message);
+    }
+  };
+  return {
+    range,
+    setRange,
+    d,
+    err,
+    act
+  };
+}
+function TgUnlinked({
+  t,
+  list,
+  items,
+  onAct
+}) {
+  const s = t.stock.my.tg;
+  if (!list.length) return null;
+  return React.createElement("div", {
+    className: "card my-miss my-unlinked"
+  }, React.createElement("div", {
+    className: "my-miss-head"
+  }, React.createElement("div", null, React.createElement("b", null, s.unlinkedTitle), " ", React.createElement("span", {
+    className: "muted small"
+  }, "· ", list.length))), React.createElement("div", {
+    className: "muted small my-sub0"
+  }, s.unlinkedNote), React.createElement("div", {
+    className: "table-scroll"
+  }, React.createElement("table", {
+    className: "table mini"
+  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, t.stock.my.col.date), React.createElement("th", null, s.col.kind), React.createElement("th", null, s.col.written), React.createElement("th", null, s.col.link), React.createElement("th", null))), React.createElement("tbody", null, list.map(e => React.createElement("tr", {
+    key: e.kind + e.id
+  }, React.createElement("td", {
+    className: "nowrap mono"
+  }, stampStr(e.at)), React.createElement("td", {
+    className: "nowrap"
+  }, s.kinds[e.kind]), React.createElement("td", null, e.name, " ", React.createElement("span", {
+    className: "mono"
+  }, e.rawQty === null ? "" : qtyStr(e.rawQty), " ", e.rawUnit), e.total ? React.createElement("span", {
+    className: "muted"
+  }, " · ", qtyStr(e.total), " ₾") : null, e.item && e.qty === null && React.createElement("div", {
+    className: "warn-text small"
+  }, s.noUnit)), React.createElement("td", null, React.createElement("select", {
+    className: "input link-select",
+    value: e.item || "",
+    onChange: x => x.target.value && onAct({
+      action: "link",
+      kind: e.kind,
+      id: e.id,
+      item: x.target.value
+    })
+  }, React.createElement("option", {
+    value: ""
+  }, "—"), [...items].sort((a, b) => (e.kind === "cook" ? b.semi - a.semi : a.semi - b.semi) || a.name.localeCompare(b.name)).map(it => React.createElement("option", {
+    key: it.id,
+    value: it.id
+  }, it.name, " (", it.unit, ")")))), React.createElement("td", {
+    className: "r"
+  }, React.createElement("button", {
+    className: "link-btn red-text",
+    onClick: () => confirm(s.deleteOne) && onAct({
+      action: "delete",
+      kind: e.kind,
+      id: e.id
+    })
+  }, s.del))))))));
+}
+function BuysView({
+  t,
+  guard,
+  today,
+  reload
+}) {
+  const s = t.stock.my.tg;
+  const {
+    range,
+    setRange,
+    d,
+    err,
+    act
+  } = useMyTg(t, guard, today, reload);
+  const [open, setOpen] = useState("");
+  const [q, setQ] = useState("");
+  const bar = React.createElement(PeriodBar, {
+    t: t,
+    today: today,
+    range: range,
+    setRange: setRange
+  });
+  if (!d) return React.createElement(React.Fragment, null, bar, React.createElement("div", {
+    className: "card"
+  }, err ? React.createElement("div", {
+    className: "empty error-text"
+  }, err) : React.createElement(Empty, null, t.loading)));
+  const day = e => e.at.slice(0, 10);
+  const ok = e => e.item && e.qty;
+  const cur = d.buys.filter(e => ok(e) && day(e) >= d.from),
+    prev = d.buys.filter(e => ok(e) && day(e) <= d.prevTo);
+  const group = list => {
+    const g = new Map();
+    for (const e of list) {
+      const x = g.get(e.item) || {
+        id: e.item,
+        name: e.itemName,
+        unit: e.unit,
+        qty: 0,
+        total: 0,
+        pq: 0,
+        n: 0
+      };
+      x.qty += e.qty;
+      x.n++;
+      if (e.total) {
+        x.total += e.total;
+        x.pq += e.qty;
+      }
+      g.set(e.item, x);
+    }
+    return g;
+  };
+  const gc = group(cur),
+    gp = group(prev);
+  const qn = norm(q);
+  const rows = [...gc.values()].map(x => ({
+    ...x,
+    avg: x.pq ? x.total / x.pq : null,
+    prev: gp.get(x.id)?.pq ? gp.get(x.id).total / gp.get(x.id).pq : null
+  })).filter(x => !qn || norm(x.name).includes(qn)).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+  const sum = list => list.reduce((a, e) => a + (e.total || 0), 0);
+  const total = sum(cur),
+    totalPrev = sum(prev);
+  return React.createElement(React.Fragment, null, bar, React.createElement("div", {
+    className: "kpis"
+  }, React.createElement("div", {
+    className: "card kpi"
+  }, React.createElement("div", {
+    className: "kpi-label"
+  }, s.kpi.buys), React.createElement("div", {
+    className: "kpi-value"
+  }, cur.length)), React.createElement("div", {
+    className: "card kpi"
+  }, React.createElement("div", {
+    className: "kpi-label"
+  }, s.kpi.spent), React.createElement("div", {
+    className: "kpi-value"
+  }, money(total)), React.createElement("div", {
+    className: "small"
+  }, s.kpi.vsPrev, " ", React.createElement(Change, {
+    v: pctChange(total, totalPrev)
+  }))), React.createElement("div", {
+    className: "card kpi"
+  }, React.createElement("div", {
+    className: "kpi-label"
+  }, s.kpi.products), React.createElement("div", {
+    className: "kpi-value"
+  }, rows.length))), err && React.createElement("div", {
+    className: "card notice error-text"
+  }, err), React.createElement(TgUnlinked, {
+    t: t,
+    list: d.unlinked,
+    items: d.items,
+    onAct: act
+  }), React.createElement("div", {
+    className: "card table-card"
+  }, React.createElement("div", {
+    className: "toolbar inner"
+  }, React.createElement("input", {
+    className: "input grow",
+    placeholder: t.stock.search,
+    value: q,
+    onChange: e => setQ(e.target.value)
+  })), React.createElement("div", {
+    className: "table-scroll"
+  }, React.createElement("table", {
+    className: "table stock-table my-tg-table"
+  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, t.stock.col.name), React.createElement("th", {
+    className: "r"
+  }, s.col.bought), React.createElement("th", {
+    className: "r"
+  }, s.col.spent), React.createElement("th", {
+    className: "r"
+  }, s.col.avg), React.createElement("th", {
+    className: "r"
+  }, s.col.prev), React.createElement("th", {
+    className: "r"
+  }, s.col.change))), React.createElement("tbody", null, rows.flatMap(x => {
+    const isOpen = open === x.id;
+    return [React.createElement("tr", {
+      key: x.id,
+      className: isOpen ? "row-open" : ""
+    }, React.createElement("td", null, React.createElement("button", {
+      className: "name-btn strong",
+      onClick: () => setOpen(isOpen ? "" : x.id)
+    }, React.createElement("span", {
+      className: "caret"
+    }, isOpen ? "▾" : "▸"), x.name), React.createElement("span", {
+      className: "muted small"
+    }, " · ", x.n, "×")), React.createElement("td", {
+      className: "r mono nowrap"
+    }, qtyStr(x.qty), " ", x.unit), React.createElement("td", {
+      className: "r mono nowrap"
+    }, x.total ? x.total.toFixed(2) + " ₾" : "—"), React.createElement("td", {
+      className: "r mono nowrap strong"
+    }, x.avg === null ? "—" : x.avg.toFixed(2) + " ₾/" + x.unit), React.createElement("td", {
+      className: "r mono nowrap muted"
+    }, x.prev === null ? "—" : x.prev.toFixed(2) + " ₾"), React.createElement("td", {
+      className: "r nowrap"
+    }, React.createElement(Change, {
+      v: pctChange(x.avg, x.prev)
+    }))), isOpen && React.createElement("tr", {
+      key: x.id + ":l",
+      className: "sub"
+    }, React.createElement("td", {
+      colSpan: 6
+    }, React.createElement("div", {
+      className: "rs-detail"
+    }, React.createElement("div", {
+      className: "table-scroll"
+    }, React.createElement("table", {
+      className: "table mini"
+    }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, t.stock.my.col.date), React.createElement("th", null, s.col.by), React.createElement("th", null, s.col.written), React.createElement("th", {
+      className: "r"
+    }, s.col.bought), React.createElement("th", {
+      className: "r"
+    }, s.col.spent), React.createElement("th", {
+      className: "r"
+    }, s.col.unitPrice), React.createElement("th", null))), React.createElement("tbody", null, d.buys.filter(e => e.item === x.id && day(e) >= d.from).sort((a, b) => b.at.localeCompare(a.at)).map(e => React.createElement("tr", {
+      key: e.id
+    }, React.createElement("td", {
+      className: "nowrap mono"
+    }, stampStr(e.at)), React.createElement("td", null, e.by), React.createElement("td", null, e.name, " ", React.createElement("span", {
+      className: "muted mono"
+    }, e.rawQty === null ? "" : qtyStr(e.rawQty), " ", e.rawUnit)), React.createElement("td", {
+      className: "r mono nowrap"
+    }, qtyStr(e.qty), " ", x.unit), React.createElement("td", {
+      className: "r mono nowrap"
+    }, e.total ? qtyStr(e.total) + " ₾" : "—"), React.createElement("td", {
+      className: "r mono nowrap"
+    }, e.unitPrice === null ? "—" : e.unitPrice.toFixed(2) + " ₾"), React.createElement("td", {
+      className: "r"
+    }, React.createElement("button", {
+      className: "link-btn red-text",
+      onClick: () => confirm(s.deleteOne) && act({
+        action: "delete",
+        kind: "buy",
+        id: e.id
+      })
+    }, s.del))))))))))];
+  })))), !rows.length && React.createElement(Empty, null, s.noBuys), React.createElement("div", {
+    className: "muted small table-foot"
+  }, s.buysNote)));
+}
+function CooksView({
+  t,
+  guard,
+  today,
+  reload
+}) {
+  const s = t.stock.my.tg;
+  const {
+    range,
+    setRange,
+    d,
+    err,
+    act
+  } = useMyTg(t, guard, today, reload);
+  const [open, setOpen] = useState("");
+  const [q, setQ] = useState("");
+  const bar = React.createElement(PeriodBar, {
+    t: t,
+    today: today,
+    range: range,
+    setRange: setRange
+  });
+  if (!d) return React.createElement(React.Fragment, null, bar, React.createElement("div", {
+    className: "card"
+  }, err ? React.createElement("div", {
+    className: "empty error-text"
+  }, err) : React.createElement(Empty, null, t.loading)));
+  const day = e => e.at.slice(0, 10);
+  const ok = e => e.item && e.qty;
+  const cur = d.cooks.filter(e => ok(e) && day(e) >= d.from),
+    prev = d.cooks.filter(e => ok(e) && day(e) <= d.prevTo);
+  const perUnit = list => {
+    const c = list.filter(e => e.cost !== null && !e.partial);
+    const qq = c.reduce((a, e) => a + e.qty, 0);
+    return qq ? c.reduce((a, e) => a + e.cost, 0) / qq : null;
+  };
+  const qn = norm(q);
+  const rows = d.items.filter(it => it.semi && (!qn || norm(it.name).includes(qn))).map(it => {
+    const mine = cur.filter(e => e.item === it.id);
+    return {
+      ...it,
+      batches: mine,
+      qty: mine.reduce((a, e) => a + e.qty, 0),
+      avg: perUnit(mine),
+      prev: perUnit(prev.filter(e => e.item === it.id)),
+      last: d.cooks.find(e => e.item === it.id) || null,
+      shelf: d.shelf[it.id]
+    };
+  }).sort((a, b) => b.batches.length - a.batches.length || a.name.localeCompare(b.name));
+  const src = s.src;
+  return React.createElement(React.Fragment, null, bar, React.createElement("div", {
+    className: "kpis"
+  }, React.createElement("div", {
+    className: "card kpi"
+  }, React.createElement("div", {
+    className: "kpi-label"
+  }, s.kpi.batches), React.createElement("div", {
+    className: "kpi-value"
+  }, cur.length)), React.createElement("div", {
+    className: "card kpi"
+  }, React.createElement("div", {
+    className: "kpi-label"
+  }, s.kpi.cookCost), React.createElement("div", {
+    className: "kpi-value"
+  }, money(cur.reduce((a, e) => a + (e.cost || 0), 0)))), React.createElement("div", {
+    className: "card kpi"
+  }, React.createElement("div", {
+    className: "kpi-label"
+  }, s.kpi.semis), React.createElement("div", {
+    className: "kpi-value"
+  }, rows.filter(r => r.batches.length).length, " / ", rows.length))), err && React.createElement("div", {
+    className: "card notice error-text"
+  }, err), d.pending > 0 && React.createElement("div", {
+    className: "card notice muted small"
+  }, s.pending(d.pending)), d.costError && React.createElement("div", {
+    className: "card notice muted small"
+  }, s.costError, d.costError), React.createElement(TgUnlinked, {
+    t: t,
+    list: d.unlinked,
+    items: d.items,
+    onAct: act
+  }), React.createElement("div", {
+    className: "card table-card"
+  }, React.createElement("div", {
+    className: "toolbar inner"
+  }, React.createElement("input", {
+    className: "input grow",
+    placeholder: t.stock.search,
+    value: q,
+    onChange: e => setQ(e.target.value)
+  })), React.createElement("div", {
+    className: "table-scroll"
+  }, React.createElement("table", {
+    className: "table stock-table my-tg-table"
+  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, t.stock.col.name), React.createElement("th", {
+    className: "r"
+  }, s.col.cooked), React.createElement("th", {
+    className: "r"
+  }, s.col.costUnit), React.createElement("th", {
+    className: "r"
+  }, s.col.prev), React.createElement("th", {
+    className: "r"
+  }, s.col.change), React.createElement("th", {
+    className: "r",
+    title: s.shelfHint
+  }, s.col.shelf), React.createElement("th", null, s.col.lastBatch))), React.createElement("tbody", null, rows.flatMap(x => {
+    const isOpen = open === x.id;
+    return [React.createElement("tr", {
+      key: x.id,
+      className: (isOpen ? "row-open" : "") + (x.batches.length ? "" : " my-off")
+    }, React.createElement("td", null, React.createElement("button", {
+      className: "name-btn strong",
+      onClick: () => setOpen(isOpen ? "" : x.id)
+    }, React.createElement("span", {
+      className: "caret"
+    }, isOpen ? "▾" : "▸"), x.name), x.batches.length > 0 && React.createElement("span", {
+      className: "muted small"
+    }, " · ", x.batches.length, "×")), React.createElement("td", {
+      className: "r mono nowrap"
+    }, x.qty ? qtyStr(x.qty) + " " + x.unit : "—"), React.createElement("td", {
+      className: "r mono nowrap strong"
+    }, x.avg === null ? "—" : x.avg.toFixed(2) + " ₾/" + x.unit), React.createElement("td", {
+      className: "r mono nowrap muted"
+    }, x.prev === null ? "—" : x.prev.toFixed(2) + " ₾"), React.createElement("td", {
+      className: "r nowrap"
+    }, React.createElement(Change, {
+      v: pctChange(x.avg, x.prev)
+    })), React.createElement("td", {
+      className: "r nowrap"
+    }, React.createElement(NumInput, {
+      value: x.shelf ?? null,
+      placeholder: "—",
+      title: s.shelfHint,
+      onSave: days => act({
+        action: "shelf",
+        item: x.id,
+        days
+      })
+    }), React.createElement("span", {
+      className: "unit-label"
+    }, s.days)), React.createElement("td", {
+      className: "nowrap small"
+    }, x.last ? React.createElement(React.Fragment, null, dmy(x.last.at), x.last.exp && React.createElement("span", {
+      className: "muted"
+    }, " · ", s.exp, " ", dmy(x.last.exp))) : React.createElement("span", {
+      className: "muted"
+    }, "—"))), isOpen && React.createElement("tr", {
+      key: x.id + ":b",
+      className: "sub"
+    }, React.createElement("td", {
+      colSpan: 7
+    }, React.createElement("div", {
+      className: "rs-detail"
+    }, !x.batches.length && React.createElement("div", {
+      className: "muted small"
+    }, s.noBatches), x.batches.map(b => React.createElement("div", {
+      key: b.id,
+      className: "my-batch"
+    }, React.createElement("div", {
+      className: "my-batch-head"
+    }, React.createElement("b", null, stampStr(b.at)), " · ", b.by, " · ", React.createElement("span", {
+      className: "mono"
+    }, qtyStr(b.qty), " ", x.unit), b.exp && React.createElement("span", {
+      className: "tag"
+    }, s.exp, " ", dmy(b.exp)), React.createElement("span", {
+      className: "mono"
+    }, " · ", b.cost === null ? "—" : (b.partial ? "≥ " : "") + b.cost.toFixed(2) + " ₾", b.perUnit !== null && !b.partial && React.createElement("span", {
+      className: "muted"
+    }, " (", b.perUnit.toFixed(2), " ₾/", x.unit, ")")), React.createElement("button", {
+      className: "link-btn red-text",
+      onClick: () => confirm(s.deleteOne) && act({
+        action: "delete",
+        kind: "cook",
+        id: b.id
+      })
+    }, s.del)), b.lines.length ? React.createElement("table", {
+      className: "table mini"
+    }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, s.col.ingredient), React.createElement("th", {
+      className: "r"
+    }, s.col.used), React.createElement("th", {
+      className: "r"
+    }, s.col.unitPrice), React.createElement("th", {
+      className: "r"
+    }, s.col.cost), React.createElement("th", null, s.col.priceFrom))), React.createElement("tbody", null, b.lines.map(l => React.createElement("tr", {
+      key: l.id
+    }, React.createElement("td", null, l.name), React.createElement("td", {
+      className: "r mono nowrap"
+    }, qtyStr(l.qty), " ", l.unit), React.createElement("td", {
+      className: "r mono nowrap"
+    }, l.price === null ? "—" : l.price.toFixed(2) + " ₾"), React.createElement("td", {
+      className: "r mono nowrap"
+    }, l.cost === null ? "—" : l.cost.toFixed(2) + " ₾"), React.createElement("td", {
+      className: "muted small"
+    }, l.src ? src[l.src] : s.noPrice))))) : React.createElement("div", {
+      className: "muted small"
+    }, s.noRecipe))))))];
+  })))), React.createElement("div", {
+    className: "muted small table-foot"
+  }, s.cooksNote)));
+}
 function MyTab({
   t,
   guard,
@@ -3134,6 +3846,7 @@ function MyTab({
   const [importing, setImporting] = useState(false);
   const [sub, setSub] = useState("");
   const [xlBusy, setXlBusy] = useState(false);
+  const [part, setPart] = useState("stock");
   const loadOv = useCallback(async () => {
     try {
       setOv(await guard(() => api("/api/stock/my")));
@@ -3166,6 +3879,25 @@ function MyTab({
   };
   const t0 = data.my?.t0 || "";
   const today = data.today;
+  const partSwitch = React.createElement("div", {
+    className: "segmented my-parts"
+  }, ["stock", "buys", "cooks"].map(k => React.createElement("button", {
+    key: k,
+    className: part === k ? "on" : "",
+    onClick: () => setPart(k)
+  }, s.subs[k])));
+  if (part === "buys") return React.createElement(React.Fragment, null, partSwitch, React.createElement(BuysView, {
+    t: t,
+    guard: guard,
+    today: today,
+    reload: reload
+  }));
+  if (part === "cooks") return React.createElement(React.Fragment, null, partSwitch, React.createElement(CooksView, {
+    t: t,
+    guard: guard,
+    today: today,
+    reload: reload
+  }));
   const qn = norm(q);
   const rows = data.items.filter(it => !qn || norm(it.name).includes(qn) || norm(it.group).includes(qn)).filter(it => !only || (only === "counted" ? it.my !== null : it.my === null)).sort((a, b) => (a.my === null) - (b.my === null) || a.name.localeCompare(b.name));
   const open1 = ov ? ov.takes.flatMap(tk => ["s", "m"].map(side => ({
@@ -3173,7 +3905,7 @@ function MyTab({
     side,
     lines: tk.lines.filter(l => l.side === side && !l.done)
   }))).filter(b => b.lines.length) : [];
-  return React.createElement(React.Fragment, null, React.createElement("div", {
+  return React.createElement(React.Fragment, null, partSwitch, React.createElement("div", {
     className: "kpis"
   }, React.createElement("div", {
     className: "card kpi"
@@ -3214,7 +3946,9 @@ function MyTab({
     key: i
   }, x)))), data.my?.error && React.createElement("div", {
     className: "card notice error-text small"
-  }, s.syrveError, data.my.error), err && React.createElement("div", {
+  }, s.syrveError, data.my.error), data.my?.unlinkedTg > 0 && React.createElement("div", {
+    className: "card notice warn-text"
+  }, s.unlinkedTg(data.my.unlinkedTg)), err && React.createElement("div", {
     className: "card notice error-text"
   }, err), open1.map(b => React.createElement(MissBlock, {
     key: b.tk.id + b.side,
@@ -3290,13 +4024,17 @@ function MyTab({
     className: "r"
   }, s.parts.in), React.createElement("th", {
     className: "r"
+  }, s.parts.buy), React.createElement("th", {
+    className: "r"
+  }, s.parts.cook), React.createElement("th", {
+    className: "r"
   }, s.parts.sale), React.createElement("th", {
     className: "r"
   }, s.parts.wo), React.createElement("th", {
     className: "r"
   }, s.parts.edit), React.createElement("th", {
     className: "r"
-  }, "MyStorage"), React.createElement("th", null, s.col.lastIn))), React.createElement("tbody", null, rows.slice(0, MAX_STOCK_ROWS).flatMap(it => {
+  }, "MyStorage"), React.createElement("th", null, s.col.exp), React.createElement("th", null, s.col.lastIn))), React.createElement("tbody", null, rows.slice(0, MAX_STOCK_ROWS).flatMap(it => {
     const p = it.myParts,
       isOpen = open === it.id,
       u = it.unit;
@@ -3325,6 +4063,10 @@ function MyTab({
       title: s.warn(p.warn)
     }, " ⚠")), React.createElement("td", {
       className: "r nowrap"
+    }, cell(p?.buy, "+")), React.createElement("td", {
+      className: "r nowrap"
+    }, cell(p?.cook, "±")), React.createElement("td", {
+      className: "r nowrap"
     }, cell(p?.sale, "-")), React.createElement("td", {
       className: "r nowrap"
     }, cell(p?.wo, "-")), React.createElement("td", {
@@ -3336,6 +4078,10 @@ function MyTab({
     }, "—") : React.createElement("span", {
       className: it.my < 0 ? "red-text" : ""
     }, qtyStr(it.my), " ", u)), React.createElement("td", {
+      className: "nowrap small" + (p?.exp && p.exp <= today ? " red-text" : "")
+    }, p?.exp ? dmy(p.exp) : React.createElement("span", {
+      className: "muted"
+    }, "—")), React.createElement("td", {
       className: "nowrap small"
     }, p?.lastIn ? React.createElement(React.Fragment, null, dmy(p.lastIn.at), " ", React.createElement("span", {
       className: "muted"
@@ -3345,7 +4091,7 @@ function MyTab({
       key: it.id + ":my",
       className: "sub"
     }, React.createElement("td", {
-      colSpan: 8
+      colSpan: 11
     }, React.createElement(MyItemDetail, {
       t: t,
       guard: guard,

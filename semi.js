@@ -84,9 +84,12 @@ export function kgOf(p, amount) {
   return ["л", "l", "ლ"].includes(unit) ? amount : 0; // a litre without a weight counts as 1 kg; a piece as 0
 }
 
+// products (with type and unit weight) and recipe cards valid today, cached for an hour (also used by MyStorage)
+export const loadSemiBase = (env, fresh = false) => cached(env, "semi-base1", BASE_TTL, fresh, () => fetchSemiBase(env));
+
 export async function buildSemi(env, { fresh = false, budget = COST_BUDGET } = {}) {
   const [semiBase, menuBase] = await Promise.all([
-    cached(env, "semi-base1", BASE_TTL, fresh, () => fetchSemiBase(env)),
+    loadSemiBase(env, fresh),
     loadBase(env, fresh),
   ]);
   const P = semiBase.products, C = semiBase.charts;

@@ -12,6 +12,10 @@
 //     ticked in the Orders tab.
 //   • Storage alarms (stock.js): a product fell to its minimum → Approve ticks it in
 //     the order; Disapprove asks for a comment and adds a "needs to check" task.
+//   • MyStorage (mystorage.js): „მივიღეთ:“ (bazaar purchase: product, amount, price) or
+//     „მოვამზადეთ:“ (cooked semi-finished goods) on the first line, one product per line after it →
+//     the bot replies with what it understood + ✅ / ✏️; only ✅ adds it to MyStorage, ✏️ asks for the
+//     corrected message.
 //
 // In the CEO's private chat:
 //   /start               register as the CEO (first person only)
@@ -25,12 +29,15 @@ import {
 } from "./store.js";
 import { setAlarmState, addCheckTask, setTaskNote } from "./stock.js";
 import { parseOrderMessage, matchProduct } from "./orders.js";
+import { myKind, parseMyMessage, resolveMessage, addTgEntries } from "./mystorage.js";
+import { myCtx } from "./stock.js";
 import { setPassword } from "./auth.js";
 
 const PENDING_TTL = 60 * 60 * 24 * 14; // keep an unanswered waybill for 14 days
 const LINK_TTL = 60 * 60 * 24 * 90;    // old "send later" WhatsApp buttons keep working for 90 days
 const COMMENT_TTL = 60 * 60 * 2;       // wait up to 2 hours for a rejection reason
 const MAX_LINES = 40;
+const MY_TTL = 60 * 60 * 24 * 3;       // an unconfirmed „მივიღეთ:“ / „მოვამზადეთ:“ waits 3 days
 
 export const UNITS = { "1": "ცალი", "2": "კგ", "3": "გრ", "4": "ლ", "5": "ტ" };
 
@@ -74,7 +81,7 @@ const TEXTS = {
     ceoAlready: "თქვენ უკვე დარეგისტრირებული ხართ. შეტყობინებები აქ მოვა.",
     ceoTaken: "დირექტორი უკვე დარეგისტრირებულია. ეს ბოტი მუშაობს თანამშრომლების ჯგუფში.",
     ceoReset: "დირექტორის რეგისტრაცია გაუქმდა. ახალმა დირექტორმა უნდა გაგზავნოს /start.",
-    help: "• გააგზავნეთ ზედნადების ფოტო ან ნომერი — შევამოწმებ ფასებს.\n• შეკვეთისთვის დაწერეთ თითო პროდუქტი ცალკე ხაზზე, მაგ.:\nრუკოლა 2კგ\nჩერი პომიდორი 3 კგ",
+    help: "• გააგზავნეთ ზედნადების ფოტო ან ნომერი — შევამოწმებ ფასებს.\n• შეკვეთისთვის დაწერეთ თითო პროდუქტი ცალკე ხაზზე, მაგ.:\nრუკოლა 2კგ\nჩერი პომიდორი 3 კგ\n• ბაზრიდან მოტანილი:\nმივიღეთ:\nპომიდორი 3 კგ 18₾\n• მომზადებული ნახევარფაბრიკატი:\nმოვამზადეთ:\nტირამისუ 20\nწითელი პესტო 1.5 კგ",
     pwUsage: "გამოიყენეთ ასე:\n/password ახალი_პაროლი\n(მინიმუმ 4 სიმბოლო)",
     pwSet: "✅ საიტის პაროლი დაყენებულია. თქვენი შეტყობინება წაიშალა.\nყველა მოწყობილობიდან გამოსვლა მოხდა — შედით ახალი პაროლით.",
     pwNotCeo: "პაროლის შეცვლა მხოლოდ დირექტორს შეუძლია.",
@@ -99,6 +106,22 @@ const TEXTS = {
     stockRejectedBy: (n) => `❌ ${n}: არ ვუკვეთავთ`,
     askStockReason: (n, p) => `${n}, დაწერეთ კომენტარი ერთ შეტყობინებაში (${p}) — დავალებებში დაემატება „შესამოწმებელი“ ნიშნით.`,
     stockReasonSaved: "კომენტარი დავალებას დაემატა.",
+    myBuyTitle: "🛒 ბაზარი — მივიღეთ",
+    myCookTitle: "🍳 მომზადდა",
+    myUnknown: "ვერ ვიცანი — საიტზე დააკავშირეთ (საწყობი → MyStorage → ბაზარი / მომზადებული)",
+    myNoUnit: (u) => `ერთეული ვერ გადავიყვანე — დაწერეთ ${u}-ში`,
+    myNoQty: "რაოდენობა არ წერია",
+    myNoPrice: "ფასი არ წერია",
+    myExp: "ვადა",
+    myVsPrev: "წინა შესყიდვასთან",
+    myAsk: "შეამოწმეთ და დაადასტურეთ — MyStorage-ში მხოლოდ ✅-ის შემდეგ დაემატება:",
+    myApprove: "✅ დადასტურება",
+    myEdit: "✏️ შესწორება",
+    myApprovedBy: (n) => `✅ დაადასტურა: ${n} — MyStorage-ში დაემატა`,
+    myAskEdit: (n) => `${n}, გამოგზავნეთ შესწორებული სია სრულად, ერთ შეტყობინებაში (თითო პროდუქტი ცალკე ხაზზე).`,
+    myReplaced: "✏️ შესწორდა — იხილეთ ქვემოთ",
+    myEmpty: "სიაში პროდუქტი ვერ ვიპოვე. დაწერეთ ასე:\nმივიღეთ:\nპომიდორი 3 კგ 18₾\nრეჰანი 2 კგ 80₾",
+    myAlready: "ეს სია უკვე დამუშავებულია.",
     stockTask: (p) => `📦 ${p}: მარაგი იწურება — შეკვეთა არ დადასტურდა`,
     stockAlready: "ეს შეტყობინება უკვე დამუშავებულია.",
     comment: "კომენტარი",
@@ -140,7 +163,7 @@ const TEXTS = {
     ceoAlready: "You are already registered. Notifications arrive here.",
     ceoTaken: "A CEO is already registered. This bot works in the employees' group.",
     ceoReset: "CEO registration removed. The new CEO should send /start.",
-    help: "• Send a waybill photo or number and I will check the prices.\n• To order, write one product per line, e.g.:\nრუკოლა 2კგ\nჩერი პომიდორი 3 კგ",
+    help: "• Send a waybill photo or number and I will check the prices.\n• To order, write one product per line, e.g.:\nრუკოლა 2კგ\nჩერი პომიდორი 3 კგ\n• Bought at the bazaar:\nმივიღეთ:\nპომიდორი 3 კგ 18₾\n• Cooked semi-finished goods:\nმოვამზადეთ:\nტირამისუ 20\nწითელი პესტო 1.5 კგ",
     pwUsage: "Use it like this:\n/password new_password\n(at least 4 characters)",
     pwSet: "✅ Website password set. Your message was deleted.\nAll devices were logged out — log in with the new password.",
     pwNotCeo: "Only the CEO can change the password.",
@@ -164,6 +187,22 @@ const TEXTS = {
     stockRejectedBy: (n) => `❌ ${n}: not ordering`,
     askStockReason: (n, p) => `${n}, write a comment in one message (${p}) — it will be added to Tasks as "needs to check".`,
     stockReasonSaved: "The comment was added to the task.",
+    myBuyTitle: "🛒 Bazaar — bought",
+    myCookTitle: "🍳 Cooked",
+    myUnknown: "not recognised — link it on the website (Storage → MyStorage → Bazaar / Cooked)",
+    myNoUnit: (u) => `can't convert the unit — write it in ${u}`,
+    myNoQty: "no amount written",
+    myNoPrice: "no price written",
+    myExp: "expires",
+    myVsPrev: "vs the previous purchase",
+    myAsk: "Check and confirm — it is added to MyStorage only after ✅:",
+    myApprove: "✅ Confirm",
+    myEdit: "✏️ Correct",
+    myApprovedBy: (n) => `✅ Confirmed by ${n} — added to MyStorage`,
+    myAskEdit: (n) => `${n}, send the corrected list in full, in one message (one product per line).`,
+    myReplaced: "✏️ Corrected — see below",
+    myEmpty: "No products found in the list. Write it like this:\nმივიღეთ:\nპომიდორი 3 კგ 18₾\nრეჰანი 2 კგ 80₾",
+    myAlready: "This list has already been handled.",
     stockTask: (p) => `📦 ${p}: running low — order not approved`,
     stockAlready: "This alarm has already been handled.",
     comment: "Comment",
@@ -602,6 +641,7 @@ async function handleCallback(env, cq) {
   const [action, token] = String(cq.data || "").split(":");
   if (action === "an" || action === "dn") return handleCeoNo(env, cq, action[0], token);
   if (action === "sa" || action === "sr") return handleStockCallback(env, cq, action === "sa", token);
+  if (action === "myA" || action === "myE") return handleMyCallback(env, cq, action === "myA", token);
 
   const key = `pending:${token}`;
   const raw = token ? await env.STORE.get(key) : null;
@@ -783,6 +823,10 @@ async function tryConsumeComment(env, msg) {
     await env.STORE.delete(awaitKey);
     return consumeStockComment(env, msg, token.slice(2));
   }
+  if (token.startsWith("m:")) {
+    await env.STORE.delete(awaitKey);
+    return consumeMyEdit(env, msg, token.slice(2));
+  }
 
   const key = `pending:${token}`;
   const raw = await env.STORE.get(key);
@@ -812,6 +856,104 @@ async function tryConsumeComment(env, msg) {
       allow_sending_without_reply: true,
     });
   }
+  return true;
+}
+
+// ── MyStorage: bazaar purchases and cooked semi-finished goods ───────────────
+
+const UNIT_KA = { "кг": "კგ", "kg": "კგ", "л": "ლ", "l": "ლ", "шт": "ცალი", "pcs": "ცალი" };
+const unitKa = (u) => UNIT_KA[String(u || "").toLowerCase()] || u || "";
+const dmy = (d) => String(d || "").split("-").reverse().join(".");
+
+function mySummary(t, kind, lines) {
+  const out = [`<b>${kind === "cook" ? t.myCookTitle : t.myBuyTitle}</b>`];
+  for (const l of lines) {
+    const written = `${esc(l.name)}${l.qty !== null ? " " + qty(l.qty) + (l.unit ? " " + esc(l.unit) : "") : ""}`;
+    if (!l.item) { out.push(`• ❓ ${written} — ${t.myUnknown}`); continue; }
+    const u = unitKa(l.itemUnit);
+    if (l.qty === null) { out.push(`• ⚠️ <b>${esc(l.itemName)}</b> — ${t.myNoQty}`); continue; }
+    if (l.itemQty === null) { out.push(`• ⚠️ <b>${esc(l.itemName)}</b>: ${written} — ${esc(t.myNoUnit(u))}`); continue; }
+    let s = `• <b>${esc(l.itemName)}</b> — ${qty(l.itemQty)} ${esc(u)}`;
+    if (kind === "buy") {
+      if (l.total) {
+        s += ` · ${qty(l.total)} ₾`;
+        if (l.unitPrice) {
+          s += ` (${l.unitPrice.toFixed(2)} ₾/${esc(u)}`;
+          if (l.prevPrice) {
+            const pct = Math.round((l.unitPrice / l.prevPrice - 1) * 1000) / 10;
+            s += pct ? ` · ${pct > 0 ? "▲ +" : "▼ "}${pct}% ${t.myVsPrev}` : ` · = ${t.myVsPrev}`;
+          }
+          s += ")";
+        }
+      } else s += ` · ${t.myNoPrice}`;
+    } else if (l.exp) s += ` · ${t.myExp} ${dmy(l.exp)}`;
+    out.push(s);
+  }
+  return out.join("\n");
+}
+
+// A „მივიღეთ:“ / „მოვამზადეთ:“ message (or its correction): reply with what was understood + ✅ / ✏️.
+async function handleMyMessage(env, msg, text, kindHint = null) {
+  const t = texts(env);
+  const reply = { reply_to_message_id: msg.message_id, allow_sending_without_reply: true };
+  const parsed = parseMyMessage(text, kindHint);
+  if (!parsed || !parsed.lines.length) {
+    await send(env, msg.chat.id, esc(t.myEmpty), reply);
+    return;
+  }
+  const ctx = await myCtx(env);
+  const lines = await resolveMessage(env, parsed.kind, parsed.lines, ctx.items);
+  const summary = mySummary(t, parsed.kind, lines);
+  const token = newToken();
+  const sent = await send(env, msg.chat.id, `${summary}\n\n${t.myAsk}`, {
+    ...reply,
+    reply_markup: { inline_keyboard: [[{ text: t.myApprove, callback_data: `myA:${token}` }, { text: t.myEdit, callback_data: `myE:${token}` }]] },
+  });
+  if (!sent.ok) return;
+  await env.STORE.put(`mytg:${token}`, JSON.stringify({
+    status: "open", kind: parsed.kind, lines, summary, chatId: msg.chat.id, resultMessageId: sent.result.message_id,
+    by: displayName(msg.from), createdAt: nowIso(),
+  }), { expirationTtl: MY_TTL });
+}
+
+async function handleMyCallback(env, cq, approve, token) {
+  const t = texts(env);
+  const key = `mytg:${token}`;
+  const p = token ? await env.STORE.get(key, "json") : null;
+  if (!p || p.status !== "open") {
+    await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: p ? t.myAlready : t.expired, show_alert: true });
+    return;
+  }
+  const name = displayName(cq.from);
+  await tg(env, "answerCallbackQuery", { callback_query_id: cq.id });
+  if (approve) {
+    p.status = "approved"; p.approvedBy = name;
+    await env.STORE.put(key, JSON.stringify(p), { expirationTtl: MY_TTL });
+    await addTgEntries(env, p.kind, p.lines, name);
+    await tg(env, "editMessageText", { chat_id: p.chatId, message_id: p.resultMessageId, parse_mode: "HTML", disable_web_page_preview: true,
+      text: `${p.summary}\n\n<b>${esc(t.myApprovedBy(name))}</b>` });
+    return;
+  }
+  // ✏️: the next message from this person is the corrected list
+  p.status = "editing";
+  await env.STORE.put(key, JSON.stringify(p), { expirationTtl: MY_TTL });
+  await env.STORE.put(`await:${p.chatId}:${cq.from.id}`, `m:${token}`, { expirationTtl: COMMENT_TTL });
+  await send(env, p.chatId, esc(t.myAskEdit(name)), {
+    reply_to_message_id: p.resultMessageId, allow_sending_without_reply: true,
+    reply_markup: { force_reply: true, selective: true },
+  });
+}
+
+async function consumeMyEdit(env, msg, token) {
+  const t = texts(env);
+  const key = `mytg:${token}`;
+  const p = await env.STORE.get(key, "json");
+  if (!p || p.status !== "editing") return false;
+  p.status = "replaced";
+  await env.STORE.put(key, JSON.stringify(p), { expirationTtl: MY_TTL });
+  await tg(env, "editMessageText", { chat_id: p.chatId, message_id: p.resultMessageId, parse_mode: "HTML", disable_web_page_preview: true,
+    text: `<s>${p.summary}</s>\n\n${t.myReplaced}` });
+  await handleMyMessage(env, msg, msg.text, p.kind);
   return true;
 }
 
@@ -939,6 +1081,12 @@ async function handleMessage(env, msg) {
   // A message that is just a waybill number, e.g. "ელ-0988938607" or "0988938607".
   if (/^(?:ელ|el)?[\s\-–.№#]*\d{8,12}(?:\/\d+)?$/i.test(text)) {
     await processWaybill(env, msg, normalizeWaybillNumber(text));
+    return;
+  }
+
+  // MyStorage: „მივიღეთ:“ / „მოვამზადეთ:“ on the first line (before shopping lists, which look alike)
+  if (myKind(text)) {
+    await handleMyMessage(env, msg, text);
     return;
   }
 

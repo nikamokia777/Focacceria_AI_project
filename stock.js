@@ -13,6 +13,7 @@
 // GET/POST /api/stock            the list (POST: { id, min?, prio?, link?, prods?, my? } or { store })
 // GET/POST /api/stock/my         stocktakes, History, unlinked waybill lines (POST: import / confirm / fix / delete)
 // GET      /api/stock/my/item    one item's MyStorage movements (?id&from&to)
+// GET/POST /api/stock/my/tg      Telegram purchases and cooked batches (?from&to; POST: link / delete / shelf)
 //
 // KV keys:
 //   stock:cfg                 { store, items: { <syrveProductId>: { min, prio, link, prods } } }
@@ -26,7 +27,8 @@ import { withSyrve, xmlRecords, nowLocal, localDate, ddmmyyyy } from "./dashboar
 import { loadBasePrices } from "./store.js";
 import { matchProduct, normName } from "./orders.js";
 import { sendStockAlarm } from "./telegram.js";
-import { buildMy, addEdit, importTake, takeAction, myOverview, myItem, syncApproved, addDays as shift, isDay } from "./mystorage.js";
+import { buildMy, addEdit, importTake, takeAction, myOverview, myItem, myTg, myTgAction, syncApproved, addDays as shift, isDay } from "./mystorage.js";
+import { loadSemiBase } from "./semi.js";
 
 const CFG_KEY = "stock:cfg";
 const ALARMS_KEY = "stock:alarms";
@@ -205,7 +207,7 @@ export async function buildStock(env, opts = {}) {
       id, name, unit, group,
       syrve: amount, syrveAll: all,
       my: m ? m.my : null, myRaw: m ? round3(m.raw) : null,
-      myParts: m && m.tracked ? { base: m.base, in: m.in, sale: m.sale, wo: m.wo, edit: m.edit, warn: m.warn, lastIn: m.lastIn } : null,
+      myParts: m && m.tracked ? { base: m.base, in: m.in, buy: m.buy, cook: m.cook, sale: m.sale, wo: m.wo, edit: m.edit, warn: m.warn, lastIn: m.lastIn, semi: !!m.semi, exp: m.exp ?? null } : null,
       live: m && m.tracked ? m.my : amount, // the amount minimums and alarms use
       min, prio: c.prio || "",
       link: link ? { id: link.id, name: link.name, auto } : null, noLink: c.link === "none",
@@ -260,10 +262,11 @@ export async function updateStock(env, body) {
 
 // ── MyStorage: stocktakes, History, one item ─────────────────────────────────
 
-// What mystorage.js needs: the storage items, links and PriceCheck products (with sizes and codes).
-async function myCtx(env) {
-  const [syrve, cfg, products] = await Promise.all([syrveStock(env), loadCfg(env), loadBasePrices(env)]);
-  return { items: syrve.products.map(([id, name, unit, group]) => ({ id, name, unit, group })), cfg, products };
+// What mystorage.js needs: the storage items (semi = Syrve type PREPARED), links and PriceCheck products.
+export async function myCtx(env) {
+  const [syrve, cfg, products, semiBase] = await Promise.all([syrveStock(env), loadCfg(env), loadBasePrices(env), loadSemiBase(env).catch(() => null)]);
+  const type = (id) => semiBase?.products?.[id]?.[2] || "";
+  return { items: syrve.products.map(([id, name, unit, group]) => ({ id, name, unit, group, semi: type(id) === "PREPARED" })), cfg, products };
 }
 // Syrve's stock at boundary B (B 00:00 = the end of the day before; today or later = now), all stores.
 const syrveAt = (env) => (B) => syrveStock(env, { day: stockDay(env, shift(B, -1)) });
@@ -288,6 +291,28 @@ export async function handleMy(request, env) {
     }
     if (request.method !== "GET") return jsonOut({ error: "Method not allowed" }, 405);
     return jsonOut(await myOverview(env, await myCtx(env)));
+  } catch (e) {
+    const msg = String(e.message || e);
+    if (MY_ERRORS.has(msg)) return jsonOut({ error: msg }, 400);
+    throw e;
+  }
+}
+
+export async function handleMyTg(request, env) {
+  try {
+    const ctx = await myCtx(env);
+    const q = new URL(request.url).searchParams;
+    const today = localDate(env);
+    let to = isDay(q.get("to")) ? q.get("to") : today, from = isDay(q.get("from")) ? q.get("from") : shift(to, -29);
+    if (to > today) to = today;
+    if (from > to) from = to;
+    if (request.method === "POST") {
+      let body = null;
+      try { body = await request.json(); } catch (_) {}
+      if (!body || typeof body !== "object") return jsonOut({ error: "Expected { action, ... }" }, 400);
+      await myTgAction(env, body, ctx);
+    } else if (request.method !== "GET") return jsonOut({ error: "Method not allowed" }, 405);
+    return jsonOut(await myTg(env, from, to, ctx));
   } catch (e) {
     const msg = String(e.message || e);
     if (MY_ERRORS.has(msg)) return jsonOut({ error: msg }, 400);

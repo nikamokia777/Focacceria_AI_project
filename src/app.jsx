@@ -158,12 +158,16 @@ const T = {
         syrveError: "Syrve-დან გაყიდვები / ჩამოწერები ვერ წავიკითხე: ",
         export: "Excel", import: "ინვენტარიზაციის ატვირთვა", history: "ისტორია",
         onlyCounted: "მხოლოდ დათვლილი", onlyNot: "ჯერ არ ითვლება",
-        parts: { base: "ინვენტარიზაციით", in: "+ ზედნადები", sale: "− გაყიდვა", wo: "− ჩამოწერა", edit: "± ხელით" },
+        parts: { base: "ინვენტარიზაციით", in: "+ ზედნადები", buy: "+ ბაზარი", cook: "± მომზადება", sale: "− გაყიდვა", wo: "− ჩამოწერა", edit: "± ხელით" },
+        subs: { stock: "ნაშთი", buys: "ბაზარი", cooks: "მომზადებული" },
+        unlinkedTg: (n) => `Telegram-ის ${n} ხაზი ვერ ვიცანი — დააკავშირეთ „ბაზარში“ / „მომზადებულში“.`,
         col: { lastIn: "ბოლო შემოსვლა", date: "თარიღი", move: "მოძრაობა", detail: "დეტალი", change: "ცვლილება", after: "ნაშთი", product: "პროდუქტი",
           counted: "ფაქტიური", diff: "სხვაობა", file: "ფაილი", rows: "ხაზი", take: "ინვენტარიზაცია", other: "იყო", confirmed: "დადასტურდა",
-          was: "იყო", now: "გახდა", waybill: "ზედნადები", seller: "მომწოდებელი", rsName: "rs.ge დასახელება", qty: "რაოდ." },
-        kinds: { start: "ინვენტარიზაცია", in: "ზედნადები", sale: "გაყიდვა", wo: "ჩამოწერა", edit: "ხელით" },
-        moveNote: { start: "საწყისი ნაშთი (დათვლილი)", sale: "Syrve: დღის გაყიდვები რეცეპტით", wo: "Syrve: ჩამოწერის აქტები" },
+          was: "იყო", now: "გახდა", waybill: "ზედნადები", seller: "მომწოდებელი", rsName: "rs.ge დასახელება", qty: "რაოდ.", exp: "ვადა" },
+        kinds: { start: "ინვენტარიზაცია", in: "ზედნადები", buy: "ბაზარი", cook: "მომზადდა", used: "მომზადებაში", sale: "გაყიდვა", wo: "ჩამოწერა", edit: "ხელით" },
+        moveNote: { start: "საწყისი ნაშთი (დათვლილი)", sale: "Syrve: დღის გაყიდვები რეცეპტით", wo: "Syrve: ჩამოწერის აქტები",
+          semiSale: "დღის გაყიდვები — ნ/ფ თვითონ (Syrve-ის ინგრედიენტების ნაცვლად)" },
+        usedFor: (n) => `${n}-ის მოსამზადებლად`,
         how: { size: "ზომით", learned: "Syrve-დან", pc: "1:1", unit: "" },
         warn: (n) => `⚠ ${n} ზედნადების ხაზი ერთეულში ვერ გადავიყვანე და არ ითვლება — შეავსეთ „ზომა (ნეტო)“ პროდუქტებში.`,
         warnLine: "ერთეულში ვერ გადავიყვანე — შეავსეთ „ზომა (ნეტო)“ პროდუქტებში",
@@ -188,7 +192,25 @@ const T = {
         importLater: "MyStorage არ შეიცვლება — ნახავთ სხვაობებს Syrve-სთან და MyStorage-სთან ცალ-ცალკე; „დადასტურება“ მათ ისტორიაში გადაიტანს.",
         file: "Excel-ის ფაილი", countDay: "დათვლის თარიღი", readRows: (a, b) => `წაკითხულია ${a} ხაზი, დათვლილი — ${b}`,
         cancel: "გაუქმება", doImport: "ატვირთვა",
-        note: "MyStorage = ინვენტარიზაცია + Telegram-ში დადასტურებული ზედნადებები − Syrve-ის გაყიდვები (რეცეპტით) − Syrve-ის ჩამოწერის აქტები ± ხელით ცვლილებები. Syrve-ის საკუთარი ზედნადებები და ინვენტარიზაციები მასზე არ მოქმედებს.",
+        note: "MyStorage = ინვენტარიზაცია + Telegram-ში დადასტურებული ზედნადებები + ბაზარი („მივიღეთ:“) ± მომზადებული ნახევარფაბრიკატები („მოვამზადეთ:“ — ემატება, მისი ინგრედიენტები აკლდება) − Syrve-ის გაყიდვები (რეცეპტით; ჩვენ მიერ თვლილი ნ/ფ აკლდება თვითონ) − Syrve-ის ჩამოწერის აქტები ± ხელით ცვლილებები.",
+        tg: {
+          periods: { week: "კვირა", month: "თვე", year: "წელი" }, prevNote: "შედარება — წინა იგივე სიგრძის პერიოდთან",
+          kpi: { buys: "შესყიდვა", spent: "დაიხარჯა", vsPrev: "წინასთან:", products: "პროდუქტი", batches: "მომზადება", cookCost: "თვითღირებულება", semis: "ნ/ფ მომზადდა" },
+          col: { bought: "შეძენილი", spent: "თანხა", avg: "საშ. ფასი", prev: "წინა პერიოდი", change: "ცვლილება", by: "ვინ", written: "ჩატში ეწერა", unitPrice: "ერთეულის ფასი",
+            kind: "ტიპი", link: "რომელი პროდუქტია", cooked: "მომზადდა", costUnit: "თვითღირ. ერთეულზე", shelf: "ვარგისიანობა", lastBatch: "ბოლო მომზადება",
+            ingredient: "ინგრედიენტი", used: "გამოყენდა", cost: "ღირებულება", priceFrom: "ფასი საიდან" },
+          kinds: { buy: "ბაზარი", cook: "მომზადება" },
+          src: { buy: "ბაზარი", wb: "ზედნადები", cook: "ჩვენი ნ/ფ", syrve: "Syrve-ის თვითღირებულება" },
+          unlinkedTitle: "Telegram-ის ხაზები, რომლებიც ვერ ვიცანი", unlinkedNote: "აირჩიეთ პროდუქტი — ეს სახელი დაიმახსოვრება და შემდეგში ბოტი თავად იცნობს.",
+          noUnit: "ერთეული ვერ გადავიყვანე — წაშალეთ და ჩატში თავიდან დაწერეთ პროდუქტის ერთეულში.",
+          del: "წაშლა", deleteOne: "წავშალო ეს ჩანაწერი? MyStorage-ში აღარ ჩაითვლება.",
+          noBuys: "ამ პერიოდში ბაზრიდან შესყიდვა არ არის.", noBatches: "ამ პერიოდში არ მომზადებულა.", noRecipe: "Syrve-ში რეცეპტი არ აქვს — ინგრედიენტები არ აკლდება.",
+          noPrice: "ფასი არ ვიცით", days: "დღე", exp: "ვადა",
+          shelfHint: "ვარგისიანობა დღეებში — ერთხელ ჩაწერეთ, ყველა შემდეგ მომზადებაზე ვრცელდება შეცვლამდე.",
+          pending: (n) => `Syrve-დან ${n} ინგრედიენტის თვითღირებულება იკითხება…`, costError: "Syrve-ის თვითღირებულება ვერ წავიკითხე: ",
+          buysNote: "Telegram: „მივიღეთ:“ — თითო ხაზზე პროდუქტი, რაოდენობა და გადახდილი თანხა (მაგ. „პომიდორი 3 კგ 18₾“). ფასი = თანხა ÷ რაოდენობა.",
+          cooksNote: "Telegram: „მოვამზადეთ:“ — თითო ხაზზე ნახევარფაბრიკატი და რაოდენობა. თვითღირებულება = რეცეპტი × ჩვენი ბოლო შესყიდვის ფასი (ბაზარი / ზედნადები), სადაც არ გვაქვს — Syrve-ის.",
+        },
         xl: { sheet: "ინვენტარიზაცია", name: "პროდუქტი", group: "ჯგუფი", unit: "ერთეული", counted: "ფაქტიური" },
         errors: { no_header: "ფაილში ვერ ვიპოვე სვეტი „ფაქტიური“.", xlsx: "Excel-ის ბიბლიოთეკა ვერ ჩაიტვირთა — შეამოწმეთ ინტერნეტი.",
           no_rows: "ფაილში დათვლილი რაოდენობა ვერ ვიპოვე (სვეტი „ფაქტიური“ ცარიელია ან პროდუქტები ვერ ვიცანი).",
@@ -378,12 +400,16 @@ const T = {
         syrveError: "Could not read Syrve sales / write-offs: ",
         export: "Excel", import: "Upload stocktake", history: "History",
         onlyCounted: "Counted only", onlyNot: "Not counted yet",
-        parts: { base: "Stocktake", in: "+ Waybills", sale: "− Sales", wo: "− Write-offs", edit: "± By hand" },
+        parts: { base: "Stocktake", in: "+ Waybills", buy: "+ Bazaar", cook: "± Cooking", sale: "− Sales", wo: "− Write-offs", edit: "± By hand" },
+        subs: { stock: "Stock", buys: "Bazaar", cooks: "Cooked" },
+        unlinkedTg: (n) => `${n} Telegram line(s) not recognised — link them in „Bazaar“ / „Cooked“.`,
         col: { lastIn: "Last arrival", date: "Date", move: "Movement", detail: "Detail", change: "Change", after: "Balance", product: "Product",
           counted: "Counted", diff: "Difference", file: "File", rows: "Lines", take: "Stocktake", other: "Was", confirmed: "Confirmed",
-          was: "Before", now: "After", waybill: "Waybill", seller: "Supplier", rsName: "rs.ge name", qty: "Qty" },
-        kinds: { start: "Stocktake", in: "Waybill", sale: "Sales", wo: "Write-off", edit: "By hand" },
-        moveNote: { start: "Opening amount (counted)", sale: "Syrve: the day's sales by recipe", wo: "Syrve: write-off acts" },
+          was: "Before", now: "After", waybill: "Waybill", seller: "Supplier", rsName: "rs.ge name", qty: "Qty", exp: "Expires" },
+        kinds: { start: "Stocktake", in: "Waybill", buy: "Bazaar", cook: "Cooked", used: "Cooking", sale: "Sales", wo: "Write-off", edit: "By hand" },
+        moveNote: { start: "Opening amount (counted)", sale: "Syrve: the day's sales by recipe", wo: "Syrve: write-off acts",
+          semiSale: "the day's sales — the semi-finished good itself (instead of Syrve's ingredients)" },
+        usedFor: (n) => `to cook ${n}`,
         how: { size: "by size", learned: "from Syrve", pc: "1:1", unit: "" },
         warn: (n) => `⚠ ${n} waybill line(s) could not be converted to the unit and don't count — fill in „ზომა (ნეტო)“ in Products.`,
         warnLine: "Could not convert to the unit — fill in „ზომა (ნეტო)“ in Products",
@@ -408,7 +434,25 @@ const T = {
         importLater: "MyStorage won't change — you'll see the differences from Syrve and from MyStorage separately; „Confirm“ moves them to History.",
         file: "Excel file", countDay: "Count date", readRows: (a, b) => `${a} line(s) read, ${b} counted`,
         cancel: "Cancel", doImport: "Upload",
-        note: "MyStorage = stocktake + waybills approved in Telegram − Syrve sales (by recipe) − Syrve write-off acts ± hand edits. Syrve's own invoices and reconciliations don't change it.",
+        note: "MyStorage = stocktake + waybills approved in Telegram + bazaar („მივიღეთ:“) ± cooked semi-finished goods („მოვამზადეთ:“ — added, their ingredients taken) − Syrve sales (by recipe; a semi-finished good we track is taken itself) − Syrve write-off acts ± hand edits.",
+        tg: {
+          periods: { week: "Week", month: "Month", year: "Year" }, prevNote: "compared with the previous period of the same length",
+          kpi: { buys: "Purchases", spent: "Spent", vsPrev: "vs previous:", products: "Products", batches: "Batches", cookCost: "Cost", semis: "Semi-finished cooked" },
+          col: { bought: "Bought", spent: "Paid", avg: "Avg. price", prev: "Previous period", change: "Change", by: "Who", written: "Written in chat", unitPrice: "Unit price",
+            kind: "Type", link: "Which product", cooked: "Cooked", costUnit: "Cost per unit", shelf: "Shelf life", lastBatch: "Last batch",
+            ingredient: "Ingredient", used: "Used", cost: "Cost", priceFrom: "Price from" },
+          kinds: { buy: "Bazaar", cook: "Cooked" },
+          src: { buy: "bazaar", wb: "waybill", cook: "our semi-finished", syrve: "Syrve cost price" },
+          unlinkedTitle: "Telegram lines that weren't recognised", unlinkedNote: "Pick the product — the name is remembered and the bot recognises it next time.",
+          noUnit: "Could not convert the unit — delete it and write it again in the product's unit.",
+          del: "Delete", deleteOne: "Delete this entry? It no longer counts in MyStorage.",
+          noBuys: "No bazaar purchases in this period.", noBatches: "Not cooked in this period.", noRecipe: "No recipe in Syrve — no ingredients are taken.",
+          noPrice: "no price known", days: "days", exp: "expires",
+          shelfHint: "Shelf life in days — type it once, it applies to every following batch until changed.",
+          pending: (n) => `Reading ${n} ingredient cost price(s) from Syrve…`, costError: "Could not read Syrve cost prices: ",
+          buysNote: "Telegram: „მივიღეთ:“ — one product per line with amount and the price paid (e.g. „პომიდორი 3 კგ 18₾“). Price = paid ÷ amount.",
+          cooksNote: "Telegram: „მოვამზადეთ:“ — one semi-finished good per line with the amount. Cost = recipe × our latest purchase price (bazaar / waybill), Syrve's where we have none.",
+        },
         xl: { sheet: "Stocktake", name: "პროდუქტი", group: "ჯგუფი", unit: "ერთეული", counted: "ფაქტიური" },
         errors: { no_header: "Could not find the „ფაქტიური“ (counted) column.", xlsx: "The Excel library could not load — check the internet connection.",
           no_rows: "No counted amounts in the file (the „ფაქტიური“ column is empty or the products weren't recognised).",
@@ -1698,6 +1742,10 @@ function MyItemDetail({ t, guard, item, t0, today, products, onSaveProds }) {
   const detail = (m) => {
     if (m.kind === "in") return <>№ {m.n} · {m.seller} — {m.name} <span className="mono">{qtyStr(m.raw)} {m.rawUnit}</span>
       {m.how && s.how[m.how] && <span className="tag">{s.how[m.how]}</span>}</>;
+    if (m.kind === "buy") return <>{m.by} — {m.name} <span className="mono">{m.raw === null ? "" : qtyStr(m.raw)} {m.rawUnit}</span>{m.total ? <span className="muted"> · {qtyStr(m.total)} ₾</span> : null}</>;
+    if (m.kind === "cook") return <>{m.by} — {m.name}</>;
+    if (m.kind === "used") return <>{m.by} — {s.usedFor(m.name)}</>;
+    if (m.kind === "sale" && m.semi) return <span className="muted">{s.moveNote.semiSale}</span>;
     if (m.kind === "edit") return <>{m.from === null ? "—" : qtyStr(m.from)} → {qtyStr(m.to)} {u}{m.note && <span className="tag">{m.note.startsWith("= ") ? s.fromTake(dmy(m.note.slice(2))) : m.note}</span>}</>;
     return <span className="muted">{s.moveNote[m.kind]}</span>;
   };
@@ -1708,6 +1756,8 @@ function MyItemDetail({ t, guard, item, t0, today, products, onSaveProds }) {
           <div>
             <div className="rs-line"><span>{s.parts.base}</span><span className="mono">{p.base === null ? "—" : qtyStr(p.base) + " " + u}</span></div>
             <div className="rs-line"><span>{s.parts.in}</span><span className="mono">+{qtyStr(p.in)} {u}</span></div>
+            <div className="rs-line"><span>{s.parts.buy}</span><span className="mono">+{qtyStr(p.buy || 0)} {u}</span></div>
+            <div className="rs-line"><span>{s.parts.cook}</span><span className="mono">{signed(p.cook || 0)} {u}</span></div>
             <div className="rs-line"><span>{s.parts.sale}</span><span className="mono">−{qtyStr(p.sale)} {u}</span></div>
             <div className="rs-line"><span>{s.parts.wo}</span><span className="mono">−{qtyStr(p.wo)} {u}</span></div>
             <div className="rs-line"><span>{s.parts.edit}</span><span className="mono">{signed(p.edit)} {u}</span></div>
@@ -1854,6 +1904,269 @@ function MyHistory({ t, ov, onAct }) {
   );
 }
 
+// ── MyStorage: bazaar purchases and cooked batches (from Telegram) ───────────
+
+const pctChange = (a, b) => (a && b ? Math.round((a / b - 1) * 1000) / 10 : null);
+// a price going up is bad (red), down is good (green)
+function Change({ v }) {
+  if (v === null || v === undefined) return <span className="muted">—</span>;
+  if (!v) return <span className="muted">0%</span>;
+  return <span className={v > 0 ? "red-text" : "s-ok"}>{v > 0 ? "▲ +" : "▼ "}{v}%</span>;
+}
+
+function PeriodBar({ t, today, range, setRange }) {
+  const s = t.stock.my.tg;
+  const [from, to] = range;
+  const len = Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1;
+  const cur = to === today ? { 7: "week", 30: "month", 365: "year" }[len] : null;
+  return (
+    <div className="toolbar my-range my-period">
+      <div className="segmented">
+        {[["week", 7], ["month", 30], ["year", 365]].map(([k, d]) => (
+          <button key={k} className={cur === k ? "on" : ""} onClick={() => setRange([shiftDay(today, -(d - 1)), today])}>{s.periods[k]}</button>
+        ))}
+      </div>
+      <input type="date" className="input" max={to} value={from} onChange={(e) => e.target.value && setRange([e.target.value, to])} />
+      <span className="muted">—</span>
+      <input type="date" className="input" min={from} max={today} value={to} onChange={(e) => e.target.value && setRange([from, e.target.value])} />
+      <span className="muted small">{s.prevNote}</span>
+    </div>
+  );
+}
+
+// The purchases / batches of a period (and the one before it); asks again while Syrve cost prices are read.
+function useMyTg(t, guard, today, reload) {
+  const [range, setRange] = useState(() => [shiftDay(today, -29), today]);
+  const [d, setD] = useState(null);
+  const [err, setErr] = useState("");
+  const tries = useRef(0);
+  const url = `/api/stock/my/tg?from=${range[0]}&to=${range[1]}`;
+  const load = useCallback(async () => {
+    try { setD(await guard(() => api(url))); setErr(""); } catch (e) { setErr(e.message); }
+  }, [guard, url]);
+  useEffect(() => { tries.current = 0; load(); }, [load]);
+  useEffect(() => {
+    if (!d || !d.pending || tries.current >= 8) return;
+    const id = setTimeout(() => { tries.current++; load(); }, 1500);
+    return () => clearTimeout(id);
+  }, [d, load]);
+  const act = async (body) => {
+    try { setD(await guard(() => api(url, body))); setErr(""); reload(); }
+    catch (e) { setErr(t.stock.my.errors[e.message] || e.message); }
+  };
+  return { range, setRange, d, err, act };
+}
+
+// Telegram lines whose name wasn't recognised (or whose unit couldn't be converted): link or delete.
+function TgUnlinked({ t, list, items, onAct }) {
+  const s = t.stock.my.tg;
+  if (!list.length) return null;
+  return (
+    <div className="card my-miss my-unlinked">
+      <div className="my-miss-head"><div><b>{s.unlinkedTitle}</b> <span className="muted small">· {list.length}</span></div></div>
+      <div className="muted small my-sub0">{s.unlinkedNote}</div>
+      <div className="table-scroll"><table className="table mini">
+        <thead><tr><th>{t.stock.my.col.date}</th><th>{s.col.kind}</th><th>{s.col.written}</th><th>{s.col.link}</th><th></th></tr></thead>
+        <tbody>
+          {list.map((e) => (
+            <tr key={e.kind + e.id}>
+              <td className="nowrap mono">{stampStr(e.at)}</td>
+              <td className="nowrap">{s.kinds[e.kind]}</td>
+              <td>{e.name} <span className="mono">{e.rawQty === null ? "" : qtyStr(e.rawQty)} {e.rawUnit}</span>{e.total ? <span className="muted"> · {qtyStr(e.total)} ₾</span> : null}
+                {e.item && e.qty === null && <div className="warn-text small">{s.noUnit}</div>}</td>
+              <td>
+                <select className="input link-select" value={e.item || ""} onChange={(x) => x.target.value && onAct({ action: "link", kind: e.kind, id: e.id, item: x.target.value })}>
+                  <option value="">—</option>
+                  {[...items].sort((a, b) => (e.kind === "cook" ? b.semi - a.semi : a.semi - b.semi) || a.name.localeCompare(b.name))
+                    .map((it) => <option key={it.id} value={it.id}>{it.name} ({it.unit})</option>)}
+                </select>
+              </td>
+              <td className="r"><button className="link-btn red-text" onClick={() => confirm(s.deleteOne) && onAct({ action: "delete", kind: e.kind, id: e.id })}>{s.del}</button></td>
+            </tr>
+          ))}
+        </tbody>
+      </table></div>
+    </div>
+  );
+}
+
+function BuysView({ t, guard, today, reload }) {
+  const s = t.stock.my.tg;
+  const { range, setRange, d, err, act } = useMyTg(t, guard, today, reload);
+  const [open, setOpen] = useState("");
+  const [q, setQ] = useState("");
+  const bar = <PeriodBar t={t} today={today} range={range} setRange={setRange} />;
+  if (!d) return <>{bar}<div className="card">{err ? <div className="empty error-text">{err}</div> : <Empty>{t.loading}</Empty>}</div></>;
+  const day = (e) => e.at.slice(0, 10);
+  const ok = (e) => e.item && e.qty;
+  const cur = d.buys.filter((e) => ok(e) && day(e) >= d.from), prev = d.buys.filter((e) => ok(e) && day(e) <= d.prevTo);
+  const group = (list) => {
+    const g = new Map();
+    for (const e of list) {
+      const x = g.get(e.item) || { id: e.item, name: e.itemName, unit: e.unit, qty: 0, total: 0, pq: 0, n: 0 };
+      x.qty += e.qty; x.n++;
+      if (e.total) { x.total += e.total; x.pq += e.qty; }
+      g.set(e.item, x);
+    }
+    return g;
+  };
+  const gc = group(cur), gp = group(prev);
+  const qn = norm(q);
+  const rows = [...gc.values()].map((x) => ({ ...x, avg: x.pq ? x.total / x.pq : null, prev: gp.get(x.id)?.pq ? gp.get(x.id).total / gp.get(x.id).pq : null }))
+    .filter((x) => !qn || norm(x.name).includes(qn)).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+  const sum = (list) => list.reduce((a, e) => a + (e.total || 0), 0);
+  const total = sum(cur), totalPrev = sum(prev);
+  return (
+    <>
+      {bar}
+      <div className="kpis">
+        <div className="card kpi"><div className="kpi-label">{s.kpi.buys}</div><div className="kpi-value">{cur.length}</div></div>
+        <div className="card kpi"><div className="kpi-label">{s.kpi.spent}</div><div className="kpi-value">{money(total)}</div>
+          <div className="small">{s.kpi.vsPrev} <Change v={pctChange(total, totalPrev)} /></div></div>
+        <div className="card kpi"><div className="kpi-label">{s.kpi.products}</div><div className="kpi-value">{rows.length}</div></div>
+      </div>
+      {err && <div className="card notice error-text">{err}</div>}
+      <TgUnlinked t={t} list={d.unlinked} items={d.items} onAct={act} />
+      <div className="card table-card">
+        <div className="toolbar inner"><input className="input grow" placeholder={t.stock.search} value={q} onChange={(e) => setQ(e.target.value)} /></div>
+        <div className="table-scroll">
+          <table className="table stock-table my-tg-table">
+            <thead><tr><th>{t.stock.col.name}</th><th className="r">{s.col.bought}</th><th className="r">{s.col.spent}</th>
+              <th className="r">{s.col.avg}</th><th className="r">{s.col.prev}</th><th className="r">{s.col.change}</th></tr></thead>
+            <tbody>
+              {rows.flatMap((x) => {
+                const isOpen = open === x.id;
+                return [
+                  <tr key={x.id} className={isOpen ? "row-open" : ""}>
+                    <td><button className="name-btn strong" onClick={() => setOpen(isOpen ? "" : x.id)}><span className="caret">{isOpen ? "▾" : "▸"}</span>{x.name}</button>
+                      <span className="muted small"> · {x.n}×</span></td>
+                    <td className="r mono nowrap">{qtyStr(x.qty)} {x.unit}</td>
+                    <td className="r mono nowrap">{x.total ? x.total.toFixed(2) + " ₾" : "—"}</td>
+                    <td className="r mono nowrap strong">{x.avg === null ? "—" : x.avg.toFixed(2) + " ₾/" + x.unit}</td>
+                    <td className="r mono nowrap muted">{x.prev === null ? "—" : x.prev.toFixed(2) + " ₾"}</td>
+                    <td className="r nowrap"><Change v={pctChange(x.avg, x.prev)} /></td>
+                  </tr>,
+                  isOpen && (
+                    <tr key={x.id + ":l"} className="sub"><td colSpan={6}>
+                      <div className="rs-detail"><div className="table-scroll"><table className="table mini">
+                        <thead><tr><th>{t.stock.my.col.date}</th><th>{s.col.by}</th><th>{s.col.written}</th><th className="r">{s.col.bought}</th>
+                          <th className="r">{s.col.spent}</th><th className="r">{s.col.unitPrice}</th><th></th></tr></thead>
+                        <tbody>
+                          {d.buys.filter((e) => e.item === x.id && day(e) >= d.from).sort((a, b) => b.at.localeCompare(a.at)).map((e) => (
+                            <tr key={e.id}>
+                              <td className="nowrap mono">{stampStr(e.at)}</td><td>{e.by}</td>
+                              <td>{e.name} <span className="muted mono">{e.rawQty === null ? "" : qtyStr(e.rawQty)} {e.rawUnit}</span></td>
+                              <td className="r mono nowrap">{qtyStr(e.qty)} {x.unit}</td>
+                              <td className="r mono nowrap">{e.total ? qtyStr(e.total) + " ₾" : "—"}</td>
+                              <td className="r mono nowrap">{e.unitPrice === null ? "—" : e.unitPrice.toFixed(2) + " ₾"}</td>
+                              <td className="r"><button className="link-btn red-text" onClick={() => confirm(s.deleteOne) && act({ action: "delete", kind: "buy", id: e.id })}>{s.del}</button></td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table></div></div>
+                    </td></tr>
+                  ),
+                ];
+              })}
+            </tbody>
+          </table>
+        </div>
+        {!rows.length && <Empty>{s.noBuys}</Empty>}
+        <div className="muted small table-foot">{s.buysNote}</div>
+      </div>
+    </>
+  );
+}
+
+function CooksView({ t, guard, today, reload }) {
+  const s = t.stock.my.tg;
+  const { range, setRange, d, err, act } = useMyTg(t, guard, today, reload);
+  const [open, setOpen] = useState("");
+  const [q, setQ] = useState("");
+  const bar = <PeriodBar t={t} today={today} range={range} setRange={setRange} />;
+  if (!d) return <>{bar}<div className="card">{err ? <div className="empty error-text">{err}</div> : <Empty>{t.loading}</Empty>}</div></>;
+  const day = (e) => e.at.slice(0, 10);
+  const ok = (e) => e.item && e.qty;
+  const cur = d.cooks.filter((e) => ok(e) && day(e) >= d.from), prev = d.cooks.filter((e) => ok(e) && day(e) <= d.prevTo);
+  const perUnit = (list) => { const c = list.filter((e) => e.cost !== null && !e.partial); const qq = c.reduce((a, e) => a + e.qty, 0); return qq ? c.reduce((a, e) => a + e.cost, 0) / qq : null; };
+  const qn = norm(q);
+  const rows = d.items.filter((it) => it.semi && (!qn || norm(it.name).includes(qn))).map((it) => {
+    const mine = cur.filter((e) => e.item === it.id);
+    return { ...it, batches: mine, qty: mine.reduce((a, e) => a + e.qty, 0), avg: perUnit(mine), prev: perUnit(prev.filter((e) => e.item === it.id)),
+      last: d.cooks.find((e) => e.item === it.id) || null, shelf: d.shelf[it.id] };
+  }).sort((a, b) => b.batches.length - a.batches.length || a.name.localeCompare(b.name));
+  const src = s.src;
+  return (
+    <>
+      {bar}
+      <div className="kpis">
+        <div className="card kpi"><div className="kpi-label">{s.kpi.batches}</div><div className="kpi-value">{cur.length}</div></div>
+        <div className="card kpi"><div className="kpi-label">{s.kpi.cookCost}</div><div className="kpi-value">{money(cur.reduce((a, e) => a + (e.cost || 0), 0))}</div></div>
+        <div className="card kpi"><div className="kpi-label">{s.kpi.semis}</div><div className="kpi-value">{rows.filter((r) => r.batches.length).length} / {rows.length}</div></div>
+      </div>
+      {err && <div className="card notice error-text">{err}</div>}
+      {d.pending > 0 && <div className="card notice muted small">{s.pending(d.pending)}</div>}
+      {d.costError && <div className="card notice muted small">{s.costError}{d.costError}</div>}
+      <TgUnlinked t={t} list={d.unlinked} items={d.items} onAct={act} />
+      <div className="card table-card">
+        <div className="toolbar inner"><input className="input grow" placeholder={t.stock.search} value={q} onChange={(e) => setQ(e.target.value)} /></div>
+        <div className="table-scroll">
+          <table className="table stock-table my-tg-table">
+            <thead><tr><th>{t.stock.col.name}</th><th className="r">{s.col.cooked}</th><th className="r">{s.col.costUnit}</th><th className="r">{s.col.prev}</th>
+              <th className="r">{s.col.change}</th><th className="r" title={s.shelfHint}>{s.col.shelf}</th><th>{s.col.lastBatch}</th></tr></thead>
+            <tbody>
+              {rows.flatMap((x) => {
+                const isOpen = open === x.id;
+                return [
+                  <tr key={x.id} className={(isOpen ? "row-open" : "") + (x.batches.length ? "" : " my-off")}>
+                    <td><button className="name-btn strong" onClick={() => setOpen(isOpen ? "" : x.id)}><span className="caret">{isOpen ? "▾" : "▸"}</span>{x.name}</button>
+                      {x.batches.length > 0 && <span className="muted small"> · {x.batches.length}×</span>}</td>
+                    <td className="r mono nowrap">{x.qty ? qtyStr(x.qty) + " " + x.unit : "—"}</td>
+                    <td className="r mono nowrap strong">{x.avg === null ? "—" : x.avg.toFixed(2) + " ₾/" + x.unit}</td>
+                    <td className="r mono nowrap muted">{x.prev === null ? "—" : x.prev.toFixed(2) + " ₾"}</td>
+                    <td className="r nowrap"><Change v={pctChange(x.avg, x.prev)} /></td>
+                    <td className="r nowrap"><NumInput value={x.shelf ?? null} placeholder="—" title={s.shelfHint} onSave={(days) => act({ action: "shelf", item: x.id, days })} /><span className="unit-label">{s.days}</span></td>
+                    <td className="nowrap small">{x.last ? <>{dmy(x.last.at)}{x.last.exp && <span className="muted"> · {s.exp} {dmy(x.last.exp)}</span>}</> : <span className="muted">—</span>}</td>
+                  </tr>,
+                  isOpen && (
+                    <tr key={x.id + ":b"} className="sub"><td colSpan={7}>
+                      <div className="rs-detail">
+                        {!x.batches.length && <div className="muted small">{s.noBatches}</div>}
+                        {x.batches.map((b) => (
+                          <div key={b.id} className="my-batch">
+                            <div className="my-batch-head">
+                              <b>{stampStr(b.at)}</b> · {b.by} · <span className="mono">{qtyStr(b.qty)} {x.unit}</span>
+                              {b.exp && <span className="tag">{s.exp} {dmy(b.exp)}</span>}
+                              <span className="mono"> · {b.cost === null ? "—" : (b.partial ? "≥ " : "") + b.cost.toFixed(2) + " ₾"}{b.perUnit !== null && !b.partial && <span className="muted"> ({b.perUnit.toFixed(2)} ₾/{x.unit})</span>}</span>
+                              <button className="link-btn red-text" onClick={() => confirm(s.deleteOne) && act({ action: "delete", kind: "cook", id: b.id })}>{s.del}</button>
+                            </div>
+                            {b.lines.length ? (
+                              <table className="table mini">
+                                <thead><tr><th>{s.col.ingredient}</th><th className="r">{s.col.used}</th><th className="r">{s.col.unitPrice}</th><th className="r">{s.col.cost}</th><th>{s.col.priceFrom}</th></tr></thead>
+                                <tbody>{b.lines.map((l) => (
+                                  <tr key={l.id}><td>{l.name}</td><td className="r mono nowrap">{qtyStr(l.qty)} {l.unit}</td>
+                                    <td className="r mono nowrap">{l.price === null ? "—" : l.price.toFixed(2) + " ₾"}</td>
+                                    <td className="r mono nowrap">{l.cost === null ? "—" : l.cost.toFixed(2) + " ₾"}</td>
+                                    <td className="muted small">{l.src ? src[l.src] : s.noPrice}</td></tr>
+                                ))}</tbody>
+                              </table>
+                            ) : <div className="muted small">{s.noRecipe}</div>}
+                          </div>
+                        ))}
+                      </div>
+                    </td></tr>
+                  ),
+                ];
+              })}
+            </tbody>
+          </table>
+        </div>
+        <div className="muted small table-foot">{s.cooksNote}</div>
+      </div>
+    </>
+  );
+}
+
 // The „MyStorage“ view.
 function MyTab({ t, guard, data, save, reload }) {
   const s = t.stock.my;
@@ -1865,6 +2178,7 @@ function MyTab({ t, guard, data, save, reload }) {
   const [importing, setImporting] = useState(false);
   const [sub, setSub] = useState(""); // "" | "history" | "unlinked"
   const [xlBusy, setXlBusy] = useState(false);
+  const [part, setPart] = useState("stock"); // stock | buys | cooks
   const loadOv = useCallback(async () => {
     try { setOv(await guard(() => api("/api/stock/my"))); setErr(""); } catch (e) { setErr(e.message); }
   }, [guard]);
@@ -1881,6 +2195,13 @@ function MyTab({ t, guard, data, save, reload }) {
 
   const t0 = data.my?.t0 || "";
   const today = data.today;
+  const partSwitch = (
+    <div className="segmented my-parts">
+      {["stock", "buys", "cooks"].map((k) => <button key={k} className={part === k ? "on" : ""} onClick={() => setPart(k)}>{s.subs[k]}</button>)}
+    </div>
+  );
+  if (part === "buys") return <>{partSwitch}<BuysView t={t} guard={guard} today={today} reload={reload} /></>;
+  if (part === "cooks") return <>{partSwitch}<CooksView t={t} guard={guard} today={today} reload={reload} /></>;
   const qn = norm(q);
   const rows = data.items
     .filter((it) => !qn || norm(it.name).includes(qn) || norm(it.group).includes(qn))
@@ -1890,6 +2211,7 @@ function MyTab({ t, guard, data, save, reload }) {
 
   return (
     <>
+      {partSwitch}
       <div className="kpis">
         <div className="card kpi"><div className="kpi-label">{s.kpi.start}</div><div className="kpi-value">{t0 ? dmy(t0) : "—"}</div>
           <div className="muted small">{t0 ? s.kpi.startNote : s.kpi.notStarted}</div></div>
@@ -1903,6 +2225,7 @@ function MyTab({ t, guard, data, save, reload }) {
 
       {!t0 && <div className="card notice"><b>{s.startTitle}</b><ol className="my-steps">{s.startSteps.map((x, i) => <li key={i}>{x}</li>)}</ol></div>}
       {data.my?.error && <div className="card notice error-text small">{s.syrveError}{data.my.error}</div>}
+      {data.my?.unlinkedTg > 0 && <div className="card notice warn-text">{s.unlinkedTg(data.my.unlinkedTg)}</div>}
       {err && <div className="card notice error-text">{err}</div>}
 
       {open1.map((b) => <MissBlock key={b.tk.id + b.side} t={t} take={b.tk} side={b.side} lines={b.lines} onAct={act} />)}
@@ -1938,8 +2261,9 @@ function MyTab({ t, guard, data, save, reload }) {
           <table className="table stock-table my-table">
             <thead><tr>
               <th>{t.stock.col.name}</th>
-              <th className="r">{s.parts.base}</th><th className="r">{s.parts.in}</th><th className="r">{s.parts.sale}</th>
-              <th className="r">{s.parts.wo}</th><th className="r">{s.parts.edit}</th><th className="r">MyStorage</th><th>{s.col.lastIn}</th>
+              <th className="r">{s.parts.base}</th><th className="r">{s.parts.in}</th><th className="r">{s.parts.buy}</th><th className="r">{s.parts.cook}</th>
+              <th className="r">{s.parts.sale}</th><th className="r">{s.parts.wo}</th><th className="r">{s.parts.edit}</th><th className="r">MyStorage</th>
+              <th>{s.col.exp}</th><th>{s.col.lastIn}</th>
             </tr></thead>
             <tbody>
               {rows.slice(0, MAX_STOCK_ROWS).flatMap((it) => {
@@ -1954,14 +2278,17 @@ function MyTab({ t, guard, data, save, reload }) {
                     </td>
                     <td className="r nowrap">{cell(p?.base)}</td>
                     <td className="r nowrap">{cell(p?.in, "+")}{p?.warn > 0 && <span className="red-text" title={s.warn(p.warn)}> ⚠</span>}</td>
+                    <td className="r nowrap">{cell(p?.buy, "+")}</td>
+                    <td className="r nowrap">{cell(p?.cook, "±")}</td>
                     <td className="r nowrap">{cell(p?.sale, "-")}</td>
                     <td className="r nowrap">{cell(p?.wo, "-")}</td>
                     <td className="r nowrap">{cell(p?.edit, "±")}</td>
                     <td className="r mono nowrap strong">{it.my === null ? <span className="muted">—</span> : <span className={it.my < 0 ? "red-text" : ""}>{qtyStr(it.my)} {u}</span>}</td>
+                    <td className={"nowrap small" + (p?.exp && p.exp <= today ? " red-text" : "")}>{p?.exp ? dmy(p.exp) : <span className="muted">—</span>}</td>
                     <td className="nowrap small">{p?.lastIn ? <>{dmy(p.lastIn.at)} <span className="muted">+{qtyStr(p.lastIn.amt)} {u}</span></> : <span className="muted">—</span>}</td>
                   </tr>,
                   isOpen && (
-                    <tr key={it.id + ":my"} className="sub"><td colSpan={8}>
+                    <tr key={it.id + ":my"} className="sub"><td colSpan={11}>
                       <MyItemDetail t={t} guard={guard} item={it} t0={t0} today={today} products={data.products} onSaveProds={(prods) => save({ id: it.id, prods })} />
                     </td></tr>
                   ),
