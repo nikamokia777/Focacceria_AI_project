@@ -28,8 +28,8 @@ const T = {
     tab_monthly: "თვიური შემოსავალი", tab_debts: "ვალები", tab_ratings: "რეიტინგები",
     tab_employees: "თანამშრომლები", tab_tasks: "დავალებები", tab_menu: "მენიუ",
     menu_sub: "Syrve-დან: რა და რამდენი გაიყიდა, ფასი, რეცეპტის თვითღირებულება და მარჟა (დღგ-ს გარეშე). დააჭირეთ კერძს — გამოჩნდება რეცეპტი.",
-    dish: "კერძი", sold: "გაიყიდა", revenue: "ნავაჭრი", price: "ფასი", cost_short: "თვითღირ.", margin: "მარჟა", food_cost_pct: "Food cost",
-    delivery: "მიტანა", delivery_hint: "Wolt / Glovo / Bolt-ის ფასი Syrve-ის გაყიდვებიდან (ფასდაკლებამდე). ▸ — თითო აპლიკაცია ცალ-ცალკე.",
+    dish: "კერძი", sold: "გაიყიდა", revenue: "ნავაჭრი", price: "ფასი", cost_short: "თვითღირ.", margin: "მარჟა", food_cost_pct: "Food cost", now: "ახლა",
+    delivery: "მიტანა", delivery_hint: "მიტანის ფასი Syrve-ის Wolt / Glovo / Bolt გაყიდვებიდან (აქციის გარეშე — სამივეზე ერთია). ▸ — თითო აპლიკაცია: აქცია და მარჟა მიმდინარე ფასით.",
     commission: "საკომისიო", comm_hint: "აპლიკაციის საკომისიო % — ერთხელ ჩაწერეთ (კონტრაქტიდან), მარჟა და Food cost მიტანაზე მის შემდეგ ითვლება.",
     comm_missing: "საკომისიო არ არის შეყვანილი — მარჟა სრულ ფასზეა", promo: "აქცია", last_sold: "ბოლოს გაიყიდა", sold_period: "პერიოდში გაიყიდა",
     not_sold_90: "90 დღეში არ გაყიდულა", after_comm: "საკომისიოს შემდეგ", delivery_err: "მიტანის ფასები ვერ წავიკითხე",
@@ -229,8 +229,8 @@ const T = {
     tab_monthly: "Monthly income", tab_debts: "Debts", tab_ratings: "Ratings",
     tab_employees: "Employees", tab_tasks: "Tasks", tab_menu: "Menu",
     menu_sub: "From Syrve: what sold and how much, price, recipe cost and margin (without VAT). Click a dish to see its recipe.",
-    dish: "Dish", sold: "Sold", revenue: "Revenue", price: "Price", cost_short: "Cost", margin: "Margin", food_cost_pct: "Food cost",
-    delivery: "Delivery", delivery_hint: "Wolt / Glovo / Bolt price from Syrve's sales (before discounts). ▸ — each app separately.",
+    dish: "Dish", sold: "Sold", revenue: "Revenue", price: "Price", cost_short: "Cost", margin: "Margin", food_cost_pct: "Food cost", now: "now",
+    delivery: "Delivery", delivery_hint: "Delivery price from Syrve's Wolt / Glovo / Bolt sales (without promos — the same on all three). ▸ — each app: its promo and margin at the current price.",
     commission: "Commission", comm_hint: "The app's commission % — type it once (from the contract); delivery margin and food cost count after it.",
     comm_missing: "No commission entered — margin on the full price", promo: "promo", last_sold: "last sold", sold_period: "sold in the period",
     not_sold_90: "not sold in 90 days", after_comm: "after commission", delivery_err: "Could not read delivery prices",
@@ -1522,7 +1522,7 @@ function dlCell(d, open) {
   const txt = lo === hi ? m2(lo) : `${lo.toFixed(2)}–${hi.toFixed(2)} ${CURRENCY}`;
   return `${txt} <button class="dl-btn" type="button" data-dl="${esc(d.id)}" aria-expanded="${open}">${open ? "▾" : "▸"}</button>`;
 }
-// margin and food cost on the app's price after its commission (as in the hall: margin without VAT, food cost of the price with VAT)
+// margin and food cost on what the app charges now (promos included), after its commission (as in the hall: margin without VAT, food cost of the price with VAT)
 function dlEconomics(price, cost, commPct) {
   const c = commPct === "" || commPct === null || commPct === undefined ? null : n(commPct);
   const net = price * (1 - (c || 0) / 100);
@@ -1534,8 +1534,9 @@ function dlApps(d, comm, range) {
   return `<div class="dl-apps">${DL_APPS.map(([k, label]) => {
     const a = d.delivery?.[k];
     if (!a) return `<div class="dl-app off"><div class="dl-name">${label}</div><div class="muted small">${esc(t("not_sold_90"))}</div></div>`;
-    const e = dlEconomics(a.price, d.cost, comm[k]);
-    return `<div class="dl-app"><div class="dl-name">${label}${a.promo ? ` <span class="pill warn">${esc(t("promo"))} −${a.promo}%</span>` : ""}</div>
+    const now = a.promo ? a.now : a.price;
+    const e = dlEconomics(now, d.cost, comm[k]);
+    return `<div class="dl-app"><div class="dl-name">${label}${a.promo ? ` <span class="pill warn">${esc(t("promo"))} −${a.promo}% — ${esc(t("now"))} ${m2(a.now)}</span>` : ""}</div>
       <div class="dl-price">${m2(a.price)}${d.price ? ` <span class="muted small">(${a.price >= d.price ? "+" : ""}${m2(a.price - d.price)})</span>` : ""}</div>
       <div class="small muted">${a.last < range.from ? `${esc(t("last_sold"))} ${dmyShort(a.last)}` : `${esc(t("sold_period"))}: ${qtyFmt(a.qty)}`}</div>
       <div class="dl-econ">${e.c !== null ? `<span class="small muted">${esc(t("after_comm"))} (${e.c}%): ${m2(e.net)}</span>` : `<span class="small muted">${esc(t("comm_missing"))}</span>`}

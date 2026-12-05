@@ -253,12 +253,14 @@ function economics(price, cost) {
 // („Wolt Integration“, „Glovo Integration“, „Bolt Integration“ — checked live 5 Dec 2026), and every
 // order line carries the price that app charged (e.g. Mortazza Rossa 28 ₾ in the hall, 32 ₾ on the apps).
 // One row per order line (pay type, day, order, dish): sum before discounts (DishSumInt) and after
-// (DishDiscountSumInt). Per dish and app:
-//   price = the latest line's price before discounts. If Syrve never shows a discount (an app sends its
-//           promo price as the price), the highest price in the 14 days before the latest sale instead,
-//           so a promotion (Wolt −20%: 25.60 instead of 32) isn't taken for the price.
-//   promo = how much lower the latest line was paid (%), shown as a note
-//   last  = the day it last sold; looked up to 90 days back, so a dish not sold in the period keeps a price
+// (DishDiscountSumInt). Checked live 5 Dec: Syrve gets an app's promo price as the price itself (no discount
+// recorded) — Glovo sold Caprese Verde at 24.80 (31 −20%) for weeks — while without promos all three apps
+// charge the same. So per dish:
+//   price = the delivery price, common to the apps: the highest price any app charged in the 14 days before
+//           the dish's latest delivery sale (a price cut shows after at most 14 days)
+//   now   = what the app charged on its latest order; promo = how much lower that is than `price` (%)
+//           (an app whose latest sale is older than those 14 days shows no promo)
+//   last  = the day it last sold on that app; looked up to 90 days back, so a dish not sold in the period keeps a price
 //   qty   = sold on that app in the chosen period
 export const DELIVERY_APPS = [["wolt", /wolt/i], ["glovo", /glovo/i], ["bolt", /bolt/i]];
 const DELIVERY_DAYS = 90;
@@ -285,24 +287,25 @@ async function fetchDeliveryLines(env, from, to) {
   });
 }
 
-// lines → { byId: { dishId: { wolt: { price, promo, last, qty }, … } }, discounts: Syrve shows discounts separately }
+// lines → { byId: { dishId: { wolt: { price, now, promo, last, qty }, … } }, discounts: Syrve shows discounts separately }
 export function deliveryPrices(lines, from, to) {
   const discounts = lines.some((l) => l[5] - l[6] > 0.005);
   const by = {};
   for (const l of lines) if (l[1] <= to) ((by[l[3]] ||= {})[l[0]] ||= []).push(l);
   const byId = {};
   for (const [id, apps] of Object.entries(by)) {
+    const all = Object.values(apps).flat();
+    const latest = all.reduce((m, l) => (l[1] > m ? l[1] : m), "");
+    const lim = shiftDay(latest, -14);
+    const price = Math.max(...all.filter((l) => l[1] >= lim).map((l) => l[5] / l[4]));
     const d = {};
     for (const [app, ls] of Object.entries(apps)) {
       ls.sort((a, b) => a[1].localeCompare(b[1]) || a[2] - b[2]);
       const last = ls[ls.length - 1];
-      const unit = (l) => l[5] / l[4];
-      let price = unit(last);
-      if (!discounts) { const lim = shiftDay(last[1], -14); price = Math.max(...ls.filter((l) => l[1] >= lim).map(unit)); }
-      const paid = last[6] / last[4];
+      const now = last[6] / last[4];
       d[app] = {
-        price: round(price), last: last[1],
-        promo: price > 0 && paid < price * 0.995 ? Math.round((1 - paid / price) * 100) : 0,
+        price: round(price), now: round(now), last: last[1],
+        promo: last[1] >= lim && price > 0 && now < price * 0.995 ? Math.round((1 - now / price) * 100) : 0,
         qty: round(ls.filter((l) => l[1] >= from).reduce((a, l) => a + l[4], 0), 3),
       };
     }
