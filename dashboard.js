@@ -17,6 +17,7 @@ import { buildDebts, saveDecision, dropOldDebtsData } from "./debts.js";
 import { similar } from "./names.js";
 import { runProbe, probeWriteoffs } from "./rsprobe.js";
 import { probeExpenses } from "./expprobe.js";
+import { handleExpenses } from "./expenses.js";
 
 // staff = { employees: [{ id, name, role, pay: "hour" | "shift" | "month", rate, pid, iban, from, active }],
 //           shifts: [{ id, emp, day: "YYYY-MM-DD", from: "HH:MM", to: "HH:MM", ot: overtime ₾, note }] } — typed in the Employees tab
@@ -70,6 +71,8 @@ export async function handleDashboard(request, env, path) {
   try {
     // PDF files (deals / contracts of fixed-cost providers): kept apart from the typed data (its 1 MB limit)
     if (parts[0] === "files") return await handleFiles(request, env, parts[1] || "", url);
+    // Debts → „ხარჯები“: bank, cards and Syrve cash pay-outs (expenses.js)
+    if (parts[0] === "expenses") return await handleExpenses(request, env, url);
     // typed data
     if (parts[0] === "data" && DATA_KEYS.includes(parts[1])) {
       const kvKey = "dash:data:" + parts[1];

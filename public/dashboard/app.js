@@ -149,6 +149,17 @@ const T = {
     dt_nowb: "ზედნადების გარეშე",
     dt_problems: "პრობლემები",
     dt_over: "ზედმეტი გადახდა",
+    dt_exp: "ხარჯები",
+    ex_total: "ხარჯები სულ", ex_total_hint: "ბანკი + ბარათები + სალაროდან ამოღება", ex_cash: "სალარო (Syrve)", ex_fees: "საკომისიოები",
+    ex_apart: "ჯამში არ ითვლება", ex_own: "საკუთარ ანგარიშებს შორის", ex_collection: "ინკასაცია", ex_off: "მონიშნული „არ არის ხარჯი“",
+    ex_all_banks: "ყველა წყარო", ex_all_types: "ყველა ტიპი", ex_all_cards: "ყველა ბარათი",
+    ex_k_transfer: "გადარიცხვა", ex_k_card: "ბარათი", ex_k_fee: "საკომისიო", ex_k_cash: "სალაროდან", ex_k_collection: "ინკასაცია", ex_k_own: "საკუთარი", ex_k_off: "არ არის ხარჯი",
+    ex_date: "თარიღი", ex_to: "ვის / რისთვის", ex_type: "ტიპი", ex_source: "წყარო", ex_acc: "ანგარიში / ბარათი",
+    ex_mark: "—", ex_mark_id: "ეს გადახდა — არ არის ხარჯი", ex_mark_rk: "მიმღები მთლიანად — არ არის ხარჯი", ex_unmark: "↩ ხარჯად დაბრუნება",
+    ex_by_id: "ეს გადახდა", ex_by_rk: "მთელი მიმღები", ex_card_name: "ბარათის სახელი (მაგ. ვისთანაა):", ex_name: "სახელი",
+    ex_pending: "Syrve-დან სალაროს ცვლების {n} ჩანაწერი იკითხება…", ex_cash_err: "Syrve-ის სალარო ვერ წავიკითხე",
+    ex_none: "ამ პერიოდში ჩანაწერი არ არის", ex_bank_note: "BOG დღევანდელ გადახდებს მეორე დღეს აჩვენებს. ბანკის მონაცემი ვალების ჩანართის სინქრონიზაციით ახლდება.",
+    ex_who: "ვინ", ex_shifts: "{n} სალაროს ცვლა", ex_purchase: "ყიდვის დღე", ex_counted: "ითვლება", ex_yes: "კი", ex_no: "არა",
     col_waybills: "ზედნადებები",
     transfers: "გადარიცხვები",
     paid_all: "გადახდილი",
@@ -350,6 +361,17 @@ const T = {
     dt_nowb: "Without a waybill",
     dt_problems: "Problems",
     dt_over: "Overpaid",
+    dt_exp: "Expenses",
+    ex_total: "Expenses total", ex_total_hint: "bank + cards + cash taken from the register", ex_cash: "Cash (Syrve)", ex_fees: "Bank fees",
+    ex_apart: "Not in the total", ex_own: "between our own accounts", ex_collection: "collection", ex_off: "marked „not an expense“",
+    ex_all_banks: "All sources", ex_all_types: "All types", ex_all_cards: "All cards",
+    ex_k_transfer: "Transfer", ex_k_card: "Card", ex_k_fee: "Bank fee", ex_k_cash: "Cash pay-out", ex_k_collection: "Collection", ex_k_own: "Own transfer", ex_k_off: "Not an expense",
+    ex_date: "Date", ex_to: "To whom / what for", ex_type: "Type", ex_source: "Source", ex_acc: "Account / card",
+    ex_mark: "—", ex_mark_id: "This payment — not an expense", ex_mark_rk: "The whole recipient — not an expense", ex_unmark: "↩ count it again",
+    ex_by_id: "this payment", ex_by_rk: "whole recipient", ex_card_name: "Card name (e.g. who holds it):", ex_name: "Name",
+    ex_pending: "Reading {n} cash shift(s) from Syrve…", ex_cash_err: "Could not read the Syrve cash register",
+    ex_none: "Nothing in this period", ex_bank_note: "BOG shows today's payments the next day. Bank data refreshes with the Debts tab's sync.",
+    ex_who: "Who", ex_shifts: "{n} cash shift(s)", ex_purchase: "purchase day", ex_counted: "Counted", ex_yes: "yes", ex_no: "no",
     col_waybills: "Waybills",
     transfers: "Transfers",
     paid_all: "Paid",
@@ -1752,7 +1774,7 @@ async function renderDishDetail(view, id, range, fresh) {
 // 1 debts per supplier · 2 transfers without a waybill („ვინ არის ეს?“) · 3 problems (recipients that match
 // a supplier by name only, suppliers with no transfer at all) · 4 overpayments · 5 card payments (BOG card
 // purchases: count for a supplier only after the CEO confirms). Answers go to /debts/decide.
-const DEBT_TABS = ["debts", "nowb", "cards", "problems", "over"];
+const DEBT_TABS = ["debts", "nowb", "cards", "problems", "over", "exp"];
 
 // a supplier's waybills, transfers and payments outside the bank (subtabs 1 and 4)
 function debtDetailHtml(s) {
@@ -1795,6 +1817,107 @@ function debtDetailHtml(s) {
   </div>`;
 }
 
+// ── Debts → „ხარჯები“: bank, cards and Syrve cash pay-outs (expenses.js) ──
+const EX_KINDS = ["transfer", "card", "fee", "cash", "collection", "own", "off"];
+const exCounts = x => !x.off && ["transfer", "card", "fee", "cash"].includes(x.kind);
+const exShort = acc => (acc && /^GE/i.test(acc) ? "••" + acc.slice(-4) : acc || "");
+async function renderExpenses(box, fresh = false) {
+  if (!box) return;
+  if (!(S.ranges || {}).exp) S.ranges = { ...S.ranges, exp: quickRange("month") };
+  const range = rangeOf("exp");
+  const E = S.exp || (S.exp = { src: "", kind: "", card: "", q: "" });
+  const key = "exp" + rangeQuery(range);
+  let r = S.syrve[key];
+  if (!r || fresh) {
+    if (!r) box.innerHTML = `<div class="loading">${esc(t("loading"))}</div>`;
+    r = await api("/expenses" + rangeQuery(range) + (fresh ? "&fresh=1" : ""));
+    S.syrve[key] = r;
+  }
+  const cardName = k => (r.cards || {})[k] || "";
+  const all = r.rows;
+  const sum = list => list.reduce((a, x) => a + x.amount, 0);
+  const counted = all.filter(exCounts);
+  const cardKeys = [...new Set(all.filter(x => x.card).map(x => x.card))].sort();
+  const q = E.q.toLowerCase();
+  const kindOf = x => (x.off ? "off" : x.kind);
+  const list = all.filter(x => (!E.src || x.bank === E.src) && (!E.card || x.card === E.card)
+    && (E.kind ? kindOf(x) === E.kind : x.kind !== "own")
+    && (!q || [x.to, x.toKa, x.tin, x.purpose, x.reason, x.who, x.account, x.card, cardName(x.card)].some(v => String(v || "").toLowerCase().includes(q))));
+  const cardsHtml = card(t("ex_total"), money(sum(counted)), `${esc(rangeLabel(range))} · ${esc(t("ex_total_hint"))}`, "hero") +
+    card("BOG", money(sum(counted.filter(x => x.bank === "BOG" && x.kind !== "card"))), "") +
+    card("TBC", money(sum(counted.filter(x => x.bank === "TBC" && x.kind !== "card"))), "") +
+    cardKeys.map(k => card(`💳 ${k}${cardName(k) ? " · " + cardName(k) : ""}`, money(sum(counted.filter(x => x.card === k))),
+      `<button type="button" class="btn small ex-cardname" data-card="${esc(k)}">✎ ${esc(t("ex_name"))}</button>`)).join("") +
+    card(t("ex_cash"), money(sum(counted.filter(x => x.kind === "cash"))), r.cash.shifts ? esc(t("ex_shifts").replace("{n}", r.cash.shifts)) : "") +
+    card(t("ex_fees"), money(sum(counted.filter(x => x.kind === "fee"))), "");
+  const apart = [["ex_collection", all.filter(x => x.kind === "collection" && !x.off)], ["ex_own", all.filter(x => x.kind === "own")], ["ex_off", all.filter(x => x.off)]]
+    .filter(([, l]) => l.length).map(([k, l]) => `${esc(t(k))}: <b>${money(sum(l))}</b> (${l.length})`).join(" · ");
+  const pill = x => `<span class="pill ${x.off ? "neutral" : x.kind === "card" ? "info" : x.kind === "cash" ? "warn" : x.kind === "fee" ? "neutral" : x.kind === "collection" || x.kind === "own" ? "neutral" : ""}">${esc(t("ex_k_" + kindOf(x)))}</span>`;
+  const action = x => x.kind === "own" ? "" : x.off
+    ? `<button type="button" class="btn small ex-unmark" data-id="${esc(x.id)}" data-rk="${esc(x.offBy === "rk" ? x.rk : "")}">${esc(t("ex_unmark"))}</button><div class="muted small">${esc(t(x.offBy === "rk" ? "ex_by_rk" : "ex_by_id"))}</div>`
+    : `<select class="ex-mark" data-id="${esc(x.id)}" data-rk="${esc(x.rk || "")}"><option value="">${esc(t("ex_mark"))}</option><option value="id">${esc(t("ex_mark_id"))}</option>${x.rk ? `<option value="rk">${esc(t("ex_mark_rk"))}</option>` : ""}</select>`;
+  box.innerHTML = `
+    ${r.cash.error ? `<div class="notice bad">${esc(t("ex_cash_err"))}: ${esc(r.cash.error)}</div>` : ""}
+    ${r.cash.pending ? `<div class="notice">⏳ ${esc(t("ex_pending").replace("{n}", r.cash.pending))}</div>` : ""}
+    <div class="cards">${cardsHtml}</div>
+    ${apart ? `<div class="muted small ex-apart">${esc(t("ex_apart"))}: ${apart}</div>` : ""}
+    <div class="panel"><div class="form-row ex-filters">
+      <div class="range-pick"><button class="btn range-btn" id="rangeBtn" type="button">📅 ${esc(rangeLabel(range))}</button><div class="rc-pop panel" id="calPop" hidden></div></div>
+      <select id="exSrc"><option value="">${esc(t("ex_all_banks"))}</option>${["BOG", "TBC", "Syrve"].map(v => `<option ${v === E.src ? "selected" : ""}>${v}</option>`).join("")}</select>
+      <select id="exKind"><option value="">${esc(t("ex_all_types"))}</option>${EX_KINDS.map(v => `<option value="${v}" ${v === E.kind ? "selected" : ""}>${esc(t("ex_k_" + v))}</option>`).join("")}</select>
+      ${cardKeys.length ? `<select id="exCard"><option value="">${esc(t("ex_all_cards"))}</option>${cardKeys.map(k => `<option value="${esc(k)}" ${k === E.card ? "selected" : ""}>${esc(k + (cardName(k) ? " · " + cardName(k) : ""))}</option>`).join("")}</select>` : ""}
+      <input type="text" id="exSearch" placeholder="${esc(t("search"))}…" value="${esc(E.q)}">
+      <button class="btn" id="exRefresh">${esc(t("refresh"))}</button><button class="btn" id="exExport">${esc(t("export"))}</button>
+    </div>
+    <div class="table-wrap"><table class="ex-table">
+      <thead><tr><th>${esc(t("ex_date"))}</th><th class="r">${esc(t("amount"))}</th><th>${esc(t("ex_to"))}</th><th>${esc(t("ex_type"))}</th><th>${esc(t("ex_source"))}</th><th>${esc(t("ex_acc"))}</th><th></th></tr></thead>
+      <tbody>${list.map(x => `<tr class="${exCounts(x) ? "" : "ex-off"}">
+        <td class="nowrap num">${dmy(x.date)}${x.time ? ` <span class="muted small">${esc(x.time)}</span>` : ""}${x.kind === "card" && x.booked !== x.date ? `<div class="muted small">${esc(t("ex_purchase"))}</div>` : ""}</td>
+        <td class="r num nowrap"><b>${money(x.amount)}</b></td>
+        <td><b>${esc(x.toKa || x.to || "—")}</b>${x.toKa && x.to ? ` <span class="muted small">${esc(x.to)}</span>` : ""}
+          <div class="muted small clip" title="${esc(x.purpose || "")}">${x.bank === "Syrve" ? esc([x.reason, x.who && t("ex_who") + ": " + x.who, x.counteragent].filter(Boolean).join(" · ")) : esc([x.tin && t("tax_id") + " " + x.tin, x.purpose].filter(Boolean).join(" · "))}</div></td>
+        <td class="nowrap">${pill(x)}</td>
+        <td class="nowrap">${esc(x.bank)}</td>
+        <td class="nowrap small">${x.card ? `💳 ${esc(x.card)}${cardName(x.card) ? `<div class="muted">${esc(cardName(x.card))}</div>` : ""}` : esc(x.bank === "Syrve" ? (x.shift !== "" ? "#" + x.shift : "") : exShort(x.account))}</td>
+        <td class="r nowrap">${action(x)}</td></tr>`).join("") || `<tr><td colspan="7" class="empty">${esc(t("ex_none"))}</td></tr>`}</tbody>
+      ${list.length ? `<tfoot><tr><td>${list.length}</td><td class="r num">${money(sum(list.filter(exCounts)))}</td><td colspan="5"></td></tr></tfoot>` : ""}
+    </table></div>
+    <div class="muted small panel-body">${esc(t("ex_bank_note"))}</div></div>`;
+
+  const again = () => renderExpenses(box).catch(e => toast(e.message));
+  wireCalendar(box, "exp", again);
+  $("#exSrc", box).addEventListener("change", e => { E.src = e.target.value; again(); });
+  $("#exKind", box).addEventListener("change", e => { E.kind = e.target.value; again(); });
+  $("#exCard", box)?.addEventListener("change", e => { E.card = e.target.value; again(); });
+  const sEl = $("#exSearch", box);
+  sEl.addEventListener("input", () => { E.q = sEl.value; again().then(() => { const x = $("#exSearch"); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }); });
+  $("#exRefresh", box).addEventListener("click", () => renderExpenses(box, true).catch(e => toast(e.message)));
+  const post = async body => {
+    try { await api("/expenses", { method: "POST", body }); toast(t("saved")); delete S.syrve[key]; await renderExpenses(box); }
+    catch (e) { toast(e.message); }
+  };
+  $$(".ex-mark", box).forEach(sel => sel.addEventListener("change", () => {
+    if (sel.value === "rk") post({ action: "mark", rk: sel.dataset.rk, off: true });
+    else if (sel.value === "id") post({ action: "mark", id: sel.dataset.id, off: true });
+  }));
+  $$(".ex-unmark", box).forEach(b => b.addEventListener("click", () => post(b.dataset.rk ? { action: "mark", rk: b.dataset.rk, off: false } : { action: "mark", id: b.dataset.id, off: false })));
+  $$(".ex-cardname", box).forEach(b => b.addEventListener("click", () => {
+    const k = b.dataset.card, v = prompt(t("ex_card_name") + " " + k, cardName(k));
+    if (v !== null) post({ action: "card", key: k, name: v });
+  }));
+  $("#exExport", box).addEventListener("click", () => {
+    const rows = [[t("ex_date"), t("amount"), t("ex_to"), t("comment"), t("ex_type"), t("ex_source"), t("ex_acc"), t("ex_counted")]];
+    list.forEach(x => rows.push([x.date, x.amount, x.toKa || x.to, x.bank === "Syrve" ? [x.reason, x.who].filter(Boolean).join(" · ") : x.purpose,
+      t("ex_k_" + kindOf(x)), x.bank, x.card ? x.card + (cardName(x.card) ? " · " + cardName(x.card) : "") : x.account, exCounts(x) ? t("ex_yes") : t("ex_no")]));
+    exportXlsx(`expenses-${range.from}_${range.to}.xlsx`, t("dt_exp"), rows);
+  });
+  // Syrve's closed shifts are read a batch per request: ask again until all are in
+  clearTimeout(S.expRetry);
+  if (r.cash.pending && (S.expTries = (S.expTries || 0) + 1) <= 20) {
+    S.expRetry = setTimeout(() => { if (S.tab === "debts" && S.debtTab === "exp" && document.body.contains(box)) { delete S.syrve[key]; renderExpenses(box).catch(() => {}); } }, 1500);
+  } else if (!r.cash.pending) S.expTries = 0;
+}
+
 async function renderDebts(view, demo, fresh = false, quiet = false) {
   if (!S.syrve.debts && !quiet) view.innerHTML = demo + `<div class="loading">${esc(t("loading"))}</div>`;
   const r = await loadSyrve("debts", "", fresh);
@@ -1834,7 +1957,7 @@ async function renderDebts(view, demo, fresh = false, quiet = false) {
 
   const nProblems = PR.name.length + PR.none.length + PR.purpose.length;
   const tabLabel = { debts: `${t("dt_debts")} · ${money(r.total || 0)}`, nowb: `${t("dt_nowb")} · ${NW.open.length}`,
-    cards: `💳 ${t("dt_cards")} · ${CD.open.length}`, problems: `${t("dt_problems")} · ${nProblems}`, over: `${t("dt_over")} · ${OV.length}` };
+    cards: `💳 ${t("dt_cards")} · ${CD.open.length}`, problems: `${t("dt_problems")} · ${nProblems}`, over: `${t("dt_over")} · ${OV.length}`, exp: `🧾 ${t("dt_exp")}` };
   const cards = card(t("total_owed"), money(r.total || 0), esc(t("dv_main_hint")), r.total > 0 ? "hero bad" : "hero") +
     card(t("col_waybills"), money(T.waybillSum || 0), `${T.waybills || 0} ${esc(t("wb_count"))} · ${T.suppliers || 0} ${esc(t("suppliers").toLowerCase())}`) +
     card(t("paid_all"), money((T.paid || 0) + (T.manual || 0)), T.returns ? `${esc(t("returns_col"))} ${money(T.returns)}` : "") +
@@ -1851,7 +1974,9 @@ async function renderDebts(view, demo, fresh = false, quiet = false) {
   const supRow = (s, cols, colspan) => `<tr class="pick" data-open="s:${esc(s.tin)}">${cols}</tr>${open("s:" + s.tin) ? `<tr class="sub"><td colspan="${colspan}">${debtDetailHtml(s)}</td></tr>` : ""}`;
 
   let body = "";
-  if (dt === "debts") {
+  if (dt === "exp") {
+    body = `<div id="expBox"><div class="loading">${esc(t("loading"))}</div></div>`;
+  } else if (dt === "debts") {
     const list = sups.filter(s => s.n && match(s.name, s.tin));
     const owedCell = s => s.owed > 0 ? `<b>${money(s.owed)}</b>` : s.owed < 0 ? `<span class="pill neutral">${esc(t("st_over"))}</span> ${money(-s.owed)}` : "—";
     const status = s => [s.none || s.versions.length ? `<span class="pill warn">⚠ ${esc(t("st_problem"))}</span>` : "",
@@ -2019,10 +2144,10 @@ async function renderDebts(view, demo, fresh = false, quiet = false) {
     </details>`;
 
   view.innerHTML = demo + head(t("tab_debts"), t("debts_sub"),
-    `<input type="text" id="debtSearch" placeholder="${esc(t("search"))}…" value="${esc(S.debtQuery)}"><button class="btn" id="debtRefresh">${esc(t("refresh"))}</button><button class="btn" id="debtExport">${esc(t("export"))}</button>`) +
+    dt === "exp" ? "" : `<input type="text" id="debtSearch" placeholder="${esc(t("search"))}…" value="${esc(S.debtQuery)}"><button class="btn" id="debtRefresh">${esc(t("refresh"))}</button><button class="btn" id="debtExport">${esc(t("export"))}</button>`) +
     notices +
     `<div class="seg debt-views">${DEBT_TABS.map(v => `<button type="button" data-dt="${v}" class="${v === dt ? "on" : ""}">${esc(tabLabel[v])}</button>`).join("")}</div>
-    <div class="cards">${cards}</div>
+    ${dt === "exp" ? "" : `<div class="cards">${cards}</div>`}
     ${body}
     ${settingsHtml}`;
 
@@ -2043,6 +2168,7 @@ async function renderDebts(view, demo, fresh = false, quiet = false) {
     S.debtRetry = setTimeout(() => { if (S.tab === "debts") { S.syrve.debts = null; renderDebts(view, demo, false, true).catch(() => {}); } }, 1500);
   } else if (!wb.pending) S.debtTries = 0;
 
+  if (dt === "exp") { renderExpenses($("#expBox", view), fresh).catch(e => toast(e.message)); return; }
   // search / refresh / export
   const sEl = $("#debtSearch", view);
   sEl.addEventListener("input", () => { S.debtQuery = sEl.value; renderDebts(view, demo).then(() => { const x = $("#debtSearch"); x.focus(); x.setSelectionRange(x.value.length, x.value.length); }); });
@@ -2570,6 +2696,15 @@ async function renderTasks(view, demo) {
 // ====================== demo data ======================
 function demoApi(path, opts) {
   const now = new Date();
+  if (path.startsWith("/expenses")) {
+    if (opts.method === "POST") return { ok: true };
+    const d = todayISO();
+    return { from: d, to: d, cards: {}, cash: { pending: 0, shifts: 1, error: "" }, rows: [
+      { id: "bog:1", date: d, booked: d, amount: 85, kind: "card", bank: "BOG", account: "GE00BG0000000000000001", card: "BOG ••0000", to: "Shop", toKa: "მაღაზია", tin: "", purpose: "", rk: "c:SHOP", off: false, offBy: "" },
+      { id: "tbc:2", date: d, booked: d, amount: 1250, kind: "transfer", bank: "TBC", account: "", card: "", to: "შპს მომწოდებელი", tin: "400000000", purpose: "პროდუქცია", rk: "t:400000000", off: false, offBy: "" },
+      { id: "cash:3", date: d, time: "12:10", amount: 40, kind: "cash", bank: "Syrve", account: "Главная касса", card: "", to: "ბაზარი", reason: "Главная касса", who: "ნინო", counteragent: "", shift: 1, purpose: "ბაზარი", rk: "", off: false, offBy: "" },
+    ] };
+  }
   if (path.startsWith("/data/")) {
     const key = path.split("/")[2];
     if (opts.method === "PUT") return { ok: true };

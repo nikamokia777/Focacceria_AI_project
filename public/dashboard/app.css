@@ -455,3 +455,14 @@ tr.fx-sub > td { background: var(--surface-2); padding: 6px 10px 14px; }
 .fx-file a { color: var(--accent); text-decoration: none; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fx-file a:hover { text-decoration: underline; }
 .fx-up { cursor: pointer; }
+
+/* Debts → „ხარჯები“ */
+table.ex-table { min-width: 980px; }
+table.ex-table tr.ex-off td { color: var(--ink-3, #999); }
+table.ex-table tr.ex-off td b { font-weight: 500; }
+table.ex-table .clip { max-width: 420px; }
+.ex-filters { flex-wrap: wrap; }
+.ex-filters .range-pick { position: relative; }
+.ex-apart { margin: -6px 0 12px 2px; }
+.ex-mark { max-width: 190px; font-size: 12px; }
+.pill.info { background: #e7f2fc; color: #2a6db3; }
