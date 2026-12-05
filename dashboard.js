@@ -16,6 +16,7 @@ import { syncWaybills } from "./waybills.js";
 import { buildDebts, saveDecision, dropOldDebtsData } from "./debts.js";
 import { similar } from "./names.js";
 import { runProbe, probeWriteoffs } from "./rsprobe.js";
+import { probeExpenses } from "./expprobe.js";
 
 // staff = { employees: [{ id, name, role, pay: "hour" | "shift" | "month", rate, pid, iban, from, active }],
 //           shifts: [{ id, emp, day: "YYYY-MM-DD", from: "HH:MM", to: "HH:MM", ot: overtime ₾, note }] } — typed in the Employees tab
@@ -153,6 +154,8 @@ export async function handleDashboard(request, env, path) {
     }
     // one-off read-only check of rs.ge / Syrve / Telegram answers (rsprobe.js)
     if (parts[0] === "probe" && parts[1] === "writeoff" && request.method === "GET") return json(await probeWriteoffs(env));
+    // one-off read-only check for the planned „ხარჯები“ tab (expprobe.js)
+    if (parts[0] === "probe" && parts[1] === "expenses" && request.method === "GET") return json(await probeExpenses(env));
     if (parts[0] === "probe" && request.method === "GET") return json(await runProbe(env));
     // bank settings / sync / review
     if (parts[0] === "bank") {
