@@ -29,6 +29,10 @@ const T = {
     tab_employees: "თანამშრომლები", tab_tasks: "დავალებები", tab_menu: "მენიუ",
     menu_sub: "Syrve-დან: რა და რამდენი გაიყიდა, ფასი, რეცეპტის თვითღირებულება და მარჟა (დღგ-ს გარეშე). დააჭირეთ კერძს — გამოჩნდება რეცეპტი.",
     dish: "კერძი", sold: "გაიყიდა", revenue: "ნავაჭრი", price: "ფასი", cost_short: "თვითღირ.", margin: "მარჟა", food_cost_pct: "Food cost",
+    delivery: "მიტანა", delivery_hint: "Wolt / Glovo / Bolt-ის ფასი Syrve-ის გაყიდვებიდან (ფასდაკლებამდე). ▸ — თითო აპლიკაცია ცალ-ცალკე.",
+    commission: "საკომისიო", comm_hint: "აპლიკაციის საკომისიო % — ერთხელ ჩაწერეთ (კონტრაქტიდან), მარჟა და Food cost მიტანაზე მის შემდეგ ითვლება.",
+    comm_missing: "საკომისიო არ არის შეყვანილი — მარჟა სრულ ფასზეა", promo: "აქცია", last_sold: "ბოლოს გაიყიდა", sold_period: "პერიოდში გაიყიდა",
+    not_sold_90: "90 დღეში არ გაყიდულა", after_comm: "საკომისიოს შემდეგ", delivery_err: "მიტანის ფასები ვერ წავიკითხე",
     items_sold: "გაყიდული ერთეული", avg_margin: "საშუალო მარჟა", best_seller: "ყველაზე გაყიდვადი",
     monthly_chart: "თვეების დიაგრამა", by_month: "თვეების მიხედვით",
     monthly_margin_note: "თვის მარჟა: Syrve-ის მიერ გაყიდვის დროს ჩაწერილი თვითღირებულებით, დღგ-ს გარეშე.",
@@ -226,6 +230,10 @@ const T = {
     tab_employees: "Employees", tab_tasks: "Tasks", tab_menu: "Menu",
     menu_sub: "From Syrve: what sold and how much, price, recipe cost and margin (without VAT). Click a dish to see its recipe.",
     dish: "Dish", sold: "Sold", revenue: "Revenue", price: "Price", cost_short: "Cost", margin: "Margin", food_cost_pct: "Food cost",
+    delivery: "Delivery", delivery_hint: "Wolt / Glovo / Bolt price from Syrve's sales (before discounts). ▸ — each app separately.",
+    commission: "Commission", comm_hint: "The app's commission % — type it once (from the contract); delivery margin and food cost count after it.",
+    comm_missing: "No commission entered — margin on the full price", promo: "promo", last_sold: "last sold", sold_period: "sold in the period",
+    not_sold_90: "not sold in 90 days", after_comm: "after commission", delivery_err: "Could not read delivery prices",
     items_sold: "Items sold", avg_margin: "Average margin", best_seller: "Best seller",
     monthly_chart: "Monthly chart", by_month: "By month",
     monthly_margin_note: "Margin per month uses the cost Syrve booked at the time of sale, excluding VAT.",
@@ -507,6 +515,7 @@ const DEFAULTS = {
   ratings: () => ({ entries: [] }),
   tasks: () => ({ daily: [], overall: [] }),
   staff: () => ({ employees: [], shifts: [] }),
+  delivery: () => ({ wolt: "", glovo: "", bolt: "" }),
 };
 
 async function loadData(key) {
@@ -1502,12 +1511,48 @@ const m2 = v => { const x = n(v), d = x > 0 && x < 0.005 ? 3 : 2; return (Math.r
 const qtyFmt = v => String(Math.round(n(v) * 1000) / 1000);
 const marginCls = m => (m === null ? "neutral" : m >= 65 ? "good" : m >= 50 ? "warn" : "bad");
 
+// ── delivery prices (Wolt / Glovo / Bolt) in the Menu table ──
+const DL_APPS = [["wolt", "Wolt"], ["glovo", "Glovo"], ["bolt", "Bolt"]];
+const dmyShort = d => (d ? d.slice(8, 10) + "." + d.slice(5, 7) + "." + d.slice(0, 4) : "");
+// one price when the apps agree, else the range; ▸ opens each app
+function dlCell(d, open) {
+  const ps = DL_APPS.map(([k]) => d.delivery?.[k]?.price).filter(v => v > 0);
+  if (!ps.length) return `<span class="muted">—</span>`;
+  const lo = Math.min(...ps), hi = Math.max(...ps);
+  const txt = lo === hi ? m2(lo) : `${lo.toFixed(2)}–${hi.toFixed(2)} ${CURRENCY}`;
+  return `${txt} <button class="dl-btn" type="button" data-dl="${esc(d.id)}" aria-expanded="${open}">${open ? "▾" : "▸"}</button>`;
+}
+// margin and food cost on the app's price after its commission (as in the hall: margin without VAT, food cost of the price with VAT)
+function dlEconomics(price, cost, commPct) {
+  const c = commPct === "" || commPct === null || commPct === undefined ? null : n(commPct);
+  const net = price * (1 - (c || 0) / 100);
+  if (!(net > 0) || cost === null) return { net, margin: null, food: null, c };
+  const noVat = net / 1.18;
+  return { net, c, margin: Math.round((noVat - cost) / noVat * 1000) / 10, food: Math.round(cost / net * 10000) / 100 };
+}
+function dlApps(d, comm, range) {
+  return `<div class="dl-apps">${DL_APPS.map(([k, label]) => {
+    const a = d.delivery?.[k];
+    if (!a) return `<div class="dl-app off"><div class="dl-name">${label}</div><div class="muted small">${esc(t("not_sold_90"))}</div></div>`;
+    const e = dlEconomics(a.price, d.cost, comm[k]);
+    return `<div class="dl-app"><div class="dl-name">${label}${a.promo ? ` <span class="pill warn">${esc(t("promo"))} −${a.promo}%</span>` : ""}</div>
+      <div class="dl-price">${m2(a.price)}${d.price ? ` <span class="muted small">(${a.price >= d.price ? "+" : ""}${m2(a.price - d.price)})</span>` : ""}</div>
+      <div class="small muted">${a.last < range.from ? `${esc(t("last_sold"))} ${dmyShort(a.last)}` : `${esc(t("sold_period"))}: ${qtyFmt(a.qty)}`}</div>
+      <div class="dl-econ">${e.c !== null ? `<span class="small muted">${esc(t("after_comm"))} (${e.c}%): ${m2(e.net)}</span>` : `<span class="small muted">${esc(t("comm_missing"))}</span>`}
+        <span><span class="pill ${marginCls(e.margin)}">${e.margin !== null ? e.margin.toFixed(1) + "%" : "—"}</span> <span class="small muted">${esc(t("margin"))}</span></span>
+        <span><b>${e.food !== null ? e.food.toFixed(2) + "%" : "—"}</b> <span class="small muted">Food cost</span></span></div>
+    </div>`;
+  }).join("")}</div>`;
+}
+
 async function renderMenu(view, demo, fresh = false) {
   const range = rangeOf("menu");
   const q = rangeQuery(range);
   if (!S.syrve["menu" + q]) view.innerHTML = demo + `<div class="loading">${esc(t("loading"))}</div>`;
   const r = await loadSyrve("menu", q, fresh);
   const M = S.menu || (S.menu = { q: "", group: "", sort: "sold", soldOnly: false, open: null, view: "tree", closed: new Set() });
+  if (!M.dl) M.dl = new Set(); // dishes whose delivery prices are open
+  const comm = await loadData("delivery").catch(() => DEFAULTS.delivery());
 
   const groups = [...new Set(r.dishes.map(d => d.group).filter(Boolean))].sort();
   const query = M.q.toLowerCase();
@@ -1543,18 +1588,22 @@ async function renderMenu(view, demo, fresh = false) {
       <select id="menuGroup"><option value="">${esc(t("all_groups"))}</option>${groups.map(g => `<option ${g === M.group ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>
       <select id="menuSort">${[["sold", "sort_sold"], ["revenue", "sort_revenue"], ["margin", "sort_margin"]].map(([v, k]) => `<option value="${v}" ${v === M.sort ? "selected" : ""}>${esc(t(k))}</option>`).join("")}</select>
       <label class="inline"><input type="checkbox" id="menuSold" ${M.soldOnly ? "checked" : ""}> ${esc(t("only_sold"))}</label>
+      <span class="dl-comm" title="${esc(t("comm_hint"))}">${esc(t("commission"))}:
+        ${DL_APPS.map(([k, label]) => `<label>${label} <input type="number" min="0" max="100" step="0.1" data-comm="${k}" value="${esc(String(comm[k] ?? ""))}">%</label>`).join("")}</span>
     </div>
+    ${r.deliveryError ? `<div class="notice bad">${esc(t("delivery_err"))}: ${esc(r.deliveryError)}</div>` : ""}
     <div class="table-wrap"><table class="menu-table">
-      <thead><tr><th class="r">#</th><th>${esc(t("dish"))}</th><th class="r">${esc(t("sold"))}</th><th class="r">${esc(t("revenue"))}</th><th class="r">${esc(t("price"))}</th><th class="r">${esc(t("cost_short"))}</th><th class="r">${esc(t("margin"))}</th><th class="r" title="${esc(t("food_cost_vat"))}">${esc(t("food_cost_pct"))}</th></tr></thead>
+      <thead><tr><th class="r">#</th><th>${esc(t("dish"))}</th><th class="r">${esc(t("sold"))}</th><th class="r">${esc(t("revenue"))}</th><th class="r">${esc(t("price"))}</th><th class="r" title="${esc(t("delivery_hint"))}">${esc(t("delivery"))}</th><th class="r">${esc(t("cost_short"))}</th><th class="r">${esc(t("margin"))}</th><th class="r" title="${esc(t("food_cost_vat"))}">${esc(t("food_cost_pct"))}</th></tr></thead>
       <tbody>${list.length ? list.map(d => `<tr class="dish-row ${M.open === d.id ? "open" : ""}" data-id="${esc(d.id)}">
         <td class="r num muted">${d.rank ?? ""}</td>
         <td><b>${esc(d.name)}</b>${d.group ? ` <span class="tag">${esc(d.group)}</span>` : ""}${!d.hasRecipe && d.type === "DISH" ? ` <span class="pill warn">${esc(t("no_recipe"))}</span>` : ""}</td>
         <td class="r num"><b>${qtyFmt(d.sold)}</b></td><td class="r num">${money(d.revenue)}</td>
-        <td class="r num">${d.price ? m2(d.price) : "—"}</td><td class="r num">${d.cost !== null ? m2(d.cost) + (d.costEstimated ? "*" : "") + (d.costPartial ? " ⚠" : "") : "—"}</td>
+        <td class="r num">${d.price ? m2(d.price) : "—"}</td><td class="r num nowrap">${dlCell(d, M.dl.has(d.id))}</td><td class="r num">${d.cost !== null ? m2(d.cost) + (d.costEstimated ? "*" : "") + (d.costPartial ? " ⚠" : "") : "—"}</td>
         <td class="r"><span class="pill ${marginCls(d.margin)}">${d.margin !== null ? d.margin.toFixed(1) + "%" : "—"}</span></td>
         <td class="r num">${d.foodCostPct !== null ? d.foodCostPct.toFixed(2) + "%" : "—"}</td></tr>
-        ${M.open === d.id ? `<tr class="dish-detail-row"><td colspan="8"><div id="dishDetail" class="dish-detail"><div class="loading">${esc(t("loading"))}</div></div></td></tr>` : ""}`).join("")
-      : `<tr><td colspan="8" class="empty">${esc(t("no_dishes"))}</td></tr>`}</tbody>
+        ${M.dl.has(d.id) && d.delivery ? `<tr class="dl-row"><td colspan="9">${dlApps(d, comm, range)}</td></tr>` : ""}
+        ${M.open === d.id ? `<tr class="dish-detail-row"><td colspan="9"><div id="dishDetail" class="dish-detail"><div class="loading">${esc(t("loading"))}</div></div></td></tr>` : ""}`).join("")
+      : `<tr><td colspan="9" class="empty">${esc(t("no_dishes"))}</td></tr>`}</tbody>
     </table></div></div>`;
 
   wireCalendar(view, "menu", () => { M.open = null; renderMenu(view, demo).catch(e => toast(e.message)); });
@@ -1565,10 +1614,23 @@ async function renderMenu(view, demo, fresh = false) {
   $("#menuGroup", view).addEventListener("change", e => { M.group = e.target.value; rerender(); });
   $("#menuSort", view).addEventListener("change", e => { M.sort = e.target.value; rerender(); });
   $("#menuSold", view).addEventListener("change", e => { M.soldOnly = e.target.checked; rerender(); });
+  $$("[data-dl]", view).forEach(b => b.addEventListener("click", e => {
+    e.stopPropagation(); // the row itself opens the recipe
+    const id = b.dataset.dl;
+    if (M.dl.has(id)) M.dl.delete(id); else M.dl.add(id);
+    rerender();
+  }));
+  $$("[data-comm]", view).forEach(inp => inp.addEventListener("change", () => {
+    const v = inp.value.trim(), x = Number(v);
+    comm[inp.dataset.comm] = v === "" || !Number.isFinite(x) || x < 0 || x > 100 ? "" : x;
+    S.data.delivery = comm;
+    saveData("delivery");
+    rerender();
+  }));
   $$(".dish-row", view).forEach(tr => tr.addEventListener("click", () => { M.open = M.open === tr.dataset.id ? null : tr.dataset.id; M.closed = new Set(); rerender(); }));
   $("#menuExport", view).addEventListener("click", () => {
-    const out = [["#", t("dish"), t("sold"), t("revenue"), t("price"), t("cost_short"), t("margin") + " %", t("food_cost_pct") + " %"]];
-    list.forEach(d => out.push([d.rank ?? "", d.name, d.sold, d.revenue, d.price ?? "", d.cost ?? "", d.margin ?? "", d.foodCostPct ?? ""]));
+    const out = [["#", t("dish"), t("sold"), t("revenue"), t("price"), ...DL_APPS.map(([, l]) => l), t("cost_short"), t("margin") + " %", t("food_cost_pct") + " %"]];
+    list.forEach(d => out.push([d.rank ?? "", d.name, d.sold, d.revenue, d.price ?? "", ...DL_APPS.map(([k]) => d.delivery?.[k]?.price ?? ""), d.cost ?? "", d.margin ?? "", d.foodCostPct ?? ""]));
     exportXlsx(`menu-${range.from}_${range.to}.xlsx`, t("tab_menu"), out);
   });
   $("#menuChart", view).addEventListener("click", () => { M.chart = !M.chart; rerender(); });

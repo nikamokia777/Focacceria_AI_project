@@ -19,7 +19,7 @@ import { runProbe, probeWriteoffs } from "./rsprobe.js";
 
 // staff = { employees: [{ id, name, role, pay: "hour" | "shift" | "month", rate, pid, iban, from, active }],
 //           shifts: [{ id, emp, day: "YYYY-MM-DD", from: "HH:MM", to: "HH:MM", ot: overtime ₾, note }] } — typed in the Employees tab
-const DATA_KEYS = ["fixed", "variable", "ratings", "tasks", "staff"];
+const DATA_KEYS = ["fixed", "variable", "ratings", "tasks", "staff", "delivery"]; // delivery: the apps' commission % (Menu)
 const DEBTS_RESULT_KEY = "dash:cache:debts-result7"; // the last Debts answer, kept until the data version changes
 const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
 

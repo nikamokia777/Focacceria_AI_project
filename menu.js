@@ -10,6 +10,7 @@
 //                                        semi-finished product, whose cost is that of its own recipe
 //                dishCostNorm          = total cost of the dish (the card's total), on first-level rows
 //   sales      /v2/reports/olap (SALES)        quantity and revenue per dish, per hour or day
+//   delivery   /v2/reports/olap (SALES)        the price each delivery app charged (below)
 //
 // One ingredientEntry call per product, so costs are kept in KV for COST_TTL and fetched a batch at a
 // time (the page asks again until all are in; the 15-minute cron fills them in the background).
@@ -247,6 +248,76 @@ function economics(price, cost) {
   };
 }
 
+// ── delivery prices: Wolt / Glovo / Bolt ─────────────────────────────────────
+// Delivery orders reach Syrve through the apps' integrations, each with its own payment type
+// („Wolt Integration“, „Glovo Integration“, „Bolt Integration“ — checked live 5 Dec 2026), and every
+// order line carries the price that app charged (e.g. Mortazza Rossa 28 ₾ in the hall, 32 ₾ on the apps).
+// One row per order line (pay type, day, order, dish): sum before discounts (DishSumInt) and after
+// (DishDiscountSumInt). Per dish and app:
+//   price = the latest line's price before discounts. If Syrve never shows a discount (an app sends its
+//           promo price as the price), the highest price in the 14 days before the latest sale instead,
+//           so a promotion (Wolt −20%: 25.60 instead of 32) isn't taken for the price.
+//   promo = how much lower the latest line was paid (%), shown as a note
+//   last  = the day it last sold; looked up to 90 days back, so a dish not sold in the period keeps a price
+//   qty   = sold on that app in the chosen period
+export const DELIVERY_APPS = [["wolt", /wolt/i], ["glovo", /glovo/i], ["bolt", /bolt/i]];
+const DELIVERY_DAYS = 90;
+const shiftDay = (day, n) => new Date(Date.parse(day + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
+
+async function fetchDeliveryLines(env, from, to) {
+  return withSyrve(env, async (get, post) => {
+    const f = salesFilters(from, to);
+    const names = {};
+    for (const r of await olap(post, ["PayTypes"], ["DishAmountInt"], f)) {
+      const p = String(r.PayTypes || ""), app = DELIVERY_APPS.find(([, re]) => re.test(p));
+      if (app) names[p] = app[0];
+    }
+    if (!Object.keys(names).length) return { lines: [], pays: [] };
+    const rows = await olap(post, ["PayTypes", "OpenDate.Typed", "OrderNum", "DishId"], ["DishAmountInt", "DishSumInt", "DishDiscountSumInt"],
+      { ...f, PayTypes: { filterType: "IncludeValues", values: Object.keys(names) } });
+    const lines = [];
+    for (const r of rows) {
+      const q = num(r.DishAmountInt), id = String(r.DishId || "").toLowerCase(), app = names[r.PayTypes];
+      // [app, day, order number, dish id, amount, sum before discounts, sum paid]
+      if (q > 0 && id && app) lines.push([app, String(r["OpenDate.Typed"] || "").slice(0, 10), Number(r.OrderNum) || 0, id, q, num(r.DishSumInt), num(r.DishDiscountSumInt)]);
+    }
+    return { lines, pays: Object.keys(names) };
+  });
+}
+
+// lines → { byId: { dishId: { wolt: { price, promo, last, qty }, … } }, discounts: Syrve shows discounts separately }
+export function deliveryPrices(lines, from, to) {
+  const discounts = lines.some((l) => l[5] - l[6] > 0.005);
+  const by = {};
+  for (const l of lines) if (l[1] <= to) ((by[l[3]] ||= {})[l[0]] ||= []).push(l);
+  const byId = {};
+  for (const [id, apps] of Object.entries(by)) {
+    const d = {};
+    for (const [app, ls] of Object.entries(apps)) {
+      ls.sort((a, b) => a[1].localeCompare(b[1]) || a[2] - b[2]);
+      const last = ls[ls.length - 1];
+      const unit = (l) => l[5] / l[4];
+      let price = unit(last);
+      if (!discounts) { const lim = shiftDay(last[1], -14); price = Math.max(...ls.filter((l) => l[1] >= lim).map(unit)); }
+      const paid = last[6] / last[4];
+      d[app] = {
+        price: round(price), last: last[1],
+        promo: price > 0 && paid < price * 0.995 ? Math.round((1 - paid / price) * 100) : 0,
+        qty: round(ls.filter((l) => l[1] >= from).reduce((a, l) => a + l[4], 0), 3),
+      };
+    }
+    byId[id] = d;
+  }
+  return { byId, discounts };
+}
+
+async function loadDelivery(env, from, to, fresh) {
+  const today = localDate(env);
+  const start = shiftDay(to, -(DELIVERY_DAYS - 1));
+  const data = await cached(env, `menu-delivery1:${to}`, to >= today ? 1800 : 6 * 3600, fresh, () => fetchDeliveryLines(env, start, to));
+  return { ...deliveryPrices(data.lines, from, to), pays: data.pays };
+}
+
 // ── the MENU list ────────────────────────────────────────────────────────────
 
 export async function loadBase(env, fresh) { return cached(env, "menu-base3", BASE_TTL, fresh, () => fetchBase(env)); }
@@ -306,6 +377,10 @@ export async function buildMenu(env, from, to, fresh = false, budget = PAGE_BUDG
       ...economics(price, c.partial ? null : c.cost),
     };
   });
+  // delivery prices per app (a failure leaves the column empty, the rest of the list stays)
+  let delivery = { byId: {}, discounts: null, pays: [] }, deliveryError = "";
+  try { delivery = await loadDelivery(env, from, to, fresh); } catch (e) { deliveryError = String(e.message || e).slice(0, 200); }
+  for (const d of dishes) d.delivery = delivery.byId[d.id] || null;
   dishes.sort((a, b) => b.sold - a.sold || b.revenue - a.revenue || a.name.localeCompare(b.name));
   let rank = 0;
   for (const d of dishes) d.rank = d.sold > 0 ? ++rank : null;
@@ -314,6 +389,7 @@ export async function buildMenu(env, from, to, fresh = false, budget = PAGE_BUDG
     from, to, dishes, salesDays: sales.days ?? null,
     totals: { sold: round(dishes.reduce((a, d) => a + d.sold, 0), 3), revenue: round(dishes.reduce((a, d) => a + d.revenue, 0)) },
     recipesError: base.recipesError, costError: costs.error, pricesPending: dishes.filter((d) => d.costPartial).length, vat: VAT,
+    deliveryError, deliveryPays: delivery.pays, deliveryDiscounts: delivery.discounts,
   };
 }
 
