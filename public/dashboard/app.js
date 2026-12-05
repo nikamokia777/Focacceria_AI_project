@@ -1874,8 +1874,8 @@ async function renderExpenses(box, fresh = false) {
       <tbody>${list.map(x => `<tr class="${exCounts(x) ? "" : "ex-off"}">
         <td class="nowrap num">${dmy(x.date)}${x.time ? ` <span class="muted small">${esc(x.time)}</span>` : ""}${x.kind === "card" && x.booked !== x.date ? `<div class="muted small">${esc(t("ex_purchase"))}</div>` : ""}</td>
         <td class="r num nowrap"><b>${money(x.amount)}</b></td>
-        <td><b>${esc(x.toKa || x.to || "—")}</b>${x.toKa && x.to ? ` <span class="muted small">${esc(x.to)}</span>` : ""}
-          <div class="muted small clip" title="${esc(x.purpose || "")}">${x.bank === "Syrve" ? esc([x.reason, x.who && t("ex_who") + ": " + x.who, x.counteragent].filter(Boolean).join(" · ")) : esc([x.tin && t("tax_id") + " " + x.tin, x.purpose].filter(Boolean).join(" · "))}</div></td>
+        <td><b>${esc(x.toKa || x.to || x.purpose || "—")}</b>${x.toKa && x.to ? ` <span class="muted small">${esc(x.to)}</span>` : ""}
+          <div class="muted small clip" title="${esc(x.purpose || "")}">${x.bank === "Syrve" ? esc([x.reason, x.who && t("ex_who") + ": " + x.who, x.counteragent].filter(Boolean).join(" · ")) : esc([x.tin && t("tax_id") + " " + x.tin, (x.toKa || x.to) && x.purpose].filter(Boolean).join(" · "))}</div></td>
         <td class="nowrap">${pill(x)}</td>
         <td class="nowrap">${esc(x.bank)}</td>
         <td class="nowrap small">${x.card ? `💳 ${esc(x.card)}${cardName(x.card) ? `<div class="muted">${esc(cardName(x.card))}</div>` : ""}` : esc(x.bank === "Syrve" ? (x.shift !== "" ? "#" + x.shift : "") : exShort(x.account))}</td>
@@ -1907,7 +1907,7 @@ async function renderExpenses(box, fresh = false) {
   }));
   $("#exExport", box).addEventListener("click", () => {
     const rows = [[t("ex_date"), t("amount"), t("ex_to"), t("comment"), t("ex_type"), t("ex_source"), t("ex_acc"), t("ex_counted")]];
-    list.forEach(x => rows.push([x.date, x.amount, x.toKa || x.to, x.bank === "Syrve" ? [x.reason, x.who].filter(Boolean).join(" · ") : x.purpose,
+    list.forEach(x => rows.push([x.date, x.amount, x.toKa || x.to || x.purpose, x.bank === "Syrve" ? [x.reason, x.who].filter(Boolean).join(" · ") : x.purpose,
       t("ex_k_" + kindOf(x)), x.bank, x.card ? x.card + (cardName(x.card) ? " · " + cardName(x.card) : "") : x.account, exCounts(x) ? t("ex_yes") : t("ex_no")]));
     exportXlsx(`expenses-${range.from}_${range.to}.xlsx`, t("dt_exp"), rows);
   });
