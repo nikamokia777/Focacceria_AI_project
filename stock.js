@@ -11,7 +11,8 @@
 // Office's "Stock balance as of <day>"; MyStorage, minimums and alarms belong to today only.
 //
 // GET/POST /api/stock            the list (POST: { id, min?, prio?, link?, prods?, my? } or { store })
-// GET/POST /api/stock/my         stocktakes, History, unlinked waybill lines (POST: import / confirm / fix / delete)
+// GET/POST /api/stock/my         stocktakes, History, unlinked waybill lines (POST: import / confirm / fix / delete / file)
+// GET      /api/stock/my/file    the Excel file a stocktake was uploaded from (?take)
 // GET      /api/stock/my/item    one item's MyStorage movements (?id&from&to)
 // GET/POST /api/stock/my/tg      Telegram purchases and cooked batches (?from&to; POST: link / delete / shelf)
 //
@@ -27,7 +28,7 @@ import { withSyrve, xmlRecords, nowLocal, localDate, ddmmyyyy } from "./dashboar
 import { loadBasePrices } from "./store.js";
 import { matchProduct, normName } from "./orders.js";
 import { sendStockAlarm } from "./telegram.js";
-import { buildMy, addEdit, importTake, takeAction, myOverview, myItem, myTg, myTgAction, syncApproved, addDays as shift, isDay } from "./mystorage.js";
+import { buildMy, addEdit, importTake, takeAction, takeFile, myOverview, myItem, myTg, myTgAction, syncApproved, addDays as shift, isDay } from "./mystorage.js";
 import { loadSemiBase } from "./semi.js";
 
 const CFG_KEY = "stock:cfg";
@@ -272,7 +273,21 @@ export async function myCtx(env) {
 const syrveAt = (env) => (B) => syrveStock(env, { day: stockDay(env, shift(B, -1)) });
 
 const jsonOut = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
-const MY_ERRORS = new Set(["bad_day", "before_start", "no_rows", "not_found", "not_latest", "bad_action", "no_start", "bad_number"]);
+const MY_ERRORS = new Set(["bad_day", "before_start", "no_rows", "not_found", "not_latest", "bad_action", "no_start", "bad_number", "bad_file"]);
+
+// GET /api/stock/my/file?take=<id>: the Excel file a stocktake was uploaded from
+export async function handleMyFile(request, env) {
+  if (request.method !== "GET") return jsonOut({ error: "Method not allowed" }, 405);
+  const f = await takeFile(env, new URL(request.url).searchParams.get("take"));
+  if (!f) return jsonOut({ error: "not_found" }, 404);
+  const ascii = f.name.replace(/[^\x20-\x7e]/g, "_").replace(/["\\]/g, "_");
+  const type = /\.xls$/i.test(f.name) ? "application/vnd.ms-excel" : /\.csv$/i.test(f.name) ? "text/csv"
+    : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  return new Response(f.bytes, { headers: {
+    "content-type": type, "cache-control": "no-store",
+    "content-disposition": `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(f.name)}`,
+  } });
+}
 
 export async function handleMy(request, env) {
   try {

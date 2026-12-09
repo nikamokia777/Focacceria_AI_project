@@ -40,6 +40,7 @@
 //   my:tg      { buys: [entry], cooks: [entry] }  confirmed Telegram lines
 //              entry: { id, at, by, name, rawQty, rawUnit, item, qty (item unit) | null, total (₾, buys) | null,
 //                       shelf (days, cooks), uses: [[itemId, qty]] (cooks: ingredients taken, fixed at ✅) }
+//   my:file:<takeId>  { name, data (base64) }  the uploaded Excel file of a stocktake, to download again
 //   my:alias   { normalized name: itemId }  names linked on the website
 //   my:shelf   { itemId: days }  shelf life of a semi-finished good (typed once, kept until changed)
 //   dash:cache:myout2:<from>:<to>  Syrve sales / write-offs per item and day + dishes sold per day
@@ -92,7 +93,34 @@ export async function loadTakes(env) {
   const t = await env.STORE.get(TAKES_KEY, "json");
   return Array.isArray(t) ? t : [];
 }
-const saveTakes = (env, t) => env.STORE.put(TAKES_KEY, JSON.stringify(t.slice(0, MAX_TAKES)));
+async function saveTakes(env, t) {
+  // the files of stocktakes that fall off the list go with them
+  for (const old of t.slice(MAX_TAKES)) if (old.hasFile) await env.STORE.delete(FILE_KEY + old.id);
+  await env.STORE.put(TAKES_KEY, JSON.stringify(t.slice(0, MAX_TAKES)));
+}
+
+// ── the uploaded Excel files ─────────────────────────────────────────────────
+
+const FILE_KEY = "my:file:";
+const MAX_FILE_B64 = 4 * 1024 * 1024; // ~3 MB of Excel
+// base64 of the file as sent by the page → the cleaned string, or null when it isn't a usable file
+function fileData(v) {
+  const s = typeof v === "string" ? v.replace(/\s+/g, "") : "";
+  return s && s.length <= MAX_FILE_B64 && /^[A-Za-z0-9+/]+={0,2}$/.test(s) ? s : null;
+}
+async function saveFile(env, take, name, data) {
+  await env.STORE.put(FILE_KEY + take.id, JSON.stringify({ name: String(name || "").slice(0, 120) || "stocktake.xlsx", data }));
+  take.hasFile = true;
+}
+// GET /api/stock/my/file?take=<id> → { name, bytes } | null
+export async function takeFile(env, id) {
+  const f = await env.STORE.get(FILE_KEY + String(id || ""), "json");
+  if (!f || !f.data) return null;
+  const bin = atob(f.data);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return { name: f.name, bytes };
+}
 export async function loadTg(env) {
   const d = (await env.STORE.get(TG_KEY, "json")) || {};
   return { buys: d.buys || [], cooks: d.cooks || [] };
@@ -439,6 +467,8 @@ export async function importTake(env, body, syrveAt, ctx) {
   }
   rows.sort((a, b) => a[1].localeCompare(b[1]));
   const take = { id: crypto.randomUUID().slice(0, 8), at: nowStamp(env), day, mode, b: B, file: String(body.file || "").slice(0, 120), first, rows, miss: miss.slice(0, 100), done: {} };
+  const data = fileData(body.data);
+  if (data) await saveFile(env, take, take.file, data);
   if (first) await saveState(env, { t0: B, base: Object.fromEntries(counted), edits: {} });
   const takes = await loadTakes(env);
   takes.unshift(take);
@@ -457,6 +487,7 @@ export function takeLines(take) {
 }
 
 // body: { action: "confirm", take, side, ids } | { action: "fix", take, id } | { action: "delete", take }
+//     | { action: "file", take, name, data }  (keeps the Excel file of a stocktake uploaded before files were kept)
 // fix = MyStorage gets the counted amount (a hand edit of counted − MyStorage at the count time).
 export async function takeAction(env, body, currentMy) {
   const takes = await loadTakes(env);
@@ -480,8 +511,14 @@ export async function takeAction(env, body, currentMy) {
     if (takes[0].id !== take.id) throw new Error("not_latest");
     takes.shift();
     if (take.first) await saveState(env, { t0: "", base: {}, edits: {} });
+    if (take.hasFile) await env.STORE.delete(FILE_KEY + take.id);
     await saveTakes(env, takes);
     return;
+  } else if (body.action === "file") {
+    const data = fileData(body.data);
+    if (!data) throw new Error("bad_file");
+    await saveFile(env, take, body.name || take.file, data);
+    if (!take.file) take.file = String(body.name || "").slice(0, 120);
   } else throw new Error("bad_action");
   await saveTakes(env, takes);
 }
@@ -499,7 +536,7 @@ export async function myOverview(env, ctx) {
   edits.sort((a, b) => b.at.localeCompare(a.at));
   return {
     t0: state.t0, today: localDate(env),
-    takes: takes.map((t) => ({ id: t.id, at: t.at, day: t.day, mode: t.mode, file: t.file, first: t.first, count: t.rows.length, miss: t.miss, lines: takeLines(t) })),
+    takes: takes.map((t) => ({ id: t.id, at: t.at, day: t.day, mode: t.mode, file: t.file, hasFile: !!t.hasFile, first: t.first, count: t.rows.length, miss: t.miss, lines: takeLines(t) })),
     edits: edits.slice(0, 300),
     unmatched: unmatched.filter((l) => !state.t0 || l.at >= state.t0 + "T00:00").slice(0, 100),
   };

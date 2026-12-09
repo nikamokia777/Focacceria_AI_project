@@ -35,7 +35,7 @@ import {
 import { isLoggedIn, login, logout, passwordIsSet } from "./auth.js";
 import { handleUpdate, handleWhatsAppLink, setupWebhook, webhookSecret } from "./telegram.js";
 import { handleDashboard } from "./dashboard.js";
-import { buildStock, updateStock, checkStockAlarms, scheduledStockCheck, handleMy, handleMyItem, handleMyTg } from "./stock.js";
+import { buildStock, updateStock, checkStockAlarms, scheduledStockCheck, handleMy, handleMyItem, handleMyTg, handleMyFile } from "./stock.js";
 import { scheduledBankSync } from "./bank.js";
 import { scheduledMenuCosts } from "./menu.js";
 import { scheduledWaybills } from "./waybills.js";
@@ -218,6 +218,7 @@ const PROTECTED = {
   "/api/stock/my": handleMy, // MyStorage: Excel stocktakes, History (stock.js / mystorage.js)
   "/api/stock/my/item": handleMyItem, // one item's MyStorage movements
   "/api/stock/my/tg": handleMyTg, // MyStorage: Telegram purchases and cooked batches
+  "/api/stock/my/file": handleMyFile, // MyStorage: the uploaded Excel file of a stocktake
   "/api/report/usage": handleUsage, // „რეპორტი“ → „საქონლის ხარჯი“ (usage.js)
   "/api/report/usage/item": handleUsageItem, // one product: deliveries + dishes (usage.js)
   "/api/semi": handleSemi, // „ნახევარფაბრიკატები“: semi-finished goods with recipes (semi.js)
