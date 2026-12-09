@@ -256,7 +256,7 @@ const T = {
         },
         show: "ნახვა",
         startTitle: "MyStorage-ის დასაწყებად:",
-        startSteps: ["„⬇ Excel“ — ჩამოტვირთეთ ფაილი (ყველა პროდუქტი, Syrve-ს რაოდენობით).", "დათვლისას შეავსეთ სვეტი „ფაქტიური“ (ცარიელი = არ დათვლილა).", "„⬆ ინვენტარიზაციის ატვირთვა“ — აირჩიეთ ფაილი, დათვლის თარიღი და „გახსნამდე“ / „დახურვის შემდეგ“."],
+        startSteps: ["„⬇ Excel“ — ჩამოტვირთეთ ფაილი (ყველა პროდუქტი, Syrve-ს რაოდენობით).", "დათვლისას შეავსეთ სვეტი „ფაქტიური“ (ცარიელი = არ დათვლილა).", "„⬆ ინვენტარიზაციის ატვირთვა“ — აირჩიეთ ფაილი (ჩვენი ⬇ Excel ან Syrve-ის ინვენტარიზაციის ფორმა), დათვლის თარიღი და „გახსნამდე“ / „დახურვის შემდეგ“."],
         syrveError: "Syrve-დან გაყიდვები / ჩამოწერები ვერ წავიკითხე: ",
         export: "Excel",
         import: "ინვენტარიზაციის ატვირთვა",
@@ -363,11 +363,15 @@ const T = {
         deleteFirst: "ეს პირველი ინვენტარიზაციაა — წაშლის შემდეგ MyStorage თავიდან დაიწყება (ხელით ცვლილებებიც წაიშლება). წავშალო?",
         deleteOne: d => `წავშალო ინვენტარიზაცია ${d}?`,
         importTitle: "ინვენტარიზაციის ატვირთვა",
-        importFirst: "პირველი ინვენტარიზაცია: დათვლილი რაოდენობა გახდება MyStorage-ის საწყისი ნაშთი. ცარიელი „ფაქტიური“ = პროდუქტი ჯერ არ ითვლება.",
+        importFirst: "პირველი ინვენტარიზაცია: დათვლილი რაოდენობა გახდება MyStorage-ის საწყისი ნაშთი. ჩვენს ⬇ Excel-ში ცარიელი „ფაქტიური“ = პროდუქტი ჯერ არ ითვლება; Syrve-ის ინვენტარიზაციის ფორმაში ცარიელი = 0.",
         importLater: "MyStorage არ შეიცვლება — ნახავთ სხვაობებს Syrve-სთან და MyStorage-სთან ცალ-ცალკე; „დადასტურება“ მათ ისტორიაში გადაიტანს.",
         file: "Excel-ის ფაილი",
         countDay: "დათვლის თარიღი",
         readRows: (a, b) => `წაკითხულია ${a} ხაზი, დათვლილი — ${b}`,
+        formNote: n => `Syrve-ის ინვენტარიზაციის ფორმა (${n} ფურცელი) — ცარიელი „ფაქტიური ნაშთი“ = 0.`,
+        dateFromFile: "თარიღი ფაილიდან აიღო — საჭიროების შემთხვევაში შეცვალეთ.",
+        fileKept: "ფაილი ინვენტარიზაციასთან ერთად შეინახება.",
+        download: "ჩამოტვირთვა",
         cancel: "გაუქმება",
         doImport: "ატვირთვა",
         note: "MyStorage = ინვენტარიზაცია + Telegram-ში დადასტურებული ზედნადებები + ბაზარი („მივიღეთ:“) ± მომზადებული ნახევარფაბრიკატები („მოვამზადეთ:“ — ემატება, მისი ინგრედიენტები აკლდება) − Syrve-ის გაყიდვები (რეცეპტით; ჩვენ მიერ თვლილი ნ/ფ აკლდება თვითონ) − Syrve-ის ჩამოწერის აქტები ± ხელით ცვლილებები.",
@@ -450,7 +454,8 @@ const T = {
           not_latest: "მხოლოდ ბოლო ინვენტარიზაცია იშლება.",
           no_start: "ჯერ ატვირთეთ პირველი ინვენტარიზაცია (MyStorage → ⬆).",
           bad_number: "რიცხვი არასწორია.",
-          not_found: "ვერ მოიძებნა."
+          not_found: "ვერ მოიძებნა.",
+          bad_file: "ფაილი ვერ შევინახე."
         }
       }
     },
@@ -821,7 +826,7 @@ const T = {
         },
         show: "show",
         startTitle: "To start MyStorage:",
-        startSteps: ["„⬇ Excel“ — download the sheet (every product, with Syrve's amount).", "When counting, fill in the „ფაქტიური“ (counted) column (empty = not counted).", "„⬆ Upload stocktake“ — pick the file, the count date and „before opening“ / „after closing“."],
+        startSteps: ["„⬇ Excel“ — download the sheet (every product, with Syrve's amount).", "When counting, fill in the „ფაქტიური“ (counted) column (empty = not counted).", "„⬆ Upload stocktake“ — pick the file (our ⬇ Excel or Syrve's stocktake form), the count date and „before opening“ / „after closing“."],
         syrveError: "Could not read Syrve sales / write-offs: ",
         export: "Excel",
         import: "Upload stocktake",
@@ -928,11 +933,15 @@ const T = {
         deleteFirst: "This is the first stocktake — deleting it restarts MyStorage (hand edits are deleted too). Delete?",
         deleteOne: d => `Delete the stocktake of ${d}?`,
         importTitle: "Upload a stocktake",
-        importFirst: "First stocktake: the counted amounts become MyStorage's opening amounts. An empty „ფაქტიური“ = the product isn't counted yet.",
+        importFirst: "First stocktake: the counted amounts become MyStorage's opening amounts. In our ⬇ Excel an empty „ფაქტიური“ = the product isn't counted yet; in Syrve's stocktake form an empty count = 0.",
         importLater: "MyStorage won't change — you'll see the differences from Syrve and from MyStorage separately; „Confirm“ moves them to History.",
         file: "Excel file",
         countDay: "Count date",
         readRows: (a, b) => `${a} line(s) read, ${b} counted`,
+        formNote: n => `Syrve's stocktake form (${n} sheet(s)) — an empty „ფაქტიური ნაშთი“ = 0.`,
+        dateFromFile: "Date taken from the file — change it if needed.",
+        fileKept: "The file is kept with the stocktake.",
+        download: "Download",
         cancel: "Cancel",
         doImport: "Upload",
         note: "MyStorage = stocktake + waybills approved in Telegram + bazaar („მივიღეთ:“) ± cooked semi-finished goods („მოვამზადეთ:“ — added, their ingredients taken) − Syrve sales (by recipe; a semi-finished good we track is taken itself) − Syrve write-off acts ± hand edits.",
@@ -1015,7 +1024,8 @@ const T = {
           not_latest: "Only the newest stocktake can be deleted.",
           no_start: "Upload the first stocktake first (MyStorage → ⬆).",
           bad_number: "Not a number.",
-          not_found: "Not found."
+          not_found: "Not found.",
+          bad_file: "The file could not be saved."
         }
       }
     },
@@ -2794,28 +2804,97 @@ async function exportStocktake(t, items, today) {
   X.utils.book_append_sheet(wb, ws, h.sheet);
   X.writeFile(wb, `focacceria-stocktake-${today}.xlsx`);
 }
+const COUNTED_RE = /ფაქტიური|counted/i;
+function sheetDate(v) {
+  if (typeof v === "number" && v > 30000 && v < 80000) return new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 86400000).toISOString().slice(0, 10);
+  const s = String(v ?? "").trim();
+  let m = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);
+  if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[1]}-${m[2]}-${m[3]}` : "";
+}
+function parseStocktake(sheets) {
+  const rows = [];
+  let date = "",
+    syrveForm = false,
+    used = 0;
+  const find = (row, re) => (row || []).findIndex(c => re.test(String(c ?? "").trim()));
+  for (const aoa of sheets) {
+    const h = aoa.findIndex(r => (r || []).some(c => COUNTED_RE.test(String(c ?? ""))));
+    if (h < 0) continue;
+    if (!date) {
+      for (const r of aoa.slice(0, h)) {
+        const k = find(r, /თარიღ|^date/i);
+        if (k < 0) continue;
+        for (const c of r.slice(k + 1)) {
+          date = sheetDate(c);
+          if (date) break;
+        }
+        if (date) break;
+      }
+    }
+    const cc = find(aoa[h], COUNTED_RE);
+    let ci = find(aoa[h], /^id$/i),
+      cn = find(aoa[h], /პროდუქტი|product|name/i),
+      first = h + 1,
+      form = false;
+    if (ci < 0 && cn < 0) {
+      for (let k = h; k < Math.min(h + 3, aoa.length); k++) {
+        const j = find(aoa[k], /^დასახელება$/i);
+        if (j >= 0) {
+          cn = j;
+          first = k + 1;
+          form = true;
+          break;
+        }
+      }
+    }
+    if (ci < 0 && cn < 0) continue;
+    used++;
+    if (form) syrveForm = true;
+    for (const r of aoa.slice(first)) {
+      if (!r) continue;
+      const id = ci >= 0 ? String(r[ci] ?? "").trim() : "",
+        name = cn >= 0 ? String(r[cn] ?? "").trim() : "";
+      if (!id && !name) continue;
+      let counted = String(r[cc] ?? "").trim();
+      if (/^დასახელება$/i.test(name) || COUNTED_RE.test(counted)) continue;
+      if (form && counted === "") counted = "0";
+      rows.push({
+        id,
+        name,
+        counted
+      });
+    }
+  }
+  return {
+    rows,
+    date,
+    syrveForm,
+    sheets: used
+  };
+}
+const MAX_KEEP = 3 * 1024 * 1024;
+function toBase64(buf) {
+  const b = new Uint8Array(buf);
+  let s = "";
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+  return btoa(s);
+}
 async function readStocktake(file) {
   const X = await loadXlsx();
-  const wb = X.read(await file.arrayBuffer(), {
+  const buf = await file.arrayBuffer();
+  const wb = X.read(buf, {
     type: "array"
   });
-  const aoa = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {
+  const res = parseStocktake(wb.SheetNames.map(n => X.utils.sheet_to_json(wb.Sheets[n], {
     header: 1,
     raw: true,
     defval: ""
-  });
-  const h = aoa.findIndex(r => r.some(c => /ფაქტიური|counted/i.test(String(c))));
-  if (h < 0) throw new Error("no_header");
-  const head = aoa[h].map(c => String(c).trim());
-  const col = re => head.findIndex(c => re.test(c));
-  const ci = col(/^id$/i),
-    cn = col(/პროდუქტი|product|name/i),
-    cc = col(/ფაქტიური|counted/i);
-  return aoa.slice(h + 1).map(r => ({
-    id: ci >= 0 ? String(r[ci]).trim() : "",
-    name: cn >= 0 ? String(r[cn]).trim() : "",
-    counted: String(r[cc] ?? "").trim()
-  })).filter(r => r.id || r.name);
+  })));
+  if (!res.sheets) throw new Error("no_header");
+  res.data = buf.byteLength <= MAX_KEEP ? toBase64(buf) : "";
+  return res;
 }
 function ImportModal({
   t,
@@ -2828,6 +2907,7 @@ function ImportModal({
   const s = t.stock.my;
   const [rows, setRows] = useState(null);
   const [file, setFile] = useState("");
+  const [info, setInfo] = useState(null);
   const [day, setDay] = useState(today);
   const [mode, setMode] = useState("open");
   const [err, setErr] = useState("");
@@ -2837,9 +2917,19 @@ function ImportModal({
     if (!f) return;
     setErr("");
     setRows(null);
+    setInfo(null);
     try {
-      setRows(await readStocktake(f));
+      const res = await readStocktake(f);
+      setRows(res.rows);
       setFile(f.name);
+      const fromFile = !!res.date && res.date <= today;
+      if (fromFile) setDay(res.date);
+      setInfo({
+        syrveForm: res.syrveForm,
+        sheets: res.sheets,
+        dateFromFile: fromFile,
+        data: res.data
+      });
     } catch (x) {
       setErr(s.errors[x.message] || x.message);
     }
@@ -2854,7 +2944,8 @@ function ImportModal({
         day,
         mode,
         file,
-        rows
+        rows,
+        data: info?.data || undefined
       })));
     } catch (x) {
       setErr(s.errors[x.message] || x.message);
@@ -2886,7 +2977,11 @@ function ImportModal({
     onChange: pick
   })), rows && React.createElement("div", {
     className: "small"
-  }, s.readRows(rows.length, counted)), React.createElement("div", {
+  }, s.readRows(rows.length, counted)), info?.syrveForm && React.createElement("div", {
+    className: "muted small"
+  }, s.formNote(info.sheets)), info?.data && React.createElement("div", {
+    className: "muted small"
+  }, s.fileKept), React.createElement("div", {
     className: "my-import-when"
   }, React.createElement("label", {
     className: "field"
@@ -2897,8 +2992,16 @@ function ImportModal({
     type: "date",
     max: today,
     value: day,
-    onChange: e => setDay(e.target.value || today)
-  })), React.createElement("div", {
+    onChange: e => {
+      setDay(e.target.value || today);
+      setInfo(i => i && {
+        ...i,
+        dateFromFile: false
+      });
+    }
+  }), info?.dateFromFile && React.createElement("span", {
+    className: "muted small"
+  }, s.dateFromFile)), React.createElement("div", {
     className: "segmented"
   }, ["open", "close"].map(m => React.createElement("button", {
     key: m,
@@ -3218,7 +3321,11 @@ function MyHistory({
     className: "tag"
   }, s.startTag), React.createElement("div", {
     className: "muted small"
-  }, s.importedAt, " ", stampStr(tk.at))), React.createElement("td", null, tk.file || "—", tk.miss.length > 0 && React.createElement("div", {
+  }, s.importedAt, " ", stampStr(tk.at))), React.createElement("td", null, tk.hasFile ? React.createElement("a", {
+    href: `/api/stock/my/file?take=${encodeURIComponent(tk.id)}`,
+    download: tk.file || true,
+    title: s.download
+  }, "⬇ ", tk.file || s.download) : tk.file || "—", tk.miss.length > 0 && React.createElement("div", {
     className: "warn-text small",
     title: tk.miss.join(", ")
   }, s.missRows(tk.miss.length))), React.createElement("td", {
