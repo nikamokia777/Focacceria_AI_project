@@ -154,7 +154,7 @@ const T = {
         show: "ნახვა",
         startTitle: "MyStorage-ის დასაწყებად:",
         startSteps: ["„⬇ Excel“ — ჩამოტვირთეთ ფაილი (ყველა პროდუქტი, Syrve-ს რაოდენობით).", "დათვლისას შეავსეთ სვეტი „ფაქტიური“ (ცარიელი = არ დათვლილა).",
-          "„⬆ ინვენტარიზაციის ატვირთვა“ — აირჩიეთ ფაილი, დათვლის თარიღი და „გახსნამდე“ / „დახურვის შემდეგ“."],
+          "„⬆ ინვენტარიზაციის ატვირთვა“ — აირჩიეთ ფაილი (ჩვენი ⬇ Excel ან Syrve-ის ინვენტარიზაციის ფორმა), დათვლის თარიღი და „გახსნამდე“ / „დახურვის შემდეგ“."],
         syrveError: "Syrve-დან გაყიდვები / ჩამოწერები ვერ წავიკითხე: ",
         export: "Excel", import: "ინვენტარიზაციის ატვირთვა", history: "ისტორია",
         onlyCounted: "მხოლოდ დათვლილი", onlyNot: "ჯერ არ ითვლება",
@@ -188,9 +188,11 @@ const T = {
         deleteFirst: "ეს პირველი ინვენტარიზაციაა — წაშლის შემდეგ MyStorage თავიდან დაიწყება (ხელით ცვლილებებიც წაიშლება). წავშალო?",
         deleteOne: (d) => `წავშალო ინვენტარიზაცია ${d}?`,
         importTitle: "ინვენტარიზაციის ატვირთვა",
-        importFirst: "პირველი ინვენტარიზაცია: დათვლილი რაოდენობა გახდება MyStorage-ის საწყისი ნაშთი. ცარიელი „ფაქტიური“ = პროდუქტი ჯერ არ ითვლება.",
+        importFirst: "პირველი ინვენტარიზაცია: დათვლილი რაოდენობა გახდება MyStorage-ის საწყისი ნაშთი. ჩვენს ⬇ Excel-ში ცარიელი „ფაქტიური“ = პროდუქტი ჯერ არ ითვლება; Syrve-ის ინვენტარიზაციის ფორმაში ცარიელი = 0.",
         importLater: "MyStorage არ შეიცვლება — ნახავთ სხვაობებს Syrve-სთან და MyStorage-სთან ცალ-ცალკე; „დადასტურება“ მათ ისტორიაში გადაიტანს.",
         file: "Excel-ის ფაილი", countDay: "დათვლის თარიღი", readRows: (a, b) => `წაკითხულია ${a} ხაზი, დათვლილი — ${b}`,
+        formNote: (n) => `Syrve-ის ინვენტარიზაციის ფორმა (${n} ფურცელი) — ცარიელი „ფაქტიური ნაშთი“ = 0.`,
+        dateFromFile: "თარიღი ფაილიდან აიღო — საჭიროების შემთხვევაში შეცვალეთ.", fileKept: "ფაილი ინვენტარიზაციასთან ერთად შეინახება.", download: "ჩამოტვირთვა",
         cancel: "გაუქმება", doImport: "ატვირთვა",
         note: "MyStorage = ინვენტარიზაცია + Telegram-ში დადასტურებული ზედნადებები + ბაზარი („მივიღეთ:“) ± მომზადებული ნახევარფაბრიკატები („მოვამზადეთ:“ — ემატება, მისი ინგრედიენტები აკლდება) − Syrve-ის გაყიდვები (რეცეპტით; ჩვენ მიერ თვლილი ნ/ფ აკლდება თვითონ) − Syrve-ის ჩამოწერის აქტები ± ხელით ცვლილებები.",
         tg: {
@@ -215,7 +217,8 @@ const T = {
         errors: { no_header: "ფაილში ვერ ვიპოვე სვეტი „ფაქტიური“.", xlsx: "Excel-ის ბიბლიოთეკა ვერ ჩაიტვირთა — შეამოწმეთ ინტერნეტი.",
           no_rows: "ფაილში დათვლილი რაოდენობა ვერ ვიპოვე (სვეტი „ფაქტიური“ ცარიელია ან პროდუქტები ვერ ვიცანი).",
           bad_day: "დათვლის თარიღი არასწორია.", before_start: "ეს თარიღი MyStorage-ის დაწყებამდეა.", not_latest: "მხოლოდ ბოლო ინვენტარიზაცია იშლება.",
-          no_start: "ჯერ ატვირთეთ პირველი ინვენტარიზაცია (MyStorage → ⬆).", bad_number: "რიცხვი არასწორია.", not_found: "ვერ მოიძებნა." },
+          no_start: "ჯერ ატვირთეთ პირველი ინვენტარიზაცია (MyStorage → ⬆).", bad_number: "რიცხვი არასწორია.", not_found: "ვერ მოიძებნა.",
+          bad_file: "ფაილი ვერ შევინახე." },
       },
     },
     semi: {
@@ -396,7 +399,7 @@ const T = {
         show: "show",
         startTitle: "To start MyStorage:",
         startSteps: ["„⬇ Excel“ — download the sheet (every product, with Syrve's amount).", "When counting, fill in the „ფაქტიური“ (counted) column (empty = not counted).",
-          "„⬆ Upload stocktake“ — pick the file, the count date and „before opening“ / „after closing“."],
+          "„⬆ Upload stocktake“ — pick the file (our ⬇ Excel or Syrve's stocktake form), the count date and „before opening“ / „after closing“."],
         syrveError: "Could not read Syrve sales / write-offs: ",
         export: "Excel", import: "Upload stocktake", history: "History",
         onlyCounted: "Counted only", onlyNot: "Not counted yet",
@@ -430,9 +433,11 @@ const T = {
         deleteFirst: "This is the first stocktake — deleting it restarts MyStorage (hand edits are deleted too). Delete?",
         deleteOne: (d) => `Delete the stocktake of ${d}?`,
         importTitle: "Upload a stocktake",
-        importFirst: "First stocktake: the counted amounts become MyStorage's opening amounts. An empty „ფაქტიური“ = the product isn't counted yet.",
+        importFirst: "First stocktake: the counted amounts become MyStorage's opening amounts. In our ⬇ Excel an empty „ფაქტიური“ = the product isn't counted yet; in Syrve's stocktake form an empty count = 0.",
         importLater: "MyStorage won't change — you'll see the differences from Syrve and from MyStorage separately; „Confirm“ moves them to History.",
         file: "Excel file", countDay: "Count date", readRows: (a, b) => `${a} line(s) read, ${b} counted`,
+        formNote: (n) => `Syrve's stocktake form (${n} sheet(s)) — an empty „ფაქტიური ნაშთი“ = 0.`,
+        dateFromFile: "Date taken from the file — change it if needed.", fileKept: "The file is kept with the stocktake.", download: "Download",
         cancel: "Cancel", doImport: "Upload",
         note: "MyStorage = stocktake + waybills approved in Telegram + bazaar („მივიღეთ:“) ± cooked semi-finished goods („მოვამზადეთ:“ — added, their ingredients taken) − Syrve sales (by recipe; a semi-finished good we track is taken itself) − Syrve write-off acts ± hand edits.",
         tg: {
@@ -457,7 +462,8 @@ const T = {
         errors: { no_header: "Could not find the „ფაქტიური“ (counted) column.", xlsx: "The Excel library could not load — check the internet connection.",
           no_rows: "No counted amounts in the file (the „ფაქტიური“ column is empty or the products weren't recognised).",
           bad_day: "Wrong count date.", before_start: "This date is before MyStorage started.", not_latest: "Only the newest stocktake can be deleted.",
-          no_start: "Upload the first stocktake first (MyStorage → ⬆).", bad_number: "Not a number.", not_found: "Not found." },
+          no_start: "Upload the first stocktake first (MyStorage → ⬆).", bad_number: "Not a number.", not_found: "Not found.",
+          bad_file: "The file could not be saved." },
       },
     },
     semi: {
@@ -1630,25 +1636,86 @@ async function exportStocktake(t, items, today) {
   X.writeFile(wb, `focacceria-stocktake-${today}.xlsx`);
 }
 
-// Rows of a filled sheet: the header row is the one with „ფაქტიური“ (or "Counted"); ID wins over the name.
+// ── stocktake parser (pure: tests/test-stockform.mjs reads it from this file) ──
+// sheets: [[row, …], …] → { rows: [{ id, name, counted }], date: "YYYY-MM-DD" | "", syrveForm, sheets }
+// Two layouts are read:
+// - our ⬇ Excel sheet: header „პროდუქტი“ … „ფაქტიური“ … „ID“ (ID wins over the name); empty = not counted;
+// - Syrve's printed counting form („ინვენტარიზაციის ფორმა“): the header has „ფაქტიური ნაშთი“, the names sit
+//   one row below under „დასახელება“, goods and semi-finished goods are on separate sheets (all are read),
+//   the date is next to „თარიღიზე:“; an empty count = 0 (the owner's rule for this form).
+const COUNTED_RE = /ფაქტიური|counted/i;
+function sheetDate(v) {
+  if (typeof v === "number" && v > 30000 && v < 80000) return new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 86400000).toISOString().slice(0, 10);
+  const s = String(v ?? "").trim();
+  let m = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);
+  if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[1]}-${m[2]}-${m[3]}` : "";
+}
+function parseStocktake(sheets) {
+  const rows = [];
+  let date = "", syrveForm = false, used = 0;
+  const find = (row, re) => (row || []).findIndex((c) => re.test(String(c ?? "").trim()));
+  for (const aoa of sheets) {
+    const h = aoa.findIndex((r) => (r || []).some((c) => COUNTED_RE.test(String(c ?? ""))));
+    if (h < 0) continue;
+    if (!date) {
+      for (const r of aoa.slice(0, h)) {
+        const k = find(r, /თარიღ|^date/i);
+        if (k < 0) continue;
+        for (const c of r.slice(k + 1)) { date = sheetDate(c); if (date) break; }
+        if (date) break;
+      }
+    }
+    const cc = find(aoa[h], COUNTED_RE);
+    let ci = find(aoa[h], /^id$/i), cn = find(aoa[h], /პროდუქტი|product|name/i), first = h + 1, form = false;
+    if (ci < 0 && cn < 0) {
+      for (let k = h; k < Math.min(h + 3, aoa.length); k++) {
+        const j = find(aoa[k], /^დასახელება$/i);
+        if (j >= 0) { cn = j; first = k + 1; form = true; break; }
+      }
+    }
+    if (ci < 0 && cn < 0) continue;
+    used++;
+    if (form) syrveForm = true;
+    for (const r of aoa.slice(first)) {
+      if (!r) continue;
+      const id = ci >= 0 ? String(r[ci] ?? "").trim() : "", name = cn >= 0 ? String(r[cn] ?? "").trim() : "";
+      if (!id && !name) continue;
+      let counted = String(r[cc] ?? "").trim();
+      // Syrve's form repeats its header rows at each printed page break
+      if (/^დასახელება$/i.test(name) || COUNTED_RE.test(counted)) continue;
+      if (form && counted === "") counted = "0";
+      rows.push({ id, name, counted });
+    }
+  }
+  return { rows, date, syrveForm, sheets: used };
+}
+// ── end of the stocktake parser ──
+
+const MAX_KEEP = 3 * 1024 * 1024; // files up to 3 MB are kept with their stocktake
+function toBase64(buf) {
+  const b = new Uint8Array(buf);
+  let s = "";
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+// A chosen file → parsed rows + the file itself (base64) to keep with the stocktake.
 async function readStocktake(file) {
   const X = await loadXlsx();
-  const wb = X.read(await file.arrayBuffer(), { type: "array" });
-  const aoa = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: "" });
-  const h = aoa.findIndex((r) => r.some((c) => /ფაქტიური|counted/i.test(String(c))));
-  if (h < 0) throw new Error("no_header");
-  const head = aoa[h].map((c) => String(c).trim());
-  const col = (re) => head.findIndex((c) => re.test(c));
-  const ci = col(/^id$/i), cn = col(/პროდუქტი|product|name/i), cc = col(/ფაქტიური|counted/i);
-  return aoa.slice(h + 1)
-    .map((r) => ({ id: ci >= 0 ? String(r[ci]).trim() : "", name: cn >= 0 ? String(r[cn]).trim() : "", counted: String(r[cc] ?? "").trim() }))
-    .filter((r) => r.id || r.name);
+  const buf = await file.arrayBuffer();
+  const wb = X.read(buf, { type: "array" });
+  const res = parseStocktake(wb.SheetNames.map((n) => X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: "" })));
+  if (!res.sheets) throw new Error("no_header");
+  res.data = buf.byteLength <= MAX_KEEP ? toBase64(buf) : "";
+  return res;
 }
 
 function ImportModal({ t, guard, today, started, onDone, onClose }) {
   const s = t.stock.my;
   const [rows, setRows] = useState(null);
   const [file, setFile] = useState("");
+  const [info, setInfo] = useState(null); // { syrveForm, sheets, dateFromFile, data }
   const [day, setDay] = useState(today);
   const [mode, setMode] = useState("open");
   const [err, setErr] = useState("");
@@ -1656,14 +1723,20 @@ function ImportModal({ t, guard, today, started, onDone, onClose }) {
   const pick = async (e) => {
     const f = e.target.files[0];
     if (!f) return;
-    setErr(""); setRows(null);
-    try { setRows(await readStocktake(f)); setFile(f.name); }
+    setErr(""); setRows(null); setInfo(null);
+    try {
+      const res = await readStocktake(f);
+      setRows(res.rows); setFile(f.name);
+      const fromFile = !!res.date && res.date <= today;
+      if (fromFile) setDay(res.date);
+      setInfo({ syrveForm: res.syrveForm, sheets: res.sheets, dateFromFile: fromFile, data: res.data });
+    }
     catch (x) { setErr(s.errors[x.message] || x.message); }
   };
   const counted = rows ? rows.filter((r) => r.counted !== "").length : 0;
   const go = async () => {
     setBusy(true); setErr("");
-    try { onDone(await guard(() => api("/api/stock/my", { action: "import", day, mode, file, rows }))); }
+    try { onDone(await guard(() => api("/api/stock/my", { action: "import", day, mode, file, rows, data: info?.data || undefined }))); }
     catch (x) { setErr(s.errors[x.message] || x.message); setBusy(false); }
   };
   return (
@@ -1679,10 +1752,13 @@ function ImportModal({ t, guard, today, started, onDone, onClose }) {
           <input className="input" type="file" accept=".xlsx,.xls,.csv" onChange={pick} />
         </label>
         {rows && <div className="small">{s.readRows(rows.length, counted)}</div>}
+        {info?.syrveForm && <div className="muted small">{s.formNote(info.sheets)}</div>}
+        {info?.data && <div className="muted small">{s.fileKept}</div>}
         <div className="my-import-when">
           <label className="field">
             <span className="field-label">{s.countDay}</span>
-            <input className="input" type="date" max={today} value={day} onChange={(e) => setDay(e.target.value || today)} />
+            <input className="input" type="date" max={today} value={day} onChange={(e) => { setDay(e.target.value || today); setInfo((i) => i && { ...i, dateFromFile: false }); }} />
+            {info?.dateFromFile && <span className="muted small">{s.dateFromFile}</span>}
           </label>
           <div className="segmented">
             {["open", "close"].map((m) => <button key={m} className={mode === m ? "on" : ""} onClick={() => setMode(m)}>{s.modes[m]}</button>)}
@@ -1849,7 +1925,7 @@ function MyHistory({ t, ov, onAct }) {
               {ov.takes.map((tk, i) => (
                 <tr key={tk.id}>
                   <td className="nowrap">{dmy(tk.day)} · {s.modes[tk.mode]}{tk.first && <span className="tag">{s.startTag}</span>}<div className="muted small">{s.importedAt} {stampStr(tk.at)}</div></td>
-                  <td>{tk.file || "—"}{tk.miss.length > 0 && <div className="warn-text small" title={tk.miss.join(", ")}>{s.missRows(tk.miss.length)}</div>}</td>
+                  <td>{tk.hasFile ? <a href={`/api/stock/my/file?take=${encodeURIComponent(tk.id)}`} download={tk.file || true} title={s.download}>⬇ {tk.file || s.download}</a> : (tk.file || "—")}{tk.miss.length > 0 && <div className="warn-text small" title={tk.miss.join(", ")}>{s.missRows(tk.miss.length)}</div>}</td>
                   <td className="r mono">{tk.count}</td>
                   <td className="r mono">{tk.lines.filter((l) => l.side === "s").length}</td>
                   <td className="r mono">{tk.first ? "—" : tk.lines.filter((l) => l.side === "m").length}</td>
