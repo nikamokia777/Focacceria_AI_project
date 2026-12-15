@@ -8,6 +8,7 @@
 //   GET  /api/telegram-setup   connect the Telegram bot to this app (run once)
 //   POST /telegram-webhook     Telegram delivers group messages / button taps here
 //   GET  /wa/<token>/<a|d>     opens WhatsApp (accountant / distributor) for a waybill
+//   GET  /api/gmail/callback   Google returns here after the CEO connects Gmail (checked by a one-time state, docs.js)
 //
 // Password required (the CEO sets it with /password in the bot):
 //   GET/POST /api/base-prices  all products
@@ -23,6 +24,7 @@
 //
 // Everything else is served from the static files in /public.
 //
+// Every hour at :07 (its own cron) the Documents tab reads new Wolt / Glovo / Bolt reports from Gmail (docs.js).
 // Every 15 minutes (cron in wrangler.jsonc) stock is checked against the minimums
 // and the bank statements and rs.ge waybills are synced (so the Debts page
 // doesn't have to), and Syrve's cost prices for the Menu tab are read in the background.
@@ -41,6 +43,7 @@ import { scheduledMenuCosts } from "./menu.js";
 import { scheduledWaybills } from "./waybills.js";
 import { handleUsage, handleUsageItem } from "./usage.js";
 import { handleSemi } from "./semi.js";
+import { handleGmailCallback, scheduledDocs, DOCS_CRON } from "./docs.js";
 
 const JSON_HEADERS = { "Content-Type": "application/json", "Cache-Control": "no-store" };
 
@@ -235,6 +238,7 @@ export default {
     if (path === "/api/status") return handleStatus(env);
     if (path === "/api/telegram-setup") return handleTelegramSetup(request, env);
     if (path === "/telegram-webhook") return handleTelegramWebhook(request, env, ctx);
+    if (path === "/api/gmail/callback") return handleGmailCallback(request, env);
 
     const wa = path.match(/^\/wa\/([^/]+)\/([ad])\/?$/);
     if (wa && env.STORE) return handleWhatsAppLink(env, ctx, wa[1], wa[2]);
@@ -264,6 +268,8 @@ export default {
 
   async scheduled(event, env, ctx) {
     if (!env.STORE) return;
+    // Documents: Gmail once an hour, on a cron of its own (its own ~50 outside calls, see docs.js)
+    if (event.cron === DOCS_CRON) { ctx.waitUntil(scheduledDocs(env).catch((err) => console.error("docs sync failed:", err?.stack || err))); return; }
     if (env.SYRVE_URL) ctx.waitUntil(scheduledStockCheck(env).catch((err) => console.error("stock check failed:", err?.stack || err)));
     if (env.SYRVE_URL) ctx.waitUntil(scheduledMenuCosts(env).catch((err) => console.error("menu costs failed:", err?.stack || err)));
     ctx.waitUntil(scheduledBankSync(env).catch((err) => console.error("bank sync failed:", err?.stack || err)));

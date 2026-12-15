@@ -8,7 +8,8 @@
     "binding": "ASSETS"
   },
   // Storage tab: compare stock with the minimums every 15 minutes and post alarms to Telegram.
-  "triggers": { "crons": ["*/15 * * * *"] },
+  // Documents tab: read new Wolt / Glovo / Bolt reports from Gmail once an hour (docs.js).
+  "triggers": { "crons": ["*/15 * * * *", "7 * * * *"] },
   // Shared storage for base prices and the Telegram bot's memory.
   // Replace the id below with the ID of the KV namespace you create in Cloudflare.
   "kv_namespaces": [
