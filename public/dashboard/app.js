@@ -1,5 +1,5 @@
-/* Dashboard — 8 tabs: fixed cost, variable cost, live income, monthly income,
-   debts, ratings, employees, tasks.  Georgian / English.
+/* Dashboard — tabs: fixed cost, variable cost, live income, monthly income, menu,
+   debts, ratings, employees, tasks, documents (Wolt / Glovo / Bolt reports from Gmail).  Georgian / English.
    Open with ?demo=1 to try it with sample data (nothing is saved to the server). */
 
 (() => {
@@ -13,7 +13,7 @@ const SUBITEMS_ENABLED = false;          // (old idea; fixed costs now have prov
 const LIVE_REFRESH_MS = 2 * 60 * 1000;   // live income auto-refresh
 const CURRENCY = "₾";
 
-const TABS = ["fixed", "variable", "live", "monthly", "menu", "debts", "ratings", "employees", "tasks"];
+const TABS = ["fixed", "variable", "live", "monthly", "menu", "debts", "ratings", "employees", "tasks", "documents"];
 const FIXED_PRESETS = ["rent", "utilities", "internet", "salaries", "program", "cleaning", "outsourcing"];
 const VAR_TYPES = ["goods", "jars", "packaging", "other"];
 const PLATFORMS = ["wolt", "glovo", "bolt", "other"];
@@ -27,6 +27,28 @@ const T = {
     tab_fixed: "ფიქსირებული ხარჯები", tab_variable: "ცვლადი ხარჯები", tab_live: "შემოსავალი ახლა",
     tab_monthly: "თვიური შემოსავალი", tab_debts: "ვალები", tab_ratings: "რეიტინგები",
     tab_employees: "თანამშრომლები", tab_tasks: "დავალებები", tab_menu: "მენიუ",
+    tab_documents: "დოკუმენტები",
+    docs_sub: "Wolt-ის, Glovo-ს და Bolt-ის ანგარიშები და ინვოისები Gmail-იდან — ფაილებით.",
+    docs_all: "ყველა", docs_all_dates: "ყველა თარიღი", docs_clear_dates: "თარიღის გასუფთავება",
+    docs_search: "ძებნა: სათაური, ტექსტი, ფაილი…", docs_connect: "Gmail-ის მიერთება", docs_connect_title: "Gmail ჯერ არ არის მიერთებული",
+    docs_connect_steps: "დააჭირეთ ღილაკს და აირჩიეთ ის Gmail, სადაც ანგარიშები მოდის. Google გაჩვენებთ გაფრთხილებას „Google hasn't verified this app“ — დააჭირეთ „Advanced“ → „Go to … (unsafe)“, მონიშნეთ Gmail-ის წაკითხვის უფლება და დააჭირეთ „Continue“. ეს ერთხელ ხდება.",
+    docs_readonly: "Gmail-ს მხოლოდ ვკითხულობთ — არაფერს ვაგზავნით, ვცვლით ან ვშლით.",
+    docs_not_configured: "Google-ის გასაღებები (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET) Cloudflare-ში ჯერ არ არის დამატებული.",
+    docs_reconnect: "Gmail-თან კავშირი გაწყდა (უფლება გაუქმდა ან პაროლი შეიცვალა) — მიაერთეთ თავიდან.",
+    docs_connected_as: "Gmail: {email}", docs_disconnect: "გათიშვა", docs_disconnect_q: "გავთიშო Gmail? შენახული დოკუმენტები და ფაილები დარჩება.",
+    docs_refresh: "განახლება", docs_checking: "ვამოწმებ Gmail-ს…", docs_last: "ბოლოს შემოწმდა: {t}",
+    docs_pending: "⏳ ძველი წერილები იტვირთება — დარჩა {n}", docs_capped: "დღევანდელი ლიმიტი ამოიწურა — დანარჩენი ხვალ ჩაიტვირთება თავისით.",
+    docs_err: "Gmail-ის შეცდომა", docs_none: "ამ ფილტრით დოკუმენტი არ მოიძებნა", docs_empty_first: "ჯერ არაფერი ჩატვირთულა — დააჭირეთ „განახლება“.",
+    docs_date: "თარიღი", docs_app: "აპი", docs_title: "სათაური", docs_period: "პერიოდი", docs_files: "ფაილები",
+    docs_view: "ნახვა", docs_download: "ჩამოტვირთვა", docs_open_gmail: "Gmail-ში გახსნა", docs_email: "წერილი",
+    docs_loading_email: "წერილი იტვირთება…", docs_email_gone: "წერილი Gmail-ში აღარ არის — ნაჩვენებია შენახული ტექსტი.",
+    docs_email_offline: "Gmail-ს ვერ დავუკავშირდი — ნაჩვენებია შენახული ტექსტი.",
+    docs_link_login: "ვერ ჩამოვტვირთე — Bolt შესვლას ითხოვს; გახსენით ბმული.", docs_link_expired: "ბმულს ვადა გაუვიდა.",
+    docs_link_failed: "ვერ ჩამოვტვირთე — გახსენით ბმული.", docs_link_later: "ვერ ჩამოვტვირთე — გახსენით ბმული.",
+    docs_link_too_big: "ფაილი 10 MB-ზე დიდია — გახსენით Gmail-ში.", docs_preview_more: "ნაჩვენებია პირველი {n} ხაზი",
+    gm_ok: "Gmail მიერთებულია — ვტვირთავ ანგარიშებს…", gm_denied: "Gmail-ის მიერთება გაუქმდა.", gm_expired: "მიერთების დრო ამოიწურა — სცადეთ თავიდან.",
+    gm_token_failed: "Google-მა შესვლა ვერ დაადასტურა — სცადეთ თავიდან.", gm_no_scope: "Gmail-ის წაკითხვის უფლება არ მონიშნეთ — სცადეთ თავიდან და მონიშნეთ ის.",
+    gm_no_refresh: "Google-მა გასაღები არ გასცა — სცადეთ თავიდან.", gm_not_configured: "Google-ის გასაღებები Cloudflare-ში ჯერ არ არის დამატებული.",
     menu_sub: "Syrve-დან: რა და რამდენი გაიყიდა, ფასი, რეცეპტის თვითღირებულება და მარჟა (დღგ-ს გარეშე). დააჭირეთ კერძს — გამოჩნდება რეცეპტი.",
     dish: "კერძი", sold: "გაიყიდა", revenue: "ნავაჭრი", price: "ფასი", cost_short: "თვითღირ.", margin: "მარჟა", food_cost_pct: "Food cost", now: "ახლა",
     delivery: "მიტანა", delivery_hint: "მიტანის ფასი Syrve-ის Wolt / Glovo / Bolt გაყიდვებიდან (აქციის გარეშე — სამივეზე ერთია). ▸ — თითო აპლიკაცია: აქცია და მარჟა მიმდინარე ფასით.",
@@ -239,6 +261,28 @@ const T = {
     tab_fixed: "Fixed costs", tab_variable: "Variable costs", tab_live: "Live income",
     tab_monthly: "Monthly income", tab_debts: "Debts", tab_ratings: "Ratings",
     tab_employees: "Employees", tab_tasks: "Tasks", tab_menu: "Menu",
+    tab_documents: "Documents",
+    docs_sub: "Wolt, Glovo and Bolt reports and invoices from Gmail — with their files.",
+    docs_all: "All", docs_all_dates: "All dates", docs_clear_dates: "Clear dates",
+    docs_search: "Search: subject, text, file…", docs_connect: "Connect Gmail", docs_connect_title: "Gmail isn't connected yet",
+    docs_connect_steps: "Press the button and choose the Gmail account the reports arrive in. Google shows a warning “Google hasn't verified this app” — click “Advanced” → “Go to … (unsafe)”, tick the permission to read Gmail and press “Continue”. You do this once.",
+    docs_readonly: "Gmail is only read — nothing is sent, changed or deleted.",
+    docs_not_configured: "The Google keys (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET) aren't in Cloudflare yet.",
+    docs_reconnect: "The Gmail connection broke (access revoked or password changed) — connect it again.",
+    docs_connected_as: "Gmail: {email}", docs_disconnect: "Disconnect", docs_disconnect_q: "Disconnect Gmail? Saved documents and files stay.",
+    docs_refresh: "Refresh", docs_checking: "Checking Gmail…", docs_last: "Last checked: {t}",
+    docs_pending: "⏳ Loading older emails — {n} left", docs_capped: "Today's limit is used up — the rest loads by itself tomorrow.",
+    docs_err: "Gmail error", docs_none: "No documents match these filters", docs_empty_first: "Nothing loaded yet — press “Refresh”.",
+    docs_date: "Date", docs_app: "App", docs_title: "Subject", docs_period: "Period", docs_files: "Files",
+    docs_view: "View", docs_download: "Download", docs_open_gmail: "Open in Gmail", docs_email: "Email",
+    docs_loading_email: "Loading the email…", docs_email_gone: "The email is no longer in Gmail — showing the saved text.",
+    docs_email_offline: "Couldn't reach Gmail — showing the saved text.",
+    docs_link_login: "Couldn't download — Bolt asks for a login; open the link.", docs_link_expired: "The link has expired.",
+    docs_link_failed: "Couldn't download — open the link.", docs_link_later: "Couldn't download — open the link.",
+    docs_link_too_big: "File over 10 MB — open it in Gmail.", docs_preview_more: "Showing the first {n} rows",
+    gm_ok: "Gmail connected — loading the reports…", gm_denied: "Connecting Gmail was cancelled.", gm_expired: "The sign-in took too long — try again.",
+    gm_token_failed: "Google didn't confirm the sign-in — try again.", gm_no_scope: "The permission to read Gmail wasn't ticked — try again and tick it.",
+    gm_no_refresh: "Google didn't issue a key — try again.", gm_not_configured: "The Google keys aren't in Cloudflare yet.",
     menu_sub: "From Syrve: what sold and how much, price, recipe cost and margin (without VAT). Click a dish to see its recipe.",
     dish: "Dish", sold: "Sold", revenue: "Revenue", price: "Price", cost_short: "Cost", margin: "Margin", food_cost_pct: "Food cost", now: "now",
     delivery: "Delivery", delivery_hint: "Delivery price from Syrve's Wolt / Glovo / Bolt sales (without promos — the same on all three). ▸ — each app: its promo and margin at the current price.",
@@ -702,7 +746,7 @@ function route() {
 async function render() {
   const view = $("#view");
   const renderers = { main: renderMain, fixed: renderFixed, variable: renderVariable, live: renderLive, monthly: renderMonthly,
-    menu: renderMenu, debts: renderDebts, ratings: renderRatings, employees: renderEmployees, tasks: renderTasks };
+    menu: renderMenu, debts: renderDebts, ratings: renderRatings, employees: renderEmployees, tasks: renderTasks, documents: renderDocuments };
   const demo = DEMO ? `<div class="notice">${esc(t("demo"))}</div>` : "";
   try {
     await renderers[S.tab](view, demo);
@@ -2694,7 +2738,229 @@ async function renderTasks(view, demo) {
 }
 
 // ====================== demo data ======================
+// ====================== 10. DOCUMENTS ======================
+// Wolt / Glovo / Bolt reports read from Gmail (server: docs.js). Filters: app, search, dates (all by default).
+// A row opens the email (read from Gmail when opened, in a sandbox without scripts) and its files:
+// PDF opens in a new tab, Excel / CSV are shown right here, everything can be downloaded.
+const DOC_SRCS = ["wolt", "glovo", "bolt"];
+const docQuery = () => {
+  const D = S.docs, r = (S.ranges || {}).docs;
+  const p = new URLSearchParams();
+  if (D.src) p.set("src", D.src);
+  if (D.q.trim()) p.set("q", D.q.trim());
+  if (r) { p.set("from", r.from); p.set("to", r.to); }
+  const s = p.toString();
+  return s ? "?" + s : "";
+};
+const fmtSize = b => (b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB");
+const fmtWhen = iso => { const d = new Date(iso); return isNaN(d) ? "" : `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const isSheet = f => /spreadsheet|excel|text\/csv/.test(f.type) || /\.(xlsx|xls|csv)$/i.test(f.name);
+const docFileUrl = (f, dl) => `${API}/docs/file?fid=${f.fid}${dl ? "&dl=1" : ""}`;
+const docErr = code => (code === "reconnect" ? t("docs_reconnect") : code === "not_configured" ? t("docs_not_configured") : `${t("docs_err")}: ${code}`);
+
+async function renderDocuments(view, demo, message = "") {
+  const D = S.docs || (S.docs = { src: "", q: "", open: "", data: null });
+  // back from Google's sign-in: /dashboard/?gmail=<result>#documents
+  const g = new URLSearchParams(location.search).get("gmail");
+  let startSync = false;
+  if (g) {
+    history.replaceState(null, "", location.pathname + location.hash);
+    if (g === "ok") { toast(t("gm_ok")); startSync = true; }
+    else return renderDocuments(view, demo, t("gm_" + g) !== "gm_" + g ? t("gm_" + g) : g);
+  }
+  if (!D.data) view.innerHTML = demo + `<div class="loading">${esc(t("loading"))}</div>`;
+  D.data = await api("/docs" + docQuery());
+  const r = D.data, range = (S.ranges || {}).docs;
+
+  if (!r.connected || r.broken) {
+    view.innerHTML = demo + head(t("tab_documents"), t("docs_sub")) +
+      (message ? `<div class="notice bad">${esc(message)}</div>` : "") +
+      (r.broken ? `<div class="notice bad">${esc(t("docs_reconnect"))}</div>` : "") +
+      `<div class="panel"><div class="panel-body doc-connect">
+        <h3>${esc(t("docs_connect_title"))}</h3>
+        ${r.configured ? `<p>${esc(t("docs_connect_steps"))}</p><p class="muted small">${esc(t("docs_readonly"))}</p>
+          <a class="btn primary" href="${API}/gmail/connect">${esc(t("docs_connect"))}</a>`
+        : `<p class="notice bad">${esc(t("docs_not_configured"))}</p>`}
+      </div></div>` + (r.sync.total ? `<div id="docList"></div>` : "");
+    if (r.sync.total) { $("#docList", view).innerHTML = docListHtml(r); wireDocList(view); }
+    return;
+  }
+
+  view.innerHTML = demo + head(t("tab_documents"), t("docs_sub"),
+    `<div class="range-pick"><button class="btn range-btn" id="rangeBtn" type="button">📅 ${esc(range ? rangeLabel(range) : t("docs_all_dates"))}</button><div class="rc-pop panel" id="calPop" hidden></div></div>
+     ${range ? `<button class="btn small" id="docClearDates" title="${esc(t("docs_clear_dates"))}">✕</button>` : ""}
+     <button class="btn" id="docRefresh">${esc(t("docs_refresh"))}</button>`) +
+    (message ? `<div class="notice bad">${esc(message)}</div>` : "") +
+    `<div class="doc-bar">
+      <div class="seg doc-src" id="docSrc"></div>
+      <input type="search" class="doc-search" id="docSearch" placeholder="${esc(t("docs_search"))}" value="${esc(D.q)}">
+    </div>
+    <div class="doc-status muted small" id="docStatus"></div>
+    <div id="docList"></div>
+    <div class="doc-foot muted small">${esc(t("docs_connected_as").replace("{email}", r.email || "—"))} ·
+      <button class="linkish" id="docDisconnect">${esc(t("docs_disconnect"))}</button> · ${esc(t("docs_readonly"))}</div>`;
+
+  docsPaint(view);
+  wireCalendar(view, "docs", () => renderDocuments(view, demo));
+  $("#docClearDates", view)?.addEventListener("click", () => { const x = { ...(S.ranges || {}) }; delete x.docs; S.ranges = x; renderDocuments(view, demo); });
+  $("#docRefresh", view).addEventListener("click", () => docsSync(view, true));
+  $("#docSearch", view).addEventListener("input", e => {
+    D.q = e.target.value;
+    clearTimeout(S.docTimer);
+    S.docTimer = setTimeout(() => docsReload(view).catch(err => toast(err.message)), 300);
+  });
+  $("#docDisconnect", view).addEventListener("click", async () => {
+    if (!confirm(t("docs_disconnect_q"))) return;
+    await api("/gmail/disconnect", { method: "POST", body: {} });
+    renderDocuments(view, demo);
+  });
+  // first fill, a step left over, or nothing checked for an hour: carry on by itself
+  const stale = !r.sync.runAt || Date.now() - Date.parse(r.sync.runAt) > 60 * 60e3;
+  if (startSync || (r.sync.pending && !r.sync.capped && !r.sync.error) || stale) docsSync(view, startSync);
+}
+
+// the parts that change while searching / syncing (the search box keeps its focus)
+function docsPaint(view) {
+  const D = S.docs, r = D.data;
+  const src = $("#docSrc", view);
+  if (src) {
+    src.innerHTML = [["", t("docs_all"), r.counts.all], ...DOC_SRCS.map(k => [k, t(k), r.counts[k]])]
+      .map(([k, label, c]) => `<button type="button" data-src="${k}" class="${D.src === k ? "on" : ""}">${esc(label)} <span class="doc-count">${c}</span></button>`).join("");
+    $$("button", src).forEach(b => b.addEventListener("click", () => { D.src = b.dataset.src; docsReload(view).catch(err => toast(err.message)); }));
+  }
+  const st = $("#docStatus", view);
+  if (st) {
+    const s = r.sync;
+    st.innerHTML = [
+      S.docsSyncing ? `⏳ ${esc(t("docs_checking"))}` : s.runAt ? esc(t("docs_last").replace("{t}", fmtWhen(s.runAt))) : "",
+      s.pending && !s.capped ? esc(t("docs_pending").replace("{n}", s.pending)) : "",
+      s.capped ? esc(t("docs_capped")) : "",
+      s.error ? `<span class="bad-text">${esc(docErr(s.error))}</span>` : "",
+    ].filter(Boolean).join(" · ");
+  }
+  $("#docList", view).innerHTML = docListHtml(r);
+  wireDocList(view);
+}
+
+async function docsReload(view) {
+  S.docs.data = await api("/docs" + docQuery());
+  if (S.tab === "documents") docsPaint(view);
+}
+
+async function docsSync(view, force) {
+  if (S.docsSyncing || DEMO) return;
+  S.docsSyncing = true;
+  docsPaint(view);
+  try {
+    for (let i = 0; i < 40; i++) {
+      const r = await api("/docs/sync" + (force && i === 0 ? "?force=1" : ""), { method: "POST", body: {} });
+      if (S.tab !== "documents") return;
+      await docsReload(view);
+      if (r.error || !r.pending || r.capped) break;
+    }
+  } catch (e) { toast(e.message); }
+  finally { S.docsSyncing = false; if (S.tab === "documents" && S.docs.data) docsPaint(view); }
+}
+
+function docListHtml(r) {
+  const D = S.docs;
+  if (!r.items.length) return `<div class="panel"><div class="empty">${esc(r.sync.total ? t("docs_none") : t("docs_empty_first"))}</div></div>`;
+  const rows = r.items.map(d => {
+    const open = D.open === d.id;
+    const nFiles = d.files.length + d.links.length;
+    return `<tr class="doc-row ${open ? "open" : ""}" data-id="${esc(d.id)}">
+        <td class="num nowrap">${esc(fmtWhen(d.date))}</td>
+        <td><span class="pill doc-app ${esc(d.src)}">${esc(t(d.src))}</span></td>
+        <td><div class="doc-subj">${esc(d.subject)}</div><div class="muted small doc-snip">${esc(d.snippet)}</div></td>
+        <td class="num nowrap">${d.period ? esc(`${dm(d.period.from)}–${dmy(d.period.to)}`) : ""}</td>
+        <td class="r nowrap">${nFiles ? `📎 ${nFiles}` : ""}</td></tr>` +
+      (open ? `<tr class="doc-detail"><td colspan="5">${docDetailHtml(d, r.email)}</td></tr>` : "");
+  }).join("");
+  return `<div class="panel"><div class="table-wrap"><table class="doc-table">
+    <thead><tr><th>${esc(t("docs_date"))}</th><th>${esc(t("docs_app"))}</th><th>${esc(t("docs_title"))}</th><th>${esc(t("docs_period"))}</th><th class="r">${esc(t("docs_files"))}</th></tr></thead>
+    <tbody>${rows}</tbody></table></div></div>`;
+}
+
+function docDetailHtml(d, email) {
+  const files = d.files.map(f => `<div class="doc-file">
+      <span class="doc-fname">${/pdf/.test(f.type) ? "📄" : isSheet(f) ? "📊" : "📎"} ${esc(f.label ? `${f.label} — ${f.name}` : f.name)} <span class="muted small">${esc(fmtSize(f.size))}</span></span>
+      <span class="actions">
+        ${/pdf/.test(f.type) ? `<a class="btn small" href="${docFileUrl(f)}" target="_blank" rel="noopener">${esc(t("docs_view"))}</a>`
+          : isSheet(f) ? `<button class="btn small" data-sheet="${esc(f.fid)}" data-name="${esc(f.name)}">${esc(t("docs_view"))}</button>` : ""}
+        <a class="btn small" href="${docFileUrl(f, true)}" download>⬇ ${esc(t("docs_download"))}</a>
+      </span></div><div class="doc-sheet" id="sheet-${esc(f.fid)}" hidden></div>`).join("");
+  const links = d.links.map(l => `<div class="doc-file">
+      <span class="doc-fname">🔗 ${l.url ? `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>` : esc(l.label)}</span>
+      ${l.note ? `<span class="muted small">${esc(t("docs_link_" + l.note))}</span>` : ""}</div>`).join("");
+  const gmail = `https://mail.google.com/mail/u/?authuser=${encodeURIComponent(email || "")}#all/${encodeURIComponent(d.thread)}`;
+  return `<div class="doc-open">
+    <div class="doc-files">${files}${links}</div>
+    <div class="actions"><button class="btn small" data-email="${esc(d.id)}">✉ ${esc(t("docs_email"))}</button>
+      <a class="btn small" href="${gmail}" target="_blank" rel="noopener">${esc(t("docs_open_gmail"))} ↗</a></div>
+    <div class="doc-mail" id="mail-${esc(d.id)}" hidden></div></div>`;
+}
+
+function wireDocList(view) {
+  const D = S.docs;
+  $$(".doc-row", view).forEach(tr => tr.addEventListener("click", () => {
+    D.open = D.open === tr.dataset.id ? "" : tr.dataset.id;
+    $("#docList", view).innerHTML = docListHtml(D.data);
+    wireDocList(view);
+  }));
+  $$("[data-sheet]", view).forEach(b => b.addEventListener("click", e => { e.stopPropagation(); showSheet(view, b.dataset.sheet, b.dataset.name); }));
+  $$("[data-email]", view).forEach(b => b.addEventListener("click", e => { e.stopPropagation(); showEmail(view, b.dataset.email); }));
+}
+
+// an Excel / CSV file as a table (first 300 rows of each sheet)
+async function showSheet(view, fid, name) {
+  const box = $("#sheet-" + fid, view);
+  if (!box) return;
+  if (!box.hidden) { box.hidden = true; return; }
+  box.hidden = false;
+  box.innerHTML = `<div class="loading">${esc(t("loading"))}</div>`;
+  try {
+    if (!window.XLSX) throw new Error("Excel library not loaded");
+    const res = await fetch(docFileUrl({ fid }), { credentials: "same-origin" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const buf = await res.arrayBuffer();
+    const wb = /\.csv$/i.test(name) ? XLSX.read(new TextDecoder().decode(buf), { type: "string" }) : XLSX.read(buf, { type: "array" });
+    const LIMIT = 300;
+    const draw = sheetName => {
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, raw: false, defval: "" }).filter(r => r.some(c => String(c).trim() !== ""));
+      const width = Math.max(1, ...rows.slice(0, LIMIT).map(r => r.length));
+      box.innerHTML = (wb.SheetNames.length > 1 ? `<div class="seg doc-sheets">${wb.SheetNames.map(s => `<button type="button" data-s="${esc(s)}" class="${s === sheetName ? "on" : ""}">${esc(s)}</button>`).join("")}</div>` : "") +
+        `<div class="table-wrap doc-sheet-wrap"><table class="doc-xl"><tbody>${rows.slice(0, LIMIT).map((r, i) =>
+          `<tr>${Array.from({ length: width }, (_, j) => `<${i ? "td" : "th"}>${esc(r[j] ?? "")}</${i ? "td" : "th"}>`).join("")}</tr>`).join("")}</tbody></table></div>` +
+        (rows.length > LIMIT ? `<div class="muted small">${esc(t("docs_preview_more").replace("{n}", LIMIT))}</div>` : "");
+      $$("[data-s]", box).forEach(b => b.addEventListener("click", e => { e.stopPropagation(); draw(b.dataset.s); }));
+    };
+    draw(wb.SheetNames[0]);
+  } catch (e) { box.innerHTML = `<div class="notice bad">${esc(e.message)}</div>`; }
+}
+
+// the email itself, in a sandbox: no scripts, links open in a new tab
+async function showEmail(view, id) {
+  const box = $("#mail-" + id, view);
+  if (!box) return;
+  if (!box.hidden) { box.hidden = true; return; }
+  box.hidden = false;
+  box.innerHTML = `<div class="loading">${esc(t("docs_loading_email"))}</div>`;
+  try {
+    const r = await api("/docs/body?id=" + encodeURIComponent(id));
+    const note = r.gone ? t("docs_email_gone") : r.offline ? t("docs_email_offline") : "";
+    if (!r.html) { box.innerHTML = (note ? `<div class="notice">${esc(note)}</div>` : "") + `<pre class="doc-text">${esc(r.text || "")}</pre>`; return; }
+    const frame = document.createElement("iframe");
+    frame.className = "doc-frame";
+    frame.setAttribute("sandbox", "allow-popups allow-popups-to-escape-sandbox");
+    frame.setAttribute("referrerpolicy", "no-referrer");
+    frame.srcdoc = `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https: data:; style-src 'unsafe-inline' https:; font-src https: data:"><base target="_blank">` + r.html;
+    box.innerHTML = note ? `<div class="notice">${esc(note)}</div>` : "";
+    box.appendChild(frame);
+  } catch (e) { box.innerHTML = `<div class="notice bad">${esc(e.message)}</div>`; }
+}
+
 function demoApi(path, opts) {
+  if (path.startsWith("/docs") || path.startsWith("/gmail")) return demoDocs(path);
   const now = new Date();
   if (path.startsWith("/expenses")) {
     if (opts.method === "POST") return { ok: true };
@@ -2897,6 +3163,30 @@ function demoApi(path, opts) {
     return { month, today: todayISO(), shifts, attendance };
   }
   return {};
+}
+
+// Documents demo: three sample reports (files can't open in the demo)
+function demoDocs(path) {
+  if (path.startsWith("/docs/body")) return { html: "<div style='font-family:sans-serif;padding:16px'><h2 style='color:#009de0'>Wolt</h2><p>გამარჯობა, შპს ფოკაჩერია</p><p>გადახდის შეჯამება არჩეული პერიოდისთვის ახლა მზადაა.</p></div>", text: "" };
+  if (!path.startsWith("/docs?") && path !== "/docs") return { ok: true, pending: 0, added: 0 };
+  const day = k => { const d = new Date(); d.setDate(d.getDate() - k); return d.toISOString(); };
+  const items = [
+    { id: "a1", thread: "a1", src: "wolt", subject: "Focacceria - Wolt payout report 06/12/2026 - 11/12/2026", from: "Wolt <info@wolt.com>", date: day(4), day: day(4).slice(0, 10),
+      period: { from: "2026-12-06", to: "2026-12-11" }, files: [{ fid: "0".repeat(32), name: "payout_report.pdf", type: "application/pdf", size: 84000 }], links: [], snippet: "ანაზღაურების რეპორტი 06/12/2026 - 10/12/2026 გამარჯობა, შპს ფოკაჩერია" },
+    { id: "b2", thread: "b2", src: "glovo", subject: "GLOVO GEORGIA - Invoicing Report GE-FVR260215494", from: "no-reply@glovoapp.com", date: day(12), day: day(12).slice(0, 10), period: null,
+      files: [{ fid: "1".repeat(32), name: "Invoice-GE-FVR260215494.pdf", type: "application/pdf", size: 41000 }, { fid: "2".repeat(32), name: "orders-GE-FVR260215494.xlsx", type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", size: 23000 }], links: [], snippet: "Invoicing Report" },
+    { id: "c3", thread: "c3", src: "bolt", subject: "ყოველკვირეული ანგარიში Bolt Food-სგან", from: "Bolt Operations OÜ <info@bolt.eu>", date: day(29), day: day(29).slice(0, 10), period: null,
+      files: [{ fid: "3".repeat(32), name: "Bolt Food weekly.xlsx", type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", size: 19000, label: "ყოველკვირეული ანგარიშის გადმოწერა: XLSX" }],
+      links: [{ label: "ყოველკვირეული ანგარიშის გადმოწერა: CSV", url: "https://bolt.eu/", note: "" }, { label: "ყოველკვირეული ანგარიშის გადმოწერა: PDF", url: "https://bolt.eu/", note: "login" }], snippet: "ქვემოთ იხილეთ Bolt Food ყოველკვირეული ანგარიში" },
+  ];
+  const q = new URLSearchParams(path.split("?")[1] || "");
+  const src = q.get("src") || "", words = (q.get("q") || "").toLowerCase();
+  const inRange = items.filter(d => (!q.get("from") || d.day >= q.get("from")) && (!q.get("to") || d.day <= q.get("to")));
+  const shown = inRange.filter(d => (!src || d.src === src) && (!words || (d.subject + " " + d.snippet + " " + d.files.map(f => f.name).join(" ")).toLowerCase().includes(words)));
+  return { configured: true, connected: true, broken: false, email: "demo@gmail.com",
+    sync: { runAt: new Date().toISOString(), error: "", pending: 0, capped: false, total: items.length },
+    counts: { all: inRange.length, wolt: inRange.filter(d => d.src === "wolt").length, glovo: inRange.filter(d => d.src === "glovo").length, bolt: inRange.filter(d => d.src === "bolt").length },
+    items: shown };
 }
 
 // ====================== boot ======================
