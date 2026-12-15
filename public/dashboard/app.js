@@ -142,7 +142,7 @@ const T = {
     ap_none: "ამ თვეზე აპების ინვოისები არ გვაქვს — სრულად ისინი იწყება თვიდან: {m}. აპების ხარჯი ამ თვის მოგებას არ აკლდება.",
     ap_invoices: "ინვოისების შემოწმება", ap_inv_hint: "მწვანე: Syrve, ინვოისი და ბანკი ერთმანეთს ემთხვევა (1 ₾-მდე სხვაობა ითვლება დამთხვევად).",
     ap_app: "აპი", ap_period: "პერიოდი", ap_c_inv: "ინვოისში", ap_c_syrve: "Syrve-ში", ap_c_ded: "დაკავებული", ap_c_pay: "ჩასარიცხი", ap_c_bank: "ბანკში", ap_c_state: "შედეგი",
-    ap_s_good: "ემთხვევა", ap_s_wait: "ველოდებით თანხას", ap_s_diff: "სხვაობა {d}", ap_s_late: "თანხა არ ჩანს ბანკში", ap_s_nobank: "გაყიდვები ემთხვევა, ბანკი ვერ შემოწმდა",
+    ap_s_good: "ემთხვევა", ap_s_wait: "ველოდებით თანხას", ap_s_reading: "ბანკი ჯერ იკითხება", ap_s_diff: "სხვაობა {d}", ap_s_late: "თანხა არ ჩანს ბანკში", ap_s_nobank: "გაყიდვები ემთხვევა, ბანკი ვერ შემოწმდა",
     ap_s_nosyrve: "Syrve-ს მონაცემი არ არის", ap_corr: "კორექტირება", ap_nothing_due: "ჩასარიცხი არ არის", ap_more_inv: "ინვოისში მეტია", ap_more_syrve: "Syrve-ში მეტია", ap_with: "{n} ინვოისი ერთად",
     ap_orders: "შეკვეთების ნახვა", ap_orders_hide: "დამალვა", ap_only_inv: "ინვოისშია, Syrve-ში არ არის", ap_only_syrve: "Syrve-შია, ინვოისში არ არის", ap_changed: "თანხა განსხვავდება",
     ap_orders_same: "ყველა შეკვეთა ემთხვევა — სხვაობა თავად ინვოისის ჯამშია.", ap_orders_note: "შეკვეთები შედარებულია დღით, დროითა და თანხით, ამიტომ მსგავსი შეკვეთები შეიძლება იშვიათად აირიოს.", ap_orders_nofile: "ამ ინვოისს შეკვეთების სია არ ახლავს.",
@@ -413,7 +413,7 @@ const T = {
     ap_none: "We have no app invoices for this month — they are complete from {m}. App costs are not subtracted from this month's profit.",
     ap_invoices: "Invoice check", ap_inv_hint: "Green: Syrve, the invoice and the bank agree (a difference under 1 ₾ counts as agreeing).",
     ap_app: "App", ap_period: "Period", ap_c_inv: "Invoice", ap_c_syrve: "Syrve", ap_c_ded: "Deducted", ap_c_pay: "To transfer", ap_c_bank: "Bank", ap_c_state: "Result",
-    ap_s_good: "Agrees", ap_s_wait: "Waiting for the money", ap_s_diff: "Difference {d}", ap_s_late: "The money isn't in the bank", ap_s_nobank: "Sales agree, the bank couldn't be checked",
+    ap_s_good: "Agrees", ap_s_wait: "Waiting for the money", ap_s_reading: "The bank is still being read", ap_s_diff: "Difference {d}", ap_s_late: "The money isn't in the bank", ap_s_nobank: "Sales agree, the bank couldn't be checked",
     ap_s_nosyrve: "No Syrve data", ap_corr: "Correction", ap_nothing_due: "nothing to transfer", ap_more_inv: "more in the invoice", ap_more_syrve: "more in Syrve", ap_with: "{n} invoices together",
     ap_orders: "Show the orders", ap_orders_hide: "Hide", ap_only_inv: "In the invoice, not in Syrve", ap_only_syrve: "In Syrve, not in the invoice", ap_changed: "Different amount",
     ap_orders_same: "Every order agrees — the difference is in the invoice's own total.", ap_orders_note: "Orders are compared by day, time and amount, so similar orders could rarely be mixed up.", ap_orders_nofile: "This invoice came without a list of orders.",
@@ -1819,7 +1819,7 @@ function appInvRow(i, c) {
   const notes = [];
   if (c.sales === "bad") notes.push(`${t("ap_s_diff").replace("{d}", money(Math.abs(c.diff)))} — ${t(c.diff > 0 ? "ap_more_inv" : "ap_more_syrve")}`);
   if (c.money === "late") notes.push(t("ap_s_late"));
-  if (!notes.length) notes.push(t(c.state === "good" ? "ap_s_good" : c.state === "part" ? "ap_s_part" : c.money === "wait" ? "ap_s_wait" : c.sales === "na" && !i.corr ? "ap_s_nosyrve" : "ap_s_nobank"));
+  if (!notes.length) notes.push(t(c.state === "good" ? "ap_s_good" : c.state === "part" ? "ap_s_part" : c.money === "wait" ? "ap_s_wait" : c.money === "reading" ? "ap_s_reading" : c.sales === "na" && !i.corr ? "ap_s_nosyrve" : "ap_s_nobank"));
   const [cls, icon] = { good: ["good", "✓"], bad: ["bad", "✕"], wait: ["warn", "…"], part: ["neutral", "✓"] }[c.state];
   return `<tr>
     <td><span class="pill doc-app ${i.src}">${esc(t(i.src))}</span></td>

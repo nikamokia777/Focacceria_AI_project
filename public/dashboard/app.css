@@ -531,6 +531,9 @@ table.doc-xl th, table.doc-xl td { padding: 4px 8px; white-space: nowrap; text-t
 
 /* ---------- monthly income: the delivery services of the open month ---------- */
 .mo-table .num, .ap .num { white-space: nowrap; }
+.mo-table th { white-space: normal; vertical-align: bottom; }
+.mo-table th, .mo-table td { padding-left: 8px; padding-right: 8px; }
+.mo-table .ap-approx { display: block; }
 .mo-row { cursor: pointer; }
 .mo-row:hover td { background: var(--surface-2); }
 .mo-row.on td { background: var(--accent-soft); }

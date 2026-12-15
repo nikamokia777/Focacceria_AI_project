@@ -239,9 +239,11 @@
   // the first day Syrve has this app's sales (the integration started in July 2026; before it they aren't in the income)
   const firstDay = (daily, src) => Object.entries(daily?.[src] || {}).filter(([, v]) => v).map(([d]) => d).sort()[0] || "";
   // one invoice against Syrve and the bank. bank = { on, readTo, seen } from the server
-  //   sales: ok | bad | na      money: ok | none (nothing to pay) | wait | late | na (this app's transfers were never seen)
+  //   sales: ok | bad | na      money: ok | none (nothing to pay) | wait | reading (the bank isn't read that far) | late | na (this app's transfers were never seen)
   //   state: good | bad | wait | part (the money came, but Syrve didn't have these sales yet)
-  const LATE = { wolt: 14, glovo: 10, bolt: 21 }; // days after the due day (or the period's end)
+  // Days after the due day Glovo prints (20 days after the period), for the others after the period's end.
+  // Really they pay sooner: Wolt in 1–3 days, Bolt the next day, Glovo in about a week (bank, May–June 2026).
+  const LATE = { wolt: 10, glovo: 3, bolt: 10 };
   function check(i, daily, bank, today) {
     const first = firstDay(daily, i.src);
     const c = { syrve: null, diff: 0, addsIn: false, sales: "na", money: "na" };
@@ -256,7 +258,8 @@
     else if (i.bank) c.money = "ok";
     else if (bank?.on && bank.seen?.[i.src]) {
       const due = shift(i.due || i.to, LATE[i.src]);
-      c.money = today > due && (bank.readTo || "") > due ? "late" : "wait";
+      const read = bank.readTo || "";
+      c.money = today > due && read > due ? "late" : read < shift(today, -6) && read < due ? "reading" : "wait";
     }
     c.state = c.sales === "bad" || c.money === "late" ? "bad" : (c.money === "ok" || c.money === "none") && (c.sales === "ok" || i.corr) ? "good"
       : c.money === "ok" && c.sales === "na" ? "part" : "wait";
