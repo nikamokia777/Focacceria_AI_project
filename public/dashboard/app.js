@@ -130,8 +130,26 @@ const T = {
     cash: "ნაღდი", card: "ბარათი", credit: "კრედიტი",
     income: "შემოსავალი", fixed: "ფიქსირებული", variable: "ცვლადი", profit: "მოგება",
     this_month: "ეს თვე", last_month: "წინა თვე", profit_this_month: "მოგება ამ თვეში",
-    monthly_sub: "შემოსავალი Syrve-ს სალაროს ცვლებიდან. მოგება = შემოსავალი − ფიქსირებული − ცვლადი.",
-    monthly_note: "მოგება = შემოსავალი − საკვების თვითღირებულება (Syrve) − ფიქსირებული − ცვლადი ხარჯები. ცვლადი ხარჯების „საქონელი“ აქ აღარ აკლდება — ის უკვე თვითღირებულებაშია. ფიქსირებული ხარჯი ყველა თვისთვის მიმდინარე სიიდან ითვლება.",
+    monthly_sub: "შემოსავალი Syrve-დან. მოგება = შემოსავალი − საკვები − ფიქსირებული − ცვლადი − აპების ხარჯი. დააჭირეთ თვეს, რომ ნახოთ Wolt, Glovo და Bolt.",
+    apps_cost: "აპების ხარჯი", ap_title: "მიტანის სერვისები", ap_approx: "დაახლოებით", ap_total: "სულ",
+    ap_sales: "გაყიდვები Syrve-ში", ap_deducted: "აპებმა დააკავეს", ap_left: "დაგვრჩა", ap_of_sales: "გაყიდვების {p}%", ap_head_inv: "ინვოისების მიხედვით",
+    ap_gross: "გაყიდვები სრული ფასით", ap_promo: "ჩვენი ფასდაკლებები", ap_net: "გაყიდვები ფასდაკლების შემდეგ",
+    ap_k_takeaway: "წაღების საკომისიო (takeaway)", ap_k_delivery: "მიტანის საკომისიო (delivery)", ap_k_plus: "Wolt+ / Prime / Bolt Plus", ap_k_commission: "საკომისიო",
+    ap_k_adds: "დამატებების საკომისიო", ap_k_ads: "რეკლამა და მარკეტინგი", ap_k_campfee: "კამპანიის გადასახადი", ap_k_credits: "კრედიტები მომხმარებლებისთვის",
+    ap_k_refund: "დაბრუნებები და კორექტირებები", ap_k_platform: "პლატფორმის საფასური", ap_k_share: "აპის წილი კამპანიებში (გვიბრუნებს)", ap_k_other: "სხვა",
+    ap_adds: "მოგვიანებით დამატებული პროდუქტები", ap_billed: "დაკავებულია ინვოისებით", ap_vat: "აქედან დღგ", ap_est: "დღეები ინვოისის გარეშე ({p}%)", ap_est_days: "{d} დღე, გაყიდვები {s}",
+    ap_cost: "სულ დაკავებული", ap_pct: "გაყიდვების პროცენტი", ap_payout: "ჩასარიცხი ინვოისებით", ap_cash: "ნაღდით უკვე მიღებული",
+    ap_none: "ამ თვეზე აპების ინვოისები არ გვაქვს — სრულად ისინი იწყება თვიდან: {m}. აპების ხარჯი ამ თვის მოგებას არ აკლდება.",
+    ap_invoices: "ინვოისების შემოწმება", ap_inv_hint: "მწვანე: Syrve, ინვოისი და ბანკი ერთმანეთს ემთხვევა (1 ₾-მდე სხვაობა ითვლება დამთხვევად).",
+    ap_app: "აპი", ap_period: "პერიოდი", ap_c_inv: "ინვოისში", ap_c_syrve: "Syrve-ში", ap_c_ded: "დაკავებული", ap_c_pay: "ჩასარიცხი", ap_c_bank: "ბანკში", ap_c_state: "შედეგი",
+    ap_s_good: "ემთხვევა", ap_s_wait: "ველოდებით თანხას", ap_s_diff: "სხვაობა {d}", ap_s_late: "თანხა არ ჩანს ბანკში", ap_s_nobank: "გაყიდვები ემთხვევა, ბანკი ვერ შემოწმდა",
+    ap_s_nosyrve: "Syrve-ს მონაცემი არ არის", ap_corr: "კორექტირება", ap_nothing_due: "ჩასარიცხი არ არის", ap_more_inv: "ინვოისში მეტია", ap_more_syrve: "Syrve-ში მეტია", ap_with: "{n} ინვოისი ერთად",
+    ap_orders: "შეკვეთების ნახვა", ap_orders_hide: "დამალვა", ap_only_inv: "ინვოისშია, Syrve-ში არ არის", ap_only_syrve: "Syrve-შია, ინვოისში არ არის", ap_changed: "თანხა განსხვავდება",
+    ap_orders_same: "ყველა შეკვეთა ემთხვევა — სხვაობა თავად ინვოისის ჯამშია.", ap_orders_note: "შეკვეთები შედარებულია დღით, დროითა და თანხით, ამიტომ მსგავსი შეკვეთები შეიძლება იშვიათად აირიოს.", ap_orders_nofile: "ამ ინვოისს შეკვეთების სია არ ახლავს.",
+    ap_outside: "გაყიდვები Syrve-ში არ არის — მოგებას არ აკლდება", ap_outside_note: "ამ თვეში აპების გაყიდვები Syrve-ში (და შემოსავალში) არ ჩანს ან ნაწილობრივ ჩანს — ინტეგრაცია ივლისის დასაწყისში ჩაირთო. ამიტომ მათი დაკავებული თანხა მოგებას არ აკლდება და მხოლოდ საინფორმაციოდ არის ნაჩვენები.", ap_s_part: "თანხა მოვიდა; Syrve-ში ეს გაყიდვები არ არის",
+    ap_reading: "ინვოისები იკითხება: {d} / {n}", ap_failed: "ვერ წავიკითხე ინვოისები: {n} — მათი დღეები დაახლოებით არის დათვლილი.", ap_load_failed: "აპების ხარჯი ვერ ჩაიტვირთა — მოგებას არ აკლდება",
+    ap_bank_reading: "ბანკის ჩარიცხვები ჯერ იკითხება (წაკითხულია {d}-მდე).", ap_bank_unseen: "{a}: ამ აპის ჩარიცხვა დაკავშირებულ ანგარიშებზე არ ჩანს.", ap_wolt_share: "Wolt-ის წილი საერთო კამპანიებში მის ინვოისებში არ წერია, ამიტომ ვერ ჩანს; Bolt-ის წილი ჩანს.",
+    monthly_note: "მოგება = შემოსავალი − საკვების თვითღირებულება (Syrve) − ფიქსირებული − ცვლადი ხარჯები − აპების ხარჯი (რასაც Wolt, Glovo და Bolt ინვოისებით გვაკავებს). თუ დღეს ინვოისი ჯერ არ აქვს, ითვლება ამ აპის საშუალო პროცენტით და ნიშნია „დაახლოებით“. ჩვენი ფასდაკლებები მეორედ არ აკლდება — Syrve-ს გაყიდვები უკვე ფასდაკლების შემდეგაა.ცვლადი ხარჯების „საქონელი“ აქ აღარ აკლდება — ის უკვე თვითღირებულებაშია. ფიქსირებული ხარჯი ყველა თვისთვის მიმდინარე სიიდან ითვლება.",
     food_cost: "საკვების თვითღირებულება", after_debts: "ყველა ვალის გადახდის შემდეგ",
     cost_fallback: "Syrve-ს თვითღირებულება მიუწვდომელია — ნაცვლად ცვლადი ხარჯების „საქონელი“ აკლდება.",
     income_by_month: "შემოსავალი თვეების მიხედვით",
@@ -383,8 +401,26 @@ const T = {
     cash: "Cash", card: "Card", credit: "Credit",
     income: "Income", fixed: "Fixed", variable: "Variable", profit: "Profit",
     this_month: "This month", last_month: "Last month", profit_this_month: "Profit this month",
-    monthly_sub: "Income from Syrve cash shifts. Profit = income − fixed − variable.",
-    monthly_note: "Profit = income − food cost (Syrve cost price) − fixed − variable costs. 'Goods' in Variable costs is not subtracted again — it is already in the food cost. Fixed cost for every month uses the current fixed cost list.",
+    monthly_sub: "Income from Syrve. Profit = income − food − fixed − variable − app costs. Click a month to see Wolt, Glovo and Bolt.",
+    apps_cost: "App costs", ap_title: "Delivery services", ap_approx: "approx.", ap_total: "Total",
+    ap_sales: "Sales in Syrve", ap_deducted: "Kept by the apps", ap_left: "Left for us", ap_of_sales: "{p}% of sales", ap_head_inv: "By the invoices",
+    ap_gross: "Sales at full price", ap_promo: "Our own discounts", ap_net: "Sales after discounts",
+    ap_k_takeaway: "Takeaway commission", ap_k_delivery: "Delivery commission", ap_k_plus: "Wolt+ / Prime / Bolt Plus", ap_k_commission: "Commission",
+    ap_k_adds: "Commission for additions", ap_k_ads: "Ads and marketing", ap_k_campfee: "Campaign fee", ap_k_credits: "Credits for customers",
+    ap_k_refund: "Refunds and corrections", ap_k_platform: "Platform fee", ap_k_share: "The app's share of campaigns (paid back)", ap_k_other: "Other",
+    ap_adds: "Items added to orders later", ap_billed: "Deducted by invoices", ap_vat: "of which VAT", ap_est: "Days without an invoice ({p}%)", ap_est_days: "{d} days, sales {s}",
+    ap_cost: "Deducted in total", ap_pct: "Share of sales", ap_payout: "To be transferred by invoices", ap_cash: "Already received in cash",
+    ap_none: "We have no app invoices for this month — they are complete from {m}. App costs are not subtracted from this month's profit.",
+    ap_invoices: "Invoice check", ap_inv_hint: "Green: Syrve, the invoice and the bank agree (a difference under 1 ₾ counts as agreeing).",
+    ap_app: "App", ap_period: "Period", ap_c_inv: "Invoice", ap_c_syrve: "Syrve", ap_c_ded: "Deducted", ap_c_pay: "To transfer", ap_c_bank: "Bank", ap_c_state: "Result",
+    ap_s_good: "Agrees", ap_s_wait: "Waiting for the money", ap_s_diff: "Difference {d}", ap_s_late: "The money isn't in the bank", ap_s_nobank: "Sales agree, the bank couldn't be checked",
+    ap_s_nosyrve: "No Syrve data", ap_corr: "Correction", ap_nothing_due: "nothing to transfer", ap_more_inv: "more in the invoice", ap_more_syrve: "more in Syrve", ap_with: "{n} invoices together",
+    ap_orders: "Show the orders", ap_orders_hide: "Hide", ap_only_inv: "In the invoice, not in Syrve", ap_only_syrve: "In Syrve, not in the invoice", ap_changed: "Different amount",
+    ap_orders_same: "Every order agrees — the difference is in the invoice's own total.", ap_orders_note: "Orders are compared by day, time and amount, so similar orders could rarely be mixed up.", ap_orders_nofile: "This invoice came without a list of orders.",
+    ap_outside: "Sales not in Syrve — not subtracted from profit", ap_outside_note: "In this month the apps' sales are missing from Syrve (and from the income), fully or partly — the integration was switched on in early July. So what the apps kept on them is not subtracted from profit and is shown only for information.", ap_s_part: "The money came; these sales aren't in Syrve",
+    ap_reading: "Reading invoices: {d} / {n}", ap_failed: "Invoices that couldn't be read: {n} — their days are estimated.", ap_load_failed: "App costs couldn't be loaded — not subtracted from profit",
+    ap_bank_reading: "Bank transfers are still being read (done up to {d}).", ap_bank_unseen: "{a}: no transfer from this app is seen in the connected accounts.", ap_wolt_share: "Wolt's own share of joint campaigns isn't in its invoices, so it can't be shown; Bolt's is.",
+    monthly_note: "Profit = income − food cost (Syrve cost price) − fixed − variable costs − app costs (what Wolt, Glovo and Bolt deduct by invoice). A day without an invoice yet is counted with that app's average percent and marked 'approx.'. Our own discounts are not subtracted again — Syrve's sales are already after them.'Goods' in Variable costs is not subtracted again — it is already in the food cost. Fixed cost for every month uses the current fixed cost list.",
     food_cost: "Food cost", after_debts: "After paying all debts",
     cost_fallback: "Syrve's cost price isn't available — 'goods' from Variable costs is subtracted instead.",
     income_by_month: "Income by month",
@@ -833,16 +869,19 @@ function variableTotals(vr, ym = ymNow()) {
   return { month, unpaid };
 }
 
-// Profit for one month = income − food cost (Syrve's cost price of what was sold) − fixed − variable.
+// Profit for one month = income − food cost (Syrve's cost price of what was sold) − fixed − variable − what the
+// delivery apps keep (apps: the month from AppInvoices.month; null when there are no invoices that early).
 // Supplier goods typed into Variable costs are left out when Syrve's food cost is known:
 // that food is already in the food cost and would otherwise count twice.
-function monthProfit(m, fixedTotal, vr) {
+function monthProfit(m, fixedTotal, vr, apps = null) {
   const inMonth = vr.entries.filter(e => (e.date || "").startsWith(m.month));
   const goods = inMonth.filter(e => e.type === "goods").reduce((a, e) => a + n(e.amount), 0);
   const other = inMonth.filter(e => e.type !== "goods").reduce((a, e) => a + n(e.amount), 0);
   const fromSyrve = m.cost !== null && m.cost !== undefined;
   const food = fromSyrve ? n(m.cost) : goods;
-  return { food, fromSyrve, fixed: fixedTotal, variable: fromSyrve ? other : 0, profit: n(m.income) - food - fixedTotal - (fromSyrve ? other : 0) };
+  const appsCost = apps ? apps.total.cost : 0;
+  return { food, fromSyrve, fixed: fixedTotal, variable: fromSyrve ? other : 0, hasApps: !!apps && (apps.total.sales > 0 || appsCost > 0), appsCost, appsEst: apps ? apps.total.est : 0,
+    profit: n(m.income) - food - fixedTotal - (fromSyrve ? other : 0) - appsCost };
 }
 
 // ====================== MAIN (overview at "/") ======================
@@ -850,10 +889,10 @@ async function renderMain(view, demo, fresh = false) {
   if (!view.dataset.loaded) view.innerHTML = demo + `<div class="loading">${esc(t("loading"))}</div>`;
   const ym = ymNow();
   // each source loads on its own, so one failing box doesn't break the page
-  const [fx, vr, rt, tk, live, monthly, debts, emp] = await Promise.allSettled([
+  const [fx, vr, rt, tk, live, monthly, debts, emp, apps] = await Promise.allSettled([
     loadData("fixed"), loadData("variable"), loadData("ratings"), loadData("tasks"),
     loadSyrve("live", "", fresh), loadSyrve("monthly", "", fresh), loadSyrve("debts", "", fresh),
-    loadData("staff"),
+    loadData("staff"), loadApps(fresh),
   ]);
   const ok = r => r.status === "fulfilled";
   const failed = r => `<div class="value muted">—</div><div class="hint bad-text">${esc(t("load_failed"))}${r.reason ? ": " + esc(r.reason.message) : ""}</div>`;
@@ -871,10 +910,11 @@ async function renderMain(view, demo, fresh = false) {
   // 1. Profit = income − food cost − fixed − variable (this month); then what is left after all supplier debts
   let profitBox;
   if (income !== null && F && ok(vr) && D !== null) {
-    const P = monthProfit(cur, F.total, vr.value);
+    const P = monthProfit(cur, F.total, vr.value, ok(apps) ? appsMonth(apps.value, monthly.value, cur.month) : null);
     const after = P.profit - D;
     profitBox = `<div class="value num ${P.profit >= 0 ? "good" : "bad"}">${money(P.profit)}</div>
-      <div class="hint">${esc(t("income"))} ${money(income)} − ${esc(t("food_cost"))} ${money(P.food)} − ${esc(t("fixed_short"))} ${money(F.total)}${P.fromSyrve ? ` − ${esc(t("variable_short"))} ${money(P.variable)}` : ""}</div>
+      <div class="hint">${esc(t("income"))} ${money(income)} − ${esc(t("food_cost"))} ${money(P.food)} − ${esc(t("fixed_short"))} ${money(F.total)}${P.fromSyrve ? ` − ${esc(t("variable_short"))} ${money(P.variable)}` : ""}${P.hasApps ? ` − ${esc(t("apps_cost"))} ${money(P.appsCost)}${P.appsEst ? ` (${esc(t("ap_approx"))})` : ""}` : ""}</div>
+      ${ok(apps) ? "" : `<div class="hint bad-text">${esc(t("ap_load_failed"))}</div>`}
       ${P.fromSyrve ? "" : `<div class="hint">${esc(t("cost_fallback"))}</div>`}
       <div class="hint">${esc(t("after_debts"))}: <b class="${after >= 0 ? "good" : "bad"}-text">${money(after)}</b> <span class="muted">(${esc(t("debts_short"))} ${money(D)})</span></div>`;
   } else profitBox = failed([monthly, fx, vr, debts].find(r => !ok(r)) || {});
@@ -943,6 +983,8 @@ async function renderMain(view, demo, fresh = false) {
       ${box("span2 list", t("daily_tasks") + taskCount, "✅", "tasks", taskBox)}
     </div>`;
 
+  // invoices that came since the last visit: read them, then count again
+  if (ok(apps) && apps.value.todo.length && !S.appsTried) readAppDocs().then(k => { if (k && S.tab === "main") return renderMain(view, demo); }).catch(() => {});
   $("#mainRefresh", view).addEventListener("click", () => renderMain(view, demo, true).catch(e => toast(e.message)));
   if (ok(tk)) $$(".task input[type=checkbox]", view).forEach(cb => cb.addEventListener("change", () => {
     const x = tk.value.daily.find(v => v.id === cb.dataset.id); if (!x) return;
@@ -1572,39 +1614,289 @@ async function renderPayDetail(view, range, fresh = false) {
 
 // ====================== 4. MONTHLY INCOME ======================
 async function renderMonthly(view, demo) {
-  view.innerHTML = demo + `<div class="loading">${esc(t("loading"))}</div>`;
-  const [r, fx, vr] = await Promise.all([loadSyrve("monthly"), loadData("fixed"), loadData("variable")]);
+  if (!view.dataset.moLoaded) view.innerHTML = demo + `<div class="loading">${esc(t("loading"))}</div>`;
+  const [r, fx, vr, apps] = await Promise.all([loadSyrve("monthly"), loadData("fixed"), loadData("variable"), loadApps().catch(e => ({ error: e.message }))]);
+  if (S.tab !== "monthly") return;
   const fixedTotal = fx.categories.reduce((a, c) => a + fxAmount(c), 0);
-  const rows = r.months.map(m => ({ ...m, ...monthProfit(m, fixedTotal, vr) }));
+  const rows = r.months.map(m => { const A = appsMonth(apps, r, m.month); return { ...m, A, ...monthProfit(m, fixedTotal, vr, A) }; });
   const cur = rows[rows.length - 1] || { income: 0, profit: 0 };
   const prev = rows[rows.length - 2] || { income: 0 };
   const change = prev.income ? Math.round((cur.income - prev.income) / prev.income * 100) : null;
+  const approx = m => (m.appsEst ? ` <span class="ap-approx">${esc(t("ap_approx"))}</span>` : "");
 
+  view.dataset.moLoaded = "1";
   view.innerHTML = demo + head(t("tab_monthly"), t("monthly_sub"), `<button class="btn" id="moExport">${esc(t("export"))}</button>`) +
     `<div class="cards">
       ${card(t("this_month"), money(cur.income), cur.month ? esc(monthLabel(cur.month)) : "", "hero")}
       ${card(t("last_month"), money(prev.income), prev.month ? esc(monthLabel(prev.month)) + (change !== null ? ` · ${change >= 0 ? "+" : "−"}${Math.abs(change)}%` : "") : "")}
-      ${card(t("profit_this_month"), money(cur.profit), "", cur.profit >= 0 ? "good" : "bad")}
+      ${card(t("profit_this_month"), money(cur.profit), cur.appsEst ? esc(t("ap_approx")) : "", cur.profit >= 0 ? "good" : "bad")}
     </div>
+    <div id="apStatus">${appsStatus(apps)}</div>
+    <div class="panel"><div class="table-wrap"><table class="edit mo-table">
+      <thead><tr><th>${esc(t("month"))}</th><th class="r">${esc(t("income"))}</th><th class="r">${esc(t("cash"))}</th><th class="r">${esc(t("card"))}</th><th class="r">${esc(t("food_cost"))}</th><th class="r">${esc(t("fixed"))}</th><th class="r">${esc(t("variable"))}</th><th class="r">${esc(t("apps_cost"))}</th><th class="r">${esc(t("profit"))}</th></tr></thead>
+      <tbody>${rows.slice().reverse().map(m => `<tr class="mo-row" data-month="${m.month}">
+        <td><button type="button" class="mo-open" aria-expanded="false"><span class="mo-arrow">▸</span> ${esc(monthLabel(m.month))}</button></td><td class="r num"><b>${money(m.income)}</b></td><td class="r num">${money(m.cash)}</td><td class="r num">${money(m.card)}</td>
+        <td class="r num">${money(m.food)}</td><td class="r num">${money(m.fixed)}</td><td class="r num">${money(m.variable)}</td>
+        <td class="r num">${m.hasApps ? money(m.appsCost) + approx(m) : `<span class="muted">—</span>`}</td>
+        <td class="r num"><b style="color:var(${m.profit >= 0 ? "--good" : "--bad"})">${money(m.profit)}</b></td></tr>`).join("")}</tbody>
+    </table></div></div>
+    <div id="moDetail"></div>
     <div class="panel"><div class="panel-head"><h3>${esc(t("income_by_month"))}</h3></div><div class="panel-body">
       ${barChart(rows.map(m => ({ label: monthLabel(m.month, true), value: m.income, tip: `${monthLabel(m.month)}: ${money(m.income)}` })), { height: 240, width: panelWidth(false) })}
     </div></div>
-    <div class="panel"><div class="table-wrap"><table class="edit">
-      <thead><tr><th>${esc(t("month"))}</th><th class="r">${esc(t("income"))}</th><th class="r">${esc(t("cash"))}</th><th class="r">${esc(t("card"))}</th><th class="r">${esc(t("food_cost"))}</th><th class="r">${esc(t("fixed"))}</th><th class="r">${esc(t("variable"))}</th><th class="r">${esc(t("profit"))}</th></tr></thead>
-      <tbody>${rows.slice().reverse().map(m => `<tr>
-        <td>${esc(monthLabel(m.month))}</td><td class="r num"><b>${money(m.income)}</b></td><td class="r num">${money(m.cash)}</td><td class="r num">${money(m.card)}</td>
-        <td class="r num">${money(m.food)}</td><td class="r num">${money(m.fixed)}</td><td class="r num">${money(m.variable)}</td>
-        <td class="r num"><b style="color:var(${m.profit >= 0 ? "--good" : "--bad"})">${money(m.profit)}</b></td></tr>`).join("")}</tbody>
-    </table></div></div>
     ${r.costError ? `<p class="notice">${esc(t("cost_fallback"))}</p>` : ""}
     <p class="muted small">${esc(t("monthly_note"))}</p>`;
   wireChartHover(view);
+  const open = (ym, scroll) => {
+    S.moOpen = ym;
+    $$(".mo-row", view).forEach(tr => {
+      const on = tr.dataset.month === ym;
+      tr.classList.toggle("on", on);
+      $(".mo-open", tr).setAttribute("aria-expanded", on);
+      $(".mo-arrow", tr).textContent = on ? "▾" : "▸";
+    });
+    const box = $("#moDetail", view), m = rows.find(x => x.month === ym);
+    box.innerHTML = m ? appsDetail(m, apps, r) : "";
+    $$("[data-ap-orders]", box).forEach(b => b.addEventListener("click", () => showAppOrders(b, apps.inv.find(i => i.id === b.dataset.apOrders))));
+    if (m && scroll) box.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  $$(".mo-row", view).forEach(tr => tr.addEventListener("click", () => open(S.moOpen === tr.dataset.month ? "" : tr.dataset.month, true)));
+  if (S.moOpen) open(S.moOpen, false);
   $("#moExport", view).addEventListener("click", () => {
-    const out = [[t("month"), t("income"), t("cash"), t("card"), t("food_cost"), t("fixed"), t("variable"), t("profit")]];
-    rows.forEach(m => out.push([monthLabel(m.month), m.income, m.cash, m.card, m.food, m.fixed, m.variable, m.profit]));
+    const out = [[t("month"), t("income"), t("cash"), t("card"), t("food_cost"), t("fixed"), t("variable"), t("apps_cost"), t("profit"), ...APP_SRCS.flatMap(a => [`${t(a)}: ${t("ap_sales")}`, `${t(a)}: ${t("ap_cost")}`])]];
+    rows.forEach(m => out.push([monthLabel(m.month), m.income, m.cash, m.card, m.food, m.fixed, m.variable, m.hasApps ? m.appsCost : "", m.profit, ...APP_SRCS.flatMap(a => (m.A ? [m.A.apps[a].sales, m.A.apps[a].cost] : ["", ""]))]));
     exportXlsx(`monthly-income.xlsx`, t("tab_monthly"), out);
   });
+  if (apps.todo?.length && !S.appsTried) readAppDocs(() => { const b = $("#apStatus"); if (b) b.innerHTML = appsStatus(S.apps); })
+    .then(() => { if (S.tab === "monthly") renderMonthly(view, demo).catch(() => {}); }).catch(e => toast(e.message));
 }
+
+// ── what Wolt / Glovo / Bolt keep (invoices.js reads the files, apps.js keeps the numbers) ──
+const APP_SRCS = ["wolt", "glovo", "bolt"];
+const APP_KINDS = ["takeaway", "delivery", "commission", "plus", "adds", "ads", "campfee", "credits", "refund", "platform", "other", "share"];
+const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+const PDFJS_SRI = ["sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e", "sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2"];
+
+async function loadApps(fresh = false) {
+  if (S.apps && !fresh && Date.now() - S.apps._got < 10 * 60e3) return S.apps;
+  const r = await api(`/apps?v=${AppInvoices.VERSION}`);
+  return (S.apps = { ...r, _got: Date.now() });
+}
+const appsMonth = (apps, monthly, ym) => (apps?.inv && monthly?.apps ? AppInvoices.month(apps.inv, monthly.apps, ym) : null);
+
+// pdf.js, only when there is something to read
+let pdfLib = null;
+function loadPdfLib() {
+  return pdfLib = pdfLib || (async () => {
+    await new Promise((res, rej) => {
+      const el = document.createElement("script");
+      el.src = PDFJS + "pdf.min.js"; el.integrity = PDFJS_SRI[0]; el.crossOrigin = "anonymous";
+      el.onload = res; el.onerror = () => rej(new Error("pdf.js didn't load"));
+      document.head.appendChild(el);
+    });
+    const w = await fetch(PDFJS + "pdf.worker.min.js", { integrity: PDFJS_SRI[1] });
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([await w.blob()], { type: "text/javascript" }));
+    return window.pdfjsLib;
+  })().catch(e => { pdfLib = null; throw e; });
+}
+async function docBytes(fid) {
+  const res = await fetch(`${API}/docs/file?fid=${encodeURIComponent(fid)}`, { credentials: "same-origin" });
+  if (res.status === 401) { showLogin(); throw new Error("unauthorized"); }
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.arrayBuffer();
+}
+async function pdfRows(bytes) {
+  const pdf = await window.pdfjsLib.getDocument({ data: bytes }).promise;
+  const rows = [];
+  try {
+    for (let p = 1; p <= pdf.numPages; p++) rows.push(...AppInvoices.rowsOf((await (await pdf.getPage(p)).getTextContent()).items));
+  } finally { pdf.destroy(); }
+  return rows;
+}
+
+// reads the invoices the server has no numbers for; → how many were read
+function readAppDocs(progress = () => {}) {
+  if (DEMO || S.appsReading) return S.appsReading?.job || Promise.resolve(0);
+  const todo = S.apps.todo.slice(), st = S.appsReading = { d: 0, n: todo.length };
+  S.appsTried = true; // one round per visit: what fails because of the connection waits for the next visit
+  st.job = (async () => {
+    let done = [], read = 0;
+    const save = async () => {
+      const items = done; done = [];
+      if (items.length) read += (await api("/apps/parsed", { method: "POST", body: { v: AppInvoices.VERSION, items } })).saved;
+    };
+    const worker = async () => {
+      for (let d; (d = todo.shift());) {
+        let bytes = null;
+        try { bytes = await Promise.all(d.files.filter(f => /\.pdf$/i.test(f.name) && !/sales_report/i.test(f.name)).map(f => docBytes(f.fid))); }
+        catch (e) { if (e.message === "unauthorized") throw e; } // the connection, not the file: another time
+        if (bytes) {
+          try {
+            const files = [];
+            for (const b of bytes) files.push(await pdfRows(b));
+            done.push({ id: d.id, rec: AppInvoices.read(d.src, files) });
+          } catch (e) { done.push({ id: d.id, err: e.message }); }
+        }
+        st.d++; progress();
+      }
+    };
+    try {
+      await loadPdfLib();
+      await Promise.all([worker(), worker(), worker(), worker()]);
+      await save();
+    } finally { S.appsReading = null; }
+    await loadApps(true);
+    return read;
+  })();
+  progress();
+  return st.job;
+}
+
+function appsStatus(apps) {
+  const out = [];
+  if (apps.error) out.push(`<p class="notice bad">${esc(t("ap_load_failed"))}: ${esc(apps.error)}</p>`);
+  if (S.appsReading) out.push(`<p class="notice">⏳ ${esc(t("ap_reading").replace("{d}", S.appsReading.d).replace("{n}", S.appsReading.n))}</p>`);
+  else if (apps.failed?.length) out.push(`<p class="notice">${esc(t("ap_failed").replace("{n}", apps.failed.length))}</p>`);
+  return out.join("");
+}
+
+// the open month: the three services side by side, then every invoice with its check
+function appsDetail(m, apps, monthly) {
+  const title = `<div class="panel-head"><h3>🛵 ${esc(t("ap_title"))} — ${esc(monthLabel(m.month))}</h3></div>`;
+  if (!m.A) {
+    const first = apps.inv?.length ? AppInvoices.firstMonth(apps.inv) : "";
+    return `<div class="panel ap">${title}<div class="panel-body"><p class="muted">${esc(apps.error ? t("ap_load_failed") : t("ap_none").replace("{m}", first ? monthLabel(first) : "—"))}</p></div></div>`;
+  }
+  const { apps: A, total: T0 } = m.A, cols = [...APP_SRCS.map(a => A[a]), T0];
+  const pc = (a, b) => (b ? (Math.round(a / b * 1000) / 10).toFixed(1) : "0");
+  const none = `<span class="muted">—</span>`;
+  const cells = f => cols.map((c, i) => `<td class="r num${i === 3 ? " ap-sum" : ""}">${f(c, i) || none}</td>`).join("");
+  const row = (label, f, cls = "", sign = 1) => (cols.some(f) ? `<tr class="${cls}"><td>${label}</td>${cells(c => (f(c) ? money(sign * f(c)) : ""))}</tr>` : "");
+  const kinds = T0.lines.slice().sort((a, b) => APP_KINDS.indexOf(a.k) - APP_KINDS.indexOf(b.k));
+  const lineOf = (c, l) => c.lines.find(x => x.k === l.k && x.label === l.label)?.amt || 0;
+  const est = cols.some(c => c.est);
+  const list = apps.inv.filter(i => A[i.src].ids.includes(i.id)).sort((a, b) => b.from.localeCompare(a.from) || APP_SRCS.indexOf(a.src) - APP_SRCS.indexOf(b.src));
+  const unseen = apps.bank?.on ? APP_SRCS.filter(a => !apps.bank.seen?.[a] && list.some(i => i.src === a)) : [];
+  const reading = apps.bank?.on && (!apps.bank.started || apps.bank.readTo < shiftDay(todayISO(), -6));
+  return `<div class="panel ap">${title}<div class="panel-body">
+    <div class="cards ap-cards">
+      ${m.hasApps ? card(t("ap_sales"), money(T0.sales), "", "") : card(t("ap_net"), money(T0.net), esc(t("ap_head_inv")), "")}
+      ${!m.hasApps ? card(t("ap_deducted"), money(T0.billed), esc(t("ap_of_sales").replace("{p}", pc(T0.billed, T0.net))), "bad") : card(t("ap_deducted"), money(T0.cost), esc(t("ap_of_sales").replace("{p}", pc(T0.cost, T0.sales))) + (est ? ` · ${esc(t("ap_approx"))}` : ""), "bad")}
+      ${card(t("ap_left"), money(m.hasApps ? T0.sales - T0.cost : T0.net - T0.billed), "", "good")}
+    </div>
+    ${T0.outside ? `<p class="notice">${esc(t("ap_outside_note"))}</p>` : ""}
+    <div class="table-wrap"><table class="edit ap-table">
+      <thead><tr><th></th>${APP_SRCS.map(a => `<th class="r"><span class="pill doc-app ${a}">${esc(t(a))}</span></th>`).join("")}<th class="r">${esc(t("ap_total"))}</th></tr></thead>
+      <tbody>
+        <tr><td><b>${esc(t("ap_sales"))}</b></td>${cells(c => (c.sales ? `<b>${money(c.sales)}</b>` : ""))}</tr>
+        <tr class="ap-head"><td colspan="5">${esc(t("ap_head_inv"))}</td></tr>
+        ${row(esc(t("ap_gross")), c => c.gross)}
+        ${row(esc(t("ap_promo")), c => c.promo, "", -1)}
+        ${row(`<b>${esc(t("ap_net"))}</b>`, c => c.net)}
+        ${kinds.map(l => row(esc(l.label || t("ap_k_" + l.k)), c => lineOf(c, l), "ap-line", -1)).join("")}
+        ${row(esc(t("ap_adds")), c => c.adds, "ap-line")}
+        ${row(esc(t("ap_billed")), c => c.billed, "", -1)}
+        ${row(esc(t("ap_vat")), c => c.vat, "ap-line muted", -1)}
+        ${row(esc(t("ap_outside")), c => c.outside, "ap-line")}
+        ${est ? `<tr><td>${esc(t("ap_est").replace("{p}", pc(T0.est, T0.estSales)))} <span class="ap-approx">${esc(t("ap_approx"))}</span></td>${cells((c, i) => (c.est ? `${money(-c.est)}<div class="hint">${esc(i < 3 ? t("ap_est_days").replace("{d}", c.estDays).replace("{s}", money(c.estSales)) : money(c.estSales))}</div>` : ""))}</tr>` : ""}
+        ${row(esc(t("ap_cost")), c => c.cost, "ap-total", -1)}
+        <tr><td>${esc(t("ap_pct"))}</td>${cells(c => (c.sales ? pc(c.cost, c.sales) + "%" : ""))}</tr>
+        ${row(esc(t("ap_cash")), c => c.cash, "ap-line muted")}
+        ${row(esc(t("ap_payout")), c => c.payout)}
+      </tbody></table></div>
+    <p class="muted small">${esc(t("ap_wolt_share"))}</p>
+    <h4 class="ap-h4">${esc(t("ap_invoices"))}</h4>
+    <p class="muted small">${esc(t("ap_inv_hint"))}</p>
+    ${reading ? `<p class="notice">⏳ ${esc(t("ap_bank_reading").replace("{d}", dmyShort(apps.bank.started ? apps.bank.readTo : apps.bank.from)))}</p>` : unseen.length ? `<p class="notice">${esc(t("ap_bank_unseen").replace("{a}", unseen.map(t).join(", ")))}</p>` : ""}
+    <div class="table-wrap"><table class="edit ap-inv">
+      <thead><tr><th>${esc(t("ap_app"))}</th><th>${esc(t("ap_period"))}</th><th class="r">${esc(t("ap_c_inv"))}</th><th class="r">${esc(t("ap_c_syrve"))}</th><th class="r">${esc(t("ap_c_ded"))}</th><th class="r">${esc(t("ap_c_pay"))}</th><th class="r">${esc(t("ap_c_bank"))}</th><th>${esc(t("ap_c_state"))}</th></tr></thead>
+      <tbody>${list.map(i => appInvRow(i, AppInvoices.check(i, monthly.apps, apps.bank, todayISO()))).join("")}</tbody>
+    </table></div>
+  </div></div>`;
+}
+function appInvRow(i, c) {
+  const ded = i.lines.reduce((a, l) => a + l.amt, 0);
+  const notes = [];
+  if (c.sales === "bad") notes.push(`${t("ap_s_diff").replace("{d}", money(Math.abs(c.diff)))} — ${t(c.diff > 0 ? "ap_more_inv" : "ap_more_syrve")}`);
+  if (c.money === "late") notes.push(t("ap_s_late"));
+  if (!notes.length) notes.push(t(c.state === "good" ? "ap_s_good" : c.state === "part" ? "ap_s_part" : c.money === "wait" ? "ap_s_wait" : c.sales === "na" && !i.corr ? "ap_s_nosyrve" : "ap_s_nobank"));
+  const [cls, icon] = { good: ["good", "✓"], bad: ["bad", "✕"], wait: ["warn", "…"], part: ["neutral", "✓"] }[c.state];
+  return `<tr>
+    <td><span class="pill doc-app ${i.src}">${esc(t(i.src))}</span></td>
+    <td class="nowrap">${i.corr ? `${esc(t("ap_corr"))} ${dmyShort(i.from)}` : `${dm(i.from)} – ${dmyShort(i.to)}`}</td>
+    <td class="r num">${money(i.net)}${c.addsIn ? `<div class="hint">+ ${money(i.adds)}</div>` : ""}</td>
+    <td class="r num">${c.syrve === null ? `<span class="muted">—</span>` : money(c.syrve)}</td>
+    <td class="r num">${money(ded)}${i.net ? `<div class="hint">${(Math.round(ded / i.net * 1000) / 10).toFixed(1)}%</div>` : ""}</td>
+    <td class="r num">${i.payout > 0 ? `<b>${money(i.payout)}</b>` : `<span class="muted">${esc(t("ap_nothing_due"))}</span>`}</td>
+    <td class="r num">${i.bank ? `${money(i.bank.amount)}<div class="hint">${dmyShort(i.bank.date)}${i.bank.with ? ` · ${esc(t("ap_with").replace("{n}", i.bank.with))}` : ""}</div>` : `<span class="muted">—</span>`}</td>
+    <td><span class="pill ${cls}">${icon} ${esc(notes.join(" · "))}</span>${c.sales === "bad" ? `<div><button type="button" class="btn ghost small" data-ap-orders="${esc(i.id)}">${esc(t("ap_orders"))}</button></div>` : ""}</td>
+  </tr>`;
+}
+
+// the orders behind a red invoice: the app's list against Syrve's, read only when asked
+async function appOrders(i) {
+  const rx = i.src === "wolt" ? /sales_report/i : i.src === "glovo" ? /\.xlsx$/i : /\.pdf$/i;
+  const files = i.files.filter(f => rx.test(f.name));
+  if (!files.length) return null;
+  let list = [];
+  if (i.src === "glovo") {
+    const wb = XLSX.read(await docBytes(files[0].fid));
+    list = AppInvoices.ordersGlovo(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: "" }));
+  } else {
+    await loadPdfLib();
+    const rows = [];
+    for (const f of files) rows.push(await pdfRows(await docBytes(f.fid)));
+    list = AppInvoices[i.src === "wolt" ? "ordersWolt" : "ordersBolt"](rows);
+  }
+  if (!list.length) return null;
+  const name = { wolt: "Wolt", glovo: "Glovo", bolt: "Bolt" }[i.src] + " Integration"; // as Syrve calls the pay type
+  const s = await loadSyrve("paytype", `?from=${i.from}&to=${i.to}&name=${encodeURIComponent(name)}`);
+  return AppInvoices.compareOrders(list, s.orders.filter(o => Math.abs(o.sum) > 0.005));
+}
+async function showAppOrders(btn, i) {
+  const tr = btn.closest("tr"), next = tr.nextElementSibling;
+  if (next?.classList.contains("ap-orders")) { next.remove(); btn.textContent = t("ap_orders"); return; }
+  const box = document.createElement("tr");
+  box.className = "ap-orders";
+  box.innerHTML = `<td colspan="8"><div class="muted">${esc(t("loading"))}</div></td>`;
+  tr.after(box); btn.textContent = t("ap_orders_hide");
+  let html;
+  try {
+    const c = DEMO ? demoOrders() : await appOrders(i);
+    const who = o => `${dm(o.day)} ${esc(o.time || "")} · ${esc(o.id || (o.num ? "№ " + o.num : ""))}`.replace(/ · $/, "");
+    const part = (title, list, f) => (list.length ? `<div class="ap-part"><b>${esc(title)} (${list.length})</b><ul>${list.map(f).join("")}</ul></div>` : "");
+    html = !c ? `<p class="muted">${esc(t("ap_orders_nofile"))}</p>`
+      : !c.onlyInvoice.length && !c.onlySyrve.length && !c.changed.length ? `<p>${esc(t("ap_orders_same"))}</p>`
+      : `<div class="ap-parts">${part(t("ap_only_inv"), c.onlyInvoice, o => `<li>${who(o)} — <b class="num">${money(o.sum)}</b></li>`)}
+        ${part(t("ap_only_syrve"), c.onlySyrve, o => `<li>${who(o)} — <b class="num">${money(o.sum)}</b></li>`)}
+        ${part(t("ap_changed"), c.changed, x => `<li>${who(x.a)} → ${who(x.b)} — ${esc(t("ap_c_inv"))} <b class="num">${money(x.a.sum)}</b>, ${esc(t("ap_c_syrve"))} <b class="num">${money(x.b.sum)}</b></li>`)}</div>
+        <p class="muted small">${esc(t("ap_orders_note"))}</p>`;
+  } catch (e) { html = `<p class="bad-text">${esc(t("load_failed"))}: ${esc(e.message)}</p>`; }
+  if (box.isConnected) box.firstElementChild.innerHTML = html;
+}
+
+// made-up invoices for ?demo=1: four months back, one that differs, the newest without its money yet
+async function demoApps() {
+  const { apps } = await demoApi("/syrve/monthly");
+  const inv = [], r2 = x => Math.round(x * 100) / 100;
+  const add = (src, from, to) => {
+    let net = 0;
+    for (const [d, v] of Object.entries(apps[src])) if (d >= from && d <= to) net += v;
+    if (!net) return;
+    if (src === "glovo" && to > shiftDay(todayISO(), -25) && to < shiftDay(todayISO(), -14)) net += 35;
+    const L = src === "wolt" ? [["takeaway", .01, 18], ["delivery", .06, 18], ["plus", .27, 18], ["ads", .03, 18], ["credits", .002, 18], ["refund", .003, 0]]
+      : src === "glovo" ? [["commission", .283, 18], ["plus", .02, 18], ["ads", .04, 18], ["platform", .008, 18]] : [["commission", .23, 0], ["plus", .03, 0], ["share", -.06, 0], ["campfee", .013, 0]];
+    const lines = L.map(([k, p, v]) => ({ k, amt: r2(net * p), vat: r2(net * p * v / 118) }));
+    const promo = r2(net * .12), payout = r2(net - lines.reduce((a, l) => a + l.amt, 0)), paid = shiftDay(to, 6);
+    inv.push({ id: src + from, src, no: "", from, to, due: "", gross: r2(net + promo), promo, net: r2(net), adds: 0, cash: 0, carry: 0, payout, lines, files: [], day: to, bank: paid <= todayISO() ? { date: paid, amount: payout } : null });
+  };
+  for (let k = 4; k >= 0; k--) {
+    const ym = ymShift(ymNow(), -k), end = shiftDay(ymShift(ym, 1) + "-01", -1).slice(8);
+    for (const [a, b] of [["01", "07"], ["08", "14"], ["15", "21"], ["22", end]]) if (`${ym}-${b}` < todayISO()) for (const src of APP_SRCS) add(src, `${ym}-${a}`, `${ym}-${b}`);
+  }
+  return { inv, todo: [], failed: [], bank: { on: true, started: true, from: "", readTo: todayISO(), seen: { wolt: 1, glovo: 1, bolt: 1 } } };
+}
+const demoOrders = () => ({ onlyInvoice: [{ day: shiftDay(todayISO(), -18), time: "21:34", id: "GEDEMO123", sum: 35 }], onlySyrve: [], changed: [] });
 
 // ====================== MENU ======================
 // What sold (ranked), price, recipe cost from Syrve and margin without VAT.
@@ -3332,8 +3624,11 @@ function demoApi(path, opts) {
   }
   if (path.startsWith("/syrve/monthly")) {
     const months = []; for (let i = 11; i >= 0; i--) { const m = ymShift(ymNow(), -i); const inc = 52000 + Math.round(Math.sin(i) * 9000 + (11 - i) * 900); months.push({ month: m, income: i === 0 ? Math.round(inc * now.getDate() / 30) : inc, cash: Math.round(inc * 0.3), card: Math.round(inc * 0.7), credit: 0, cost: Math.round((i === 0 ? inc * now.getDate() / 30 : inc) * 0.31) }); }
-    return { months };
+    const daily = { wolt: {}, glovo: {}, bolt: {} };
+    for (let i = 0; i < 200; i++) { const d = shiftDay(todayISO(), -i); daily.wolt[d] = 520 + (i % 5) * 60; daily.glovo[d] = 120 + (i % 4) * 30; if (i % 3 === 0) daily.bolt[d] = 60 + (i % 7) * 8; }
+    return { months, apps: daily };
   }
+  if (path.startsWith("/apps")) return demoApps();
   if (path.startsWith("/syrve/debts")) {
     const r2 = x => Math.round(x * 100) / 100, d = n => shiftDay(todayISO(), -n);
     // demo accounts: transfers alternate between the two BOG accounts; one recipient pays from TBC; one account not read yet
