@@ -262,7 +262,7 @@
       c.money = today > due && read > due ? "late" : read < shift(today, -6) && read < due ? "reading" : "wait";
     }
     c.state = c.sales === "bad" || c.money === "late" ? "bad" : (c.money === "ok" || c.money === "none") && (c.sales === "ok" || i.corr) ? "good"
-      : c.money === "ok" && c.sales === "na" ? "part" : "wait";
+      : (c.money === "ok" || c.money === "none") && c.sales === "na" ? "part" : "wait";
     return c;
   }
   // the first month whose invoices we have from its first day

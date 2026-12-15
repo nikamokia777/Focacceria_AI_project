@@ -149,7 +149,7 @@ const T = {
     ap_outside: "გაყიდვები Syrve-ში არ არის — მოგებას არ აკლდება", ap_outside_note: "ამ თვეში აპების გაყიდვები Syrve-ში (და შემოსავალში) არ ჩანს ან ნაწილობრივ ჩანს — ინტეგრაცია ივლისის დასაწყისში ჩაირთო. ამიტომ მათი დაკავებული თანხა მოგებას არ აკლდება და მხოლოდ საინფორმაციოდ არის ნაჩვენები.", ap_s_part: "თანხა მოვიდა; Syrve-ში ეს გაყიდვები არ არის",
     ap_reading: "ინვოისები იკითხება: {d} / {n}", ap_failed: "ვერ წავიკითხე ინვოისები: {n} — მათი დღეები დაახლოებით არის დათვლილი.", ap_load_failed: "აპების ხარჯი ვერ ჩაიტვირთა — მოგებას არ აკლდება",
     ap_bank_reading: "ბანკის ჩარიცხვები ჯერ იკითხება (წაკითხულია {d}-მდე).", ap_bank_unseen: "{a}: ამ აპის ჩარიცხვა დაკავშირებულ ანგარიშებზე არ ჩანს.", ap_wolt_share: "Wolt-ის წილი საერთო კამპანიებში მის ინვოისებში არ წერია, ამიტომ ვერ ჩანს; Bolt-ის წილი ჩანს.",
-    monthly_note: "მოგება = შემოსავალი − საკვების თვითღირებულება (Syrve) − ფიქსირებული − ცვლადი ხარჯები − აპების ხარჯი (რასაც Wolt, Glovo და Bolt ინვოისებით გვაკავებს). თუ დღეს ინვოისი ჯერ არ აქვს, ითვლება ამ აპის საშუალო პროცენტით და ნიშნია „დაახლოებით“. ჩვენი ფასდაკლებები მეორედ არ აკლდება — Syrve-ს გაყიდვები უკვე ფასდაკლების შემდეგაა.ცვლადი ხარჯების „საქონელი“ აქ აღარ აკლდება — ის უკვე თვითღირებულებაშია. ფიქსირებული ხარჯი ყველა თვისთვის მიმდინარე სიიდან ითვლება.",
+    monthly_note: "მოგება = შემოსავალი − საკვების თვითღირებულება (Syrve) − ფიქსირებული − ცვლადი ხარჯები − აპების ხარჯი (რასაც Wolt, Glovo და Bolt ინვოისებით გვაკავებს). თუ დღეს ინვოისი ჯერ არ აქვს, ითვლება ამ აპის საშუალო პროცენტით და ნიშნია „დაახლოებით“. ჩვენი ფასდაკლებები მეორედ არ აკლდება — Syrve-ს გაყიდვები უკვე ფასდაკლების შემდეგაა. ცვლადი ხარჯების „საქონელი“ აქ აღარ აკლდება — ის უკვე თვითღირებულებაშია. ფიქსირებული ხარჯი ყველა თვისთვის მიმდინარე სიიდან ითვლება.",
     food_cost: "საკვების თვითღირებულება", after_debts: "ყველა ვალის გადახდის შემდეგ",
     cost_fallback: "Syrve-ს თვითღირებულება მიუწვდომელია — ნაცვლად ცვლადი ხარჯების „საქონელი“ აკლდება.",
     income_by_month: "შემოსავალი თვეების მიხედვით",
@@ -420,7 +420,7 @@ const T = {
     ap_outside: "Sales not in Syrve — not subtracted from profit", ap_outside_note: "In this month the apps' sales are missing from Syrve (and from the income), fully or partly — the integration was switched on in early July. So what the apps kept on them is not subtracted from profit and is shown only for information.", ap_s_part: "The money came; these sales aren't in Syrve",
     ap_reading: "Reading invoices: {d} / {n}", ap_failed: "Invoices that couldn't be read: {n} — their days are estimated.", ap_load_failed: "App costs couldn't be loaded — not subtracted from profit",
     ap_bank_reading: "Bank transfers are still being read (done up to {d}).", ap_bank_unseen: "{a}: no transfer from this app is seen in the connected accounts.", ap_wolt_share: "Wolt's own share of joint campaigns isn't in its invoices, so it can't be shown; Bolt's is.",
-    monthly_note: "Profit = income − food cost (Syrve cost price) − fixed − variable costs − app costs (what Wolt, Glovo and Bolt deduct by invoice). A day without an invoice yet is counted with that app's average percent and marked 'approx.'. Our own discounts are not subtracted again — Syrve's sales are already after them.'Goods' in Variable costs is not subtracted again — it is already in the food cost. Fixed cost for every month uses the current fixed cost list.",
+    monthly_note: "Profit = income − food cost (Syrve cost price) − fixed − variable costs − app costs (what Wolt, Glovo and Bolt deduct by invoice). A day without an invoice yet is counted with that app's average percent and marked 'approx.'. Our own discounts are not subtracted again — Syrve's sales are already after them. 'Goods' in Variable costs is not subtracted again — it is already in the food cost. Fixed cost for every month uses the current fixed cost list.",
     food_cost: "Food cost", after_debts: "After paying all debts",
     cost_fallback: "Syrve's cost price isn't available — 'goods' from Variable costs is subtracted instead.",
     income_by_month: "Income by month",
@@ -1819,7 +1819,7 @@ function appInvRow(i, c) {
   const notes = [];
   if (c.sales === "bad") notes.push(`${t("ap_s_diff").replace("{d}", money(Math.abs(c.diff)))} — ${t(c.diff > 0 ? "ap_more_inv" : "ap_more_syrve")}`);
   if (c.money === "late") notes.push(t("ap_s_late"));
-  if (!notes.length) notes.push(t(c.state === "good" ? "ap_s_good" : c.state === "part" ? "ap_s_part" : c.money === "wait" ? "ap_s_wait" : c.money === "reading" ? "ap_s_reading" : c.sales === "na" && !i.corr ? "ap_s_nosyrve" : "ap_s_nobank"));
+  if (!notes.length) notes.push(t(c.state === "good" ? "ap_s_good" : c.state === "part" ? (c.money === "ok" ? "ap_s_part" : "ap_s_nosyrve") : c.money === "wait" ? "ap_s_wait" : c.money === "reading" ? "ap_s_reading" : c.sales === "na" && !i.corr ? "ap_s_nosyrve" : "ap_s_nobank"));
   const [cls, icon] = { good: ["good", "✓"], bad: ["bad", "✕"], wait: ["warn", "…"], part: ["neutral", "✓"] }[c.state];
   return `<tr>
     <td><span class="pill doc-app ${i.src}">${esc(t(i.src))}</span></td>
