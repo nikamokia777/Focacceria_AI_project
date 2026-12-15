@@ -1,6 +1,6 @@
 // docs.js — the Dashboard's „დოკუმენტები“ (Documents) tab: Wolt / Glovo / Bolt reports read from Gmail.
 //
-// Gmail connection (Google OAuth, read-only scope gmail.readonly):
+// Gmail connection (Google OAuth: gmail.readonly to read the reports, gmail.send to send approved ones on):
 //   GET  /api/dash/gmail/connect     (login required) → Google's sign-in page
 //   GET  /api/gmail/callback         (open: Google returns here; checked by the one-time `state`)
 //   POST /api/dash/gmail/disconnect  forget the connection (documents and files stay)
@@ -9,6 +9,14 @@
 //   POST /api/dash/docs/sync                read a little more from Gmail ({ pending } → the page asks again)
 //   GET  /api/dash/docs/body?id=            one email's content (read from Gmail when opened)
 //   GET  /api/dash/docs/file?fid=[&dl=1]    a saved file (PDF / XLSX / CSV …)
+// Sending (the „გასაგზავნი“ sub-tab): every report whose day is on/after `since` (15 Dec 2026), plus older ones
+// added by hand, waits there until the CEO approves it; then it is sent from the connected Gmail — the original
+// subject and text, every saved file attached — to the recipients (zizigig@gmail.com by default).
+//   GET  /api/dash/docs?box=out             only the waiting ones
+//   POST /api/dash/docs/send     { id }     send one (the page sends a ticked list one by one)
+//   POST /api/dash/docs/queue    { ids }    add older reports to the waiting list
+//   POST /api/dash/docs/settings { to: [emails], auto }   recipients / automatic sending (off by default)
+// With `auto` on, the hourly cron sends the waiting ones by itself (a few per run).
 // Every hour a cron trigger of its own (wrangler.jsonc, "7 * * * *") calls scheduledDocs.
 //
 // Secrets (Cloudflare → Variables and Secrets, type Secret): GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET.
@@ -30,6 +38,9 @@
 //   docs:index            { items: [doc], skip: [ids], queue: [ids], listing: { src: pageToken }, listedAt,
 //                           runAt, error, writes: { day, n } } — one write per run
 //   docs:file:<fid>       the file's bytes, metadata { name, type, size }
+//   docs:send             { to: [emails], auto, since: "YYYY-MM-DD", added: [ids] }   (changes rarely)
+//   docs:sent             { <id>: { at, to } | { err, at } }   written only by sending, so a sync running at
+//                         the same time can never undo a "sent" mark
 // A doc = { id, thread, src, subject, from, date (ISO), day (local), period: { from, to } | null,
 //           files: [{ fid, name, type, size }], links: [{ label, url, note }], text }
 // The first fill (all past emails) runs in steps; it stops for the day after DAY_WRITES writes and goes on
@@ -38,6 +49,12 @@
 import { localDate } from "./dashboard.js";
 
 const SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
+const SCOPE_SEND = "https://www.googleapis.com/auth/gmail.send";
+const SEND_KEY = "docs:send";
+const SENT_KEY = "docs:sent";
+const SEND_MAX = 24 * 1024 * 1024;   // Gmail refuses emails over 25 MB
+const MAX_TO = 10;
+export const SEND_DEFAULTS = { to: ["zizigig@gmail.com"], auto: false, since: "2026-12-15", added: [] };
 const AUTH_KEY = "gmail:auth";
 const STATE_PREFIX = "gmail:state:";
 const INDEX_KEY = "docs:index";
@@ -148,7 +165,7 @@ async function gmailConnect(env, url) {
   const state = randomHex(16);
   await env.STORE.put(STATE_PREFIX + state, "1", { expirationTtl: 600 });
   const q = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: redirectUri(url.origin), response_type: "code",
-    scope: SCOPE, access_type: "offline", prompt: "consent", include_granted_scopes: "false", state });
+    scope: SCOPE + " " + SCOPE_SEND, access_type: "offline", prompt: "consent", include_granted_scopes: "false", state });
   return redirect("https://accounts.google.com/o/oauth2/v2/auth?" + q);
 }
 
@@ -167,13 +184,14 @@ export async function handleGmailCallback(request, env) {
       redirect_uri: redirectUri(url.origin), grant_type: "authorization_code" }) });
   const tok = await r.json().catch(() => ({}));
   if (!r.ok || !tok.access_token) return back("token_failed");
-  if (!String(tok.scope || "").split(" ").includes(SCOPE)) return back("no_scope"); // the Gmail box was left unticked
+  const scopes = String(tok.scope || "").split(" ");
+  if (!scopes.includes(SCOPE)) return back("no_scope"); // the Gmail box was left unticked
   if (!tok.refresh_token) return back("no_refresh");
   const prof = await fetch(GMAIL + "/profile", { headers: { Authorization: "Bearer " + tok.access_token } });
   const email = prof.ok ? String((await prof.json().catch(() => ({}))).emailAddress || "") : "";
-  await env.STORE.put(AUTH_KEY, JSON.stringify({ refresh: tok.refresh_token, email, at: new Date().toISOString() }));
+  await env.STORE.put(AUTH_KEY, JSON.stringify({ refresh: tok.refresh_token, email, at: new Date().toISOString(), canSend: scopes.includes(SCOPE_SEND) }));
   tokenCache = { refresh: tok.refresh_token, access: tok.access_token, exp: Date.now() + (Number(tok.expires_in) || 3600) * 1000 - 60e3 };
-  return back("ok");
+  return back(scopes.includes(SCOPE_SEND) ? "ok" : "ok_nosend");
 }
 
 async function gmailDisconnect(env) {
@@ -353,7 +371,10 @@ async function download(link, ctx, day) {
 export async function scheduledDocs(env) {
   const auth = await env.STORE.get(AUTH_KEY, "json");
   if (!auth?.refresh || auth.broken) return;
-  await syncDocs(env, { budget: 40 });
+  let used = 0;
+  const set = await loadSend(env);
+  if (set.auto && auth.canSend && configured(env)) used = await autoSend(env, auth, set);
+  await syncDocs(env, { budget: Math.max(16, 40 - used) });
 }
 
 // ── requests ─────────────────────────────────────────────────────────────────
@@ -367,6 +388,13 @@ export async function handleDocs(request, env, path) {
     return json(await syncDocs(env, { budget: 40, force: url.searchParams.get("force") === "1" }));
   }
   if (path === "docs/file") return docFile(env, url);
+  if (path === "docs/send" || path === "docs/queue" || path === "docs/settings") {
+    if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+    const body = await request.json().catch(() => ({}));
+    if (path === "docs/send") return json(await sendOne(env, String(body.id || "")));
+    if (path === "docs/queue") return json(await queueDocs(env, body.ids));
+    return json(await saveSendSettings(env, body));
+  }
   if (path === "docs/body") return docBody(env, url);
   if (path === "docs") return json(await docList(env, url));
   return json({ error: "Not found" }, 404);
@@ -379,19 +407,24 @@ export function filterDocs(items, { src = "", q = "", from = "", to = "" } = {})
 }
 
 async function docList(env, url) {
-  const [auth, idx] = await Promise.all([env.STORE.get(AUTH_KEY, "json"), loadIndex(env)]);
+  const [auth, idx, set, sent] = await Promise.all([env.STORE.get(AUTH_KEY, "json"), loadIndex(env), loadSend(env), loadSent(env)]);
+  const waits = (d) => isWaiting(d, set, sent);
+  const box = url.searchParams.get("box") === "out" ? "out" : "all";
   const day = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v : "");
   const p = { src: SOURCES.some((s) => s.src === url.searchParams.get("src")) ? url.searchParams.get("src") : "",
     q: String(url.searchParams.get("q") || "").slice(0, 100), from: day(url.searchParams.get("from")), to: day(url.searchParams.get("to")) };
-  const inRange = filterDocs(idx.items, { ...p, src: "" });
+  const inRange = filterDocs(box === "out" ? idx.items.filter(waits) : idx.items, { ...p, src: "" });
   const counts = { all: inRange.length };
   for (const s of SOURCES) counts[s.src] = inRange.filter((d) => d.src === s.src).length;
-  const items = filterDocs(idx.items, p).map(({ text, ...d }) => ({ ...d, snippet: text.slice(0, 160) }));
+  const items = filterDocs(inRange, { src: p.src }).map(({ text, ...d }) => ({ ...d, snippet: text.slice(0, 160),
+    out: sent[d.id]?.to ? "sent" : waits(d) ? "wait" : "", sentAt: sent[d.id]?.to ? sent[d.id].at : "", sendErr: sent[d.id]?.err || "" }));
   return {
     configured: configured(env), connected: !!auth?.refresh, broken: !!auth?.broken, email: auth?.email || "",
     sync: { runAt: idx.runAt, error: idx.error, pending: idx.queue.length + (Object.keys(idx.listing).length ? 1 : 0),
       capped: idx.queue.length > 0 && idx.writes.day === localDate(env) && DAY_WRITES - idx.writes.n < 6, total: idx.items.length },
-    counts, items,
+    counts, items, box,
+    boxes: { all: idx.items.length, out: idx.items.filter(waits).length },
+    send: { to: set.to, auto: set.auto, since: set.since, canSend: !!auth?.canSend },
   };
 }
 
@@ -427,4 +460,189 @@ async function docBody(env, url) {
   } catch (e) {
     return json({ html: "", text: doc.text, gone: e.code === "gone", offline: e.code !== "gone" });
   }
+}
+
+
+// ── sending approved documents on (gmail.send) ───────────────────────────────
+const EMAIL_RE = /^[^\s@<>(),;:"\[\]]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
+async function loadSend(env) {
+  const v = await env.STORE.get(SEND_KEY, "json");
+  return { ...SEND_DEFAULTS, ...(v || {}) };
+}
+async function loadSent(env) { return (await env.STORE.get(SENT_KEY, "json")) || {}; }
+const isWaiting = (d, set, sent) => !sent[d.id]?.to && (d.day >= set.since || set.added.includes(d.id));
+
+async function saveSendSettings(env, body) {
+  const set = await loadSend(env);
+  if (Array.isArray(body.to)) {
+    const to = [...new Set(body.to.map((x) => String(x || "").trim().toLowerCase()).filter(Boolean))];
+    if (!to.length) return { error: "no_recipients" };
+    if (to.length > MAX_TO) return { error: "too_many_recipients" };
+    const bad = to.find((x) => x.length > 120 || !EMAIL_RE.test(x));
+    if (bad) return { error: "bad_email", email: bad };
+    set.to = to;
+  }
+  if (typeof body.auto === "boolean") set.auto = body.auto;
+  await env.STORE.put(SEND_KEY, JSON.stringify(set));
+  return { ok: true, to: set.to, auto: set.auto };
+}
+
+async function queueDocs(env, ids) {
+  if (!Array.isArray(ids)) return { error: "bad ids" };
+  const [idx, set, sent] = await Promise.all([loadIndex(env), loadSend(env), loadSent(env)]);
+  const byId = new Map(idx.items.map((d) => [d.id, d]));
+  let added = 0;
+  for (const id of ids.map(String).slice(0, 500)) {
+    const d = byId.get(id);
+    if (!d || sent[id]?.to || isWaiting(d, set, sent)) continue;
+    set.added.push(id); added++;
+  }
+  if (added) await env.STORE.put(SEND_KEY, JSON.stringify(set));
+  return { ok: true, added };
+}
+
+// one document → one email; { ok, at, to } or { error }
+async function sendOne(env, id, pre = null) {
+  if (!/^[a-zA-Z0-9]{1,64}$/.test(id)) return { error: "bad id" };
+  const auth = pre?.auth || await env.STORE.get(AUTH_KEY, "json");
+  if (!auth?.refresh || !configured(env)) return { error: "not_connected" };
+  if (auth.broken) return { error: "reconnect" };
+  if (!auth.canSend) return { error: "no_send" };
+  const [idx, set, sent] = await Promise.all([loadIndex(env), pre?.set || loadSend(env), loadSent(env)]);
+  const doc = idx.items.find((d) => d.id === id);
+  if (!doc) return { error: "not found" };
+  if (sent[id]?.to) return { error: "already_sent", at: sent[id].at };
+  if (!isWaiting(doc, set, sent)) return { error: "not_waiting" };
+  const ctx = pre?.ctx || { calls: 0 };
+  let error = "";
+  try {
+    // the files, from KV
+    const files = [];
+    let total = 0;
+    for (const f of doc.files) {
+      const r = await env.STORE.getWithMetadata(FILE_PREFIX + f.fid, "arrayBuffer");
+      if (!r?.value) continue;
+      total += r.value.byteLength;
+      if (total > SEND_MAX) throw new GmailError("too_big");
+      files.push({ name: f.name, type: f.type, bytes: new Uint8Array(r.value) });
+    }
+    // the original text (the saved text if the email is gone)
+    let html = "", text = doc.text;
+    try {
+      const msg = await gmailGet(env, auth, ctx, `/messages/${id}?format=full`);
+      const b = walkPayload(msg.payload);
+      html = String(b.html || "").replace(/<script[\s\S]*?<\/script>/gi, "");
+      text = b.text || (html ? htmlToText(html) : doc.text);
+    } catch (e) { if (e.code !== "gone") throw e; }
+    const mime = buildMime({ from: auth.email, to: set.to, subject: doc.subject, doc, html, text, files });
+    const token = await accessToken(env, auth, ctx);
+    ctx.calls++;
+    const r = await fetch("https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/send?uploadType=media", {
+      method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "message/rfc822" }, body: mime });
+    if (r.status === 401) tokenCache = null;
+    if (r.status === 403) throw new GmailError("no_send"); // the send box was left unticked, or the scope was removed
+    if (!r.ok) throw new GmailError("gmail_" + r.status);
+  } catch (e) {
+    error = e instanceof GmailError ? e.code : String(e.message || e);
+    if (!(e instanceof GmailError)) console.error("docs send failed:", e?.stack || e);
+  }
+  const fresh = await loadSent(env); // read again just before writing: another send may have finished meanwhile
+  const at = new Date().toISOString();
+  fresh[id] = error ? { err: error, at } : { at, to: set.to };
+  await env.STORE.put(SENT_KEY, JSON.stringify(fresh));
+  return error ? { error } : { ok: true, at, to: set.to };
+}
+
+// the cron, with automatic sending on: the oldest waiting ones first, a few per run; returns the calls used
+async function autoSend(env, auth, set) {
+  const [idx, sent] = await Promise.all([loadIndex(env), loadSent(env)]);
+  const waiting = idx.items.filter((d) => isWaiting(d, set, sent) && sent[d.id]?.err !== "too_big").reverse();
+  const ctx = { calls: 0 };
+  for (const d of waiting.slice(0, 6)) {
+    if (ctx.calls > 18) break;
+    const r = await sendOne(env, d.id, { auth, set, ctx });
+    if (r.error === "no_send" || r.error === "reconnect") break;
+  }
+  return ctx.calls;
+}
+
+// ── a MIME email (raw, sent with uploadType=media). Built as bytes with a table-based base64 encoder: the free
+// plan allows ~10 ms of CPU per request, so no big strings are built for the attachments ──
+const utf8 = (s) => new TextEncoder().encode(String(s));
+const B64 = utf8("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/");
+// base64 with CRLF after every 76 characters (57 input bytes), as bytes
+export function b64Lines(bytes) {
+  const n = bytes.length, full = Math.floor(n / 3), rest = n % 3;
+  const chars = (full + (rest ? 1 : 0)) * 4;
+  const out = new Uint8Array(chars + Math.ceil(chars / 76) * 2);
+  let o = 0, col = 0, i = 0;
+  for (let k = 0; k < full; k++, i += 3) {
+    const v = (bytes[i] << 16) | (bytes[i + 1] << 8) | bytes[i + 2];
+    out[o++] = B64[v >>> 18]; out[o++] = B64[(v >>> 12) & 63]; out[o++] = B64[(v >>> 6) & 63]; out[o++] = B64[v & 63];
+    if ((col += 4) === 76) { out[o++] = 13; out[o++] = 10; col = 0; }
+  }
+  if (rest) {
+    const v = (bytes[i] << 16) | (rest === 2 ? bytes[i + 1] << 8 : 0);
+    out[o++] = B64[v >>> 18]; out[o++] = B64[(v >>> 12) & 63];
+    out[o++] = rest === 2 ? B64[(v >>> 6) & 63] : 61; out[o++] = 61;
+    col += 4;
+  }
+  if (col) { out[o++] = 13; out[o++] = 10; }
+  return out.subarray(0, o);
+}
+const b64Text = (s) => new TextDecoder().decode(b64Lines(utf8(s))).replace(/\r\n$/, "").replace(/\r\n/g, "");
+// RFC 2047 encoded words of at most ~45 bytes each (Georgian subjects / file names)
+export function encodeWords(s, sep = "\r\n ") {
+  s = String(s || "");
+  if (/^[\x20-\x7e]*$/.test(s) && s.length < 70) return s;
+  const words = [];
+  let cur = "";
+  for (const ch of s) {
+    if (utf8(cur + ch).length > 45) { words.push(cur); cur = ""; }
+    cur += ch;
+  }
+  if (cur) words.push(cur);
+  return words.map((w) => `=?UTF-8?B?${b64Text(w)}?=`).join(sep);
+}
+const headerSafe = (s) => String(s || "").replace(/[\r\n]+/g, " ");
+// → Uint8Array (the whole email)
+export function buildMime({ from, to, subject, doc, html, text, files }) {
+  const B = "mix_" + randomHex(12), A = "alt_" + randomHex(12);
+  const pad = (n) => String(n).padStart(2, "0");
+  const local = new Date(Date.parse(doc.date) + 4 * 3600e3);
+  const stamp = `${pad(local.getUTCDate())}.${pad(local.getUTCMonth() + 1)}.${local.getUTCFullYear()} ${pad(local.getUTCHours())}:${pad(local.getUTCMinutes())}`;
+  const fwdText = `---------- Forwarded message ----------\nFrom: ${doc.from}\nDate: ${stamp}\nSubject: ${doc.subject}\n\n`;
+  const esc = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const fwdHtml = `<div style="color:#555;font-size:13px">---------- Forwarded message ----------<br>From: ${esc(doc.from)}<br>Date: ${esc(stamp)}<br>Subject: ${esc(doc.subject)}</div><br>`;
+  const textPart = fwdText + (text || "");
+  const htmlPart = fwdHtml + (html || `<pre style="white-space:pre-wrap;font-family:inherit">${esc(text || "")}</pre>`);
+  const chunks = [];
+  const put = (...lines) => chunks.push(utf8(lines.join("\r\n") + "\r\n"));
+  put(...(from ? [`From: ${headerSafe(from)}`] : []),
+    `To: ${to.map(headerSafe).join(", ")}`,
+    `Subject: ${encodeWords(headerSafe(subject))}`,
+    "MIME-Version: 1.0",
+    `Content-Type: multipart/mixed; boundary="${B}"`,
+    "",
+    `--${B}`,
+    `Content-Type: multipart/alternative; boundary="${A}"`,
+    "",
+    `--${A}`, "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "");
+  chunks.push(b64Lines(utf8(textPart)));
+  put(`--${A}`, "Content-Type: text/html; charset=UTF-8", "Content-Transfer-Encoding: base64", "");
+  chunks.push(b64Lines(utf8(htmlPart)));
+  put(`--${A}--`);
+  for (const f of files) {
+    const name = cleanName(f.name) || "file";
+    put(`--${B}`,
+      `Content-Type: ${headerSafe(f.type || "application/octet-stream")}; name="${encodeWords(name, " ")}"`,
+      `Content-Disposition: attachment; filename="${encodeWords(name, " ")}"`,
+      "Content-Transfer-Encoding: base64", "");
+    chunks.push(b64Lines(f.bytes));
+  }
+  put(`--${B}--`);
+  const out = new Uint8Array(chunks.reduce((a, c) => a + c.length, 0));
+  let o = 0;
+  for (const c of chunks) { out.set(c, o); o += c.length; }
+  return out;
 }
