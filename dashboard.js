@@ -19,6 +19,7 @@ import { runProbe, probeWriteoffs } from "./rsprobe.js";
 import { probeExpenses } from "./expprobe.js";
 import { handleExpenses } from "./expenses.js";
 import { handleDocs } from "./docs.js";
+import { handleApps, appOf } from "./apps.js";
 
 // staff = { employees: [{ id, name, role, pay: "hour" | "shift" | "month", rate, pid, iban, from, active }],
 //           shifts: [{ id, emp, day: "YYYY-MM-DD", from: "HH:MM", to: "HH:MM", ot: overtime ₾, note }] } — typed in the Employees tab
@@ -74,6 +75,8 @@ export async function handleDashboard(request, env, path) {
     if (parts[0] === "files") return await handleFiles(request, env, parts[1] || "", url);
     // „დოკუმენტები“: Wolt / Glovo / Bolt reports from Gmail, and the Gmail connection (docs.js)
     if (parts[0] === "docs" || parts[0] === "gmail") return await handleDocs(request, env, parts.join("/"));
+    // what Wolt / Glovo / Bolt keep from our sales: invoice numbers and the transfers that arrived (apps.js)
+    if (parts[0] === "apps") return await handleApps(request, env, parts[1] || "");
     // Debts → „ხარჯები“: bank, cards and Syrve cash pay-outs (expenses.js)
     if (parts[0] === "expenses") return await handleExpenses(request, env, url);
     // typed data
@@ -124,7 +127,7 @@ export async function handleDashboard(request, env, path) {
         if (!name) return json({ error: "name required" }, 400);
         return json(await cached(env, `pay:${from}:${to}:${name}`, ttl, fresh, () => syrvePayType(env, from, to, name)));
       }
-      if (parts[1] === "monthly") return json(await cached(env, "monthly2", 900, fresh, () => syrveMonthly(env)));
+      if (parts[1] === "monthly") return json(await cached(env, "monthly3", 900, fresh, () => syrveMonthly(env)));
       if (parts[1] === "debts") {
         // rs.ge waybills: a little of what is missing per request (the page asks again while something
         // is missing); Refresh also re-reads the current month.
@@ -620,12 +623,15 @@ async function syrveMonthly(env) {
       };
       const olap = (fields, aggregates) => post("/v2/reports/olap", { reportType: "SALES", buildSummary: false, groupByRowFields: fields, aggregateFields: aggregates, filters })
         .then(r => r.data || []);
+      const apps = { wolt: {}, glovo: {}, bolt: {} }; // sales per day of each delivery app, after our own discounts
       for (const r of await olap(["OpenDate.Typed", "PayTypes"], ["DishDiscountSumInt"])) {
         const m = months[String(r["OpenDate.Typed"] || "").slice(0, 7)];
         const pay = String(r.PayTypes || "");
         if (!m || isMarketing(pay)) continue;
         const sum = num(r.DishDiscountSumInt);
         m.income += sum;
+        const app = appOf(pay), day = String(r["OpenDate.Typed"]).slice(0, 10);
+        if (app) apps[app][day] = Math.round(((apps[app][day] || 0) + sum) * 100) / 100;
         if (/cash|нал|ნაღდ/i.test(pay)) m.cash += sum;
         else if (/card|карт|ბარათ|visa|master/i.test(pay)) m.card += sum;
         else m.credit += sum;
@@ -639,7 +645,7 @@ async function syrveMonthly(env) {
           if (m) m.cost += num(r["ProductCostBase.ProductCost"]);
         }
       } catch (e) { costError = String(e.message || e).slice(0, 200); }
-      return { months: Object.values(months), source: "olap2", costError };
+      return { months: Object.values(months), source: "olap2", costError, apps };
     } catch (e) {
       months = fresh();
       const shifts = JSON.parse(await get("/v2/cashshifts/list", { openDateFrom: from, openDateTo: to, status: "ANY" }));

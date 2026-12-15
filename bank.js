@@ -1,4 +1,5 @@
-// bank.js — reads outgoing GEL payments from Bank of Georgia and TBC and keeps them in KV.
+// bank.js — reads GEL payments from Bank of Georgia and TBC and keeps them in KV: the outgoing ones (Debts,
+// expenses) and, apart from them, the incoming ones (to check Wolt / Glovo / Bolt transfers, apps.js).
 //
 // Only READS statements. Nothing here can send money.
 //
@@ -22,6 +23,8 @@
 //                         account: OUR account the payment left from (BOG: the IBAN read; TBC: as TBC reports it)
 //   dash:bank:agg         { <recipientKey>: [count, totalTetri, lastDate, lastPurpose, banks(1=BOG,2=TBC)] }
 //                         running totals per recipient
+//   dash:bank:in:<year>   [[id, "YYYY-MM-DD", amountInTetri, "wolt" | "glovo" | "bolt" | "", sender], ...]
+//                         money that came in, from INCOMING_FROM on; never mixed with the payments above
 
 const SETTINGS_KEY = "dash:bank:settings";
 const STATE_KEY = "dash:bank:state2";
@@ -33,6 +36,10 @@ const VER_KEY = "dash:bank:ver"; // changes whenever anything the debts depend o
 const CARDS_REREAD_KEY = "dash:bank:cards1";
 // set once every source has been re-read so that stored payments get the account they left from (Dec 2026)
 const ACCOUNT_REREAD_KEY = "dash:bank:acct1";
+const IN_PREFIX = "dash:bank:in:";
+// set once the statements have been re-read from INCOMING_FROM, so that earlier incoming payments are kept too (Dec 2026)
+const INCOMING_REREAD_KEY = "dash:bank:in1";
+export const INCOMING_FROM = "2026-04-29"; // the first delivery-app invoice we have starts here
 
 export async function bumpVersion(env) { await env.STORE.put(VER_KEY, String(Date.now())); }
 export async function loadVersion(env) { return (await env.STORE.get(VER_KEY)) || "0"; }
@@ -69,6 +76,7 @@ export async function saveBankSettings(env, input) {
     await env.STORE.put(AGG_KEY, "{}");
     const y1 = new Date().getUTCFullYear();
     for (let y = 2010; y <= y1; y++) await env.STORE.delete(TX_PREFIX + y);
+    for (let y = Number(INCOMING_FROM.slice(0, 4)); y <= y1; y++) await env.STORE.delete(IN_PREFIX + y);
   }
   await bumpVersion(env);
   return next;
@@ -110,6 +118,40 @@ export async function loadPayments(env, historyFrom) {
   for (let y = y0; y <= y1; y++) years.push(env.STORE.get(TX_PREFIX + y, "json"));
   return (await Promise.all(years)).flatMap(rows => rows || []);
 }
+
+// ── incoming payments (apps.js) ──────────────────────────────────────────────
+
+export async function loadIncoming(env) {
+  const years = [];
+  for (let y = Number(INCOMING_FROM.slice(0, 4)); y <= new Date().getUTCFullYear(); y++) years.push(env.STORE.get(IN_PREFIX + y, "json"));
+  return (await Promise.all(years)).flatMap(rows => rows || []);
+}
+
+async function saveIncoming(env, list) {
+  const byYear = {};
+  for (const x of list) if (x.date >= INCOMING_FROM) (byYear[x.date.slice(0, 4)] = byYear[x.date.slice(0, 4)] || []).push(x);
+  for (const [year, rows] of Object.entries(byYear)) {
+    const cur = (await env.STORE.get(IN_PREFIX + year, "json")) || [];
+    const seen = new Set(cur.map(r => r[0]));
+    const before = cur.length;
+    for (const x of rows) {
+      if (seen.has(x.id)) continue;
+      seen.add(x.id);
+      cur.push([x.id, x.date, Math.round(x.amount * 100), x.app, x.name.slice(0, 50)]);
+    }
+    if (cur.length > before) await env.STORE.put(IN_PREFIX + year, JSON.stringify(cur));
+  }
+}
+
+// which app a payment is from: by the sender's name, else by the text of the payment
+const payingApp = (...texts) => {
+  for (const s of texts) {
+    if (/wolt|ვოლტ/i.test(s)) return "wolt";
+    if (/glovo|გლოვო/i.test(s)) return "glovo";
+    if (/(^|[^a-z])bolt|ბოლტ/i.test(s)) return "bolt";
+  }
+  return "";
+};
 
 async function savePayments(env, list) {
   const rcp = (await env.STORE.get(RCP_KEY, "json")) || {};
@@ -275,9 +317,21 @@ export function parseCard(texts) {
   return { shop, card: [last4, d ? `${d[3]}-${d[2]}-${d[1]}` : "", ka === shop ? "" : ka.split(",")[0].trim(), mcc] };
 }
 
+function bogIncoming(r) {
+  const credit = num(g(r, "entryAmountCredit"));
+  const id = str(g(r, "entryId")) || str(g(r, "documentKey"));
+  if (credit <= 0 || !id) return null;
+  const snd = g(r, "senderDetails") || {}, ben = g(r, "beneficiaryDetails") || {};
+  const tin = str(g(snd, "inn"));
+  if (tin && tin === str(g(ben, "inn"))) return null; // between our own accounts
+  const name = str(g(snd, "name"));
+  return { in: true, id: "bog:" + id, date: str(g(r, "entryDate")).slice(0, 10), amount: credit, name,
+    app: payingApp(name, `${str(g(r, "documentNomination"))} ${str(g(r, "entryComment"))}`) };
+}
+
 function bogRecord(r, iban) {
   const debit = num(g(r, "entryAmountDebit"));
-  if (debit <= 0) return null;                    // only money going out
+  if (debit <= 0) return bogIncoming(r);
   const ben = g(r, "beneficiaryDetails") || {};
   const snd = g(r, "senderDetails") || {};
   const id = str(g(r, "entryId")) || str(g(r, "documentKey"));
@@ -334,11 +388,16 @@ async function bogChunk(env, token, iban, from, to, budget) {
 // ── TBC ──────────────────────────────────────────────────────────────────────
 
 function tbcRecord(t) {
-  if (g(t, "isDebit") !== true) return null;
   if (str(g(t, "currency")).toUpperCase() !== "GEL") return null;
   const p = g(t, "partnerAccountInfo") || {};
   const id = str(g(t, "movementId")) || str(g(t, "transactionReference"));
   if (!id) return null;
+  if (g(t, "isDebit") === false) {
+    const name = str(g(p, "partnerName"));
+    return { in: true, id: "tbc:" + id, date: str(g(t, "date")).slice(0, 10), amount: Math.abs(num(g(t, "amount"))), name,
+      app: payingApp(name, `${str(g(t, "purpose"))} ${str(g(t, "additionalDescription"))}`) };
+  }
+  if (g(t, "isDebit") !== true) return null;
   return {
     id: "tbc:" + id,
     bank: "TBC",
@@ -403,6 +462,9 @@ export async function syncStep(env) {
   // once: read every source again from the start date, so stored payments get the account they left from
   const rereadAccounts = !(await env.STORE.get(ACCOUNT_REREAD_KEY));
   if (rereadAccounts) for (const src of sources) delete state.cursors[src.key];
+  // once: go back to the first delivery-app invoice, to keep the payments that came in since then
+  const rereadIncoming = !(await env.STORE.get(INCOMING_REREAD_KEY));
+  if (rereadIncoming) for (const src of sources) if ((state.cursors[src.key] || "") > INCOMING_FROM) state.cursors[src.key] = INCOMING_FROM;
   // BOG throttles ("429") after a few months per run: read the account that is furthest behind first
   // (during the re-read that is the card account), so one account isn't starved by the other
   const at = s => state.cursors[s.key] || settings.historyFrom;
@@ -412,7 +474,7 @@ export async function syncStep(env) {
 
   const budget = { used: 0 };
   const tokens = {};
-  const collected = [];
+  const collected = [], incoming = [];
   const before = JSON.stringify([state.errors, state.notes]);
   state.errors = {};
   state.notes = {};
@@ -436,7 +498,7 @@ export async function syncStep(env) {
           budget.used++;
           recs = await bogChunk(env, tokens.bog, src.iban, cursor, to, budget);
         }
-        collected.push(...recs);
+        for (const x of recs) (x.in ? incoming : collected).push(x);
         if (to >= end) { cursor = addDays(end, -OVERLAP_DAYS); break; } // caught up — next time re-read the last days
         cursor = addDays(to, 1);
       }
@@ -448,11 +510,13 @@ export async function syncStep(env) {
   }
 
   if (collected.length) await savePayments(env, collected);
+  if (incoming.length) await saveIncoming(env, incoming);
   const done = sources.every(s => (state.cursors[s.key] || "") >= addDays(end, -OVERLAP_DAYS)) || Object.keys(state.errors).length > 0;
   state.lastSyncAt = new Date().toISOString();
   await env.STORE.put(STATE_KEY, JSON.stringify(state));
   if (reread) await env.STORE.put(CARDS_REREAD_KEY, new Date().toISOString());
   if (rereadAccounts) await env.STORE.put(ACCOUNT_REREAD_KEY, new Date().toISOString());
+  if (rereadIncoming) await env.STORE.put(INCOMING_REREAD_KEY, new Date().toISOString());
   // a fixed key or a new error must reach the Debts page even when no new payments arrived
   if (JSON.stringify([state.errors, state.notes]) !== before) await bumpVersion(env);
   return { done, configured: cfg, state, saved: collected.length, behind: sources.filter(s => (state.cursors[s.key] || "") < addDays(end, -OVERLAP_DAYS)).map(s => ({ source: s.key, at: state.cursors[s.key] })) };
