@@ -139,8 +139,9 @@ export async function handleApps(request, env, sub) {
   for (const d of docs) {
     if (!APPS.includes(d.src) || !d.files?.length) continue;
     const k = kept.items[d.id];
-    if (!isRead(k, d, v)) todo.push({ id: d.id, src: d.src, day: d.day, files: d.files.map((f) => ({ fid: f.fid, name: f.name })) });
-    if (k?.rec) inv.push({ ...k.rec, id: d.id, day: d.day });
+    const files = d.files.map((f) => ({ fid: f.fid, name: f.name }));
+    if (!isRead(k, d, v)) todo.push({ id: d.id, src: d.src, day: d.day, files });
+    if (k?.rec) inv.push({ ...k.rec, id: d.id, day: d.day, files });
     else if (k?.err) failed.push({ id: d.id, src: d.src, day: d.day, err: k.err });
   }
   const found = matchBank(inv, rows);
