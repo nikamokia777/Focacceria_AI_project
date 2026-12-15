@@ -476,8 +476,31 @@ table.ex-table .clip { max-width: 420px; }
 .doc-status { min-height: 18px; margin: 0 0 10px; }
 .bad-text { color: var(--bad); }
 .doc-table { table-layout: fixed; min-width: 640px; }
-.doc-table > thead > tr > th:nth-child(1) { width: 150px; } .doc-table > thead > tr > th:nth-child(2) { width: 96px; }
-.doc-table > thead > tr > th:nth-child(4) { width: 130px; } .doc-table > thead > tr > th:nth-child(5) { width: 96px; }
+.doc-table > thead > tr > th:nth-child(1) { width: 40px; }
+.doc-table > thead > tr > th:nth-child(2) { width: 150px; } .doc-table > thead > tr > th:nth-child(3) { width: 96px; }
+.doc-table > thead > tr > th:nth-child(5) { width: 130px; } .doc-table > thead > tr > th:nth-child(6) { width: 96px; }
+.doc-tick { text-align: center; cursor: default; }
+.doc-tick input { width: 16px; height: 16px; cursor: pointer; margin: 2px 0 0; }
+.doc-row.sel td { background: #eef5fc; }
+.doc-st { display: inline-block; margin-top: 4px; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); }
+.doc-st.ok { background: #def7ea; color: #137a46; border-color: #b4ebcd; }
+.doc-st.wait { background: #fff4d6; color: #7a5a00; border-color: #f5dc94; }
+.doc-st.bad { background: #fde8e8; color: #a12b2b; border-color: #f5c2c2; }
+.seg.doc-box { margin: 0 0 12px; }
+.seg.doc-box button + button { border-left: 1px solid var(--line-strong); }
+.doc-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 10px; }
+.doc-tools .btn[disabled] { opacity: .45; cursor: not-allowed; }
+.doc-tools-gap { flex: 1 1 0; }
+.doc-send { margin-bottom: 12px; }
+.doc-send .panel-body { display: grid; gap: 10px; }
+.doc-send .notice { margin: 0; }
+.doc-to { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.doc-chip { display: inline-flex; align-items: center; gap: 4px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px 4px 3px 10px; font-size: 13px; }
+.doc-chip button { border: 0; background: none; cursor: pointer; color: var(--muted, #6b7684); padding: 0 4px; font-size: 12px; }
+.doc-chip button[disabled] { visibility: hidden; }
+.doc-to-add { display: inline-flex; gap: 6px; }
+.doc-to-add input { padding: 5px 10px; border: 1px solid var(--line-strong); border-radius: 8px; font: inherit; font-size: 13px; width: 220px; max-width: 100%; background: var(--surface); }
+.doc-auto { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; cursor: pointer; }
 .doc-table > tbody > tr > td { vertical-align: top; }
 .doc-subj { overflow-wrap: anywhere; }
 .doc-row { cursor: pointer; }

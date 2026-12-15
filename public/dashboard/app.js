@@ -31,8 +31,8 @@ const T = {
     docs_sub: "Wolt-ის, Glovo-ს და Bolt-ის ანგარიშები და ინვოისები Gmail-იდან — ფაილებით.",
     docs_all: "ყველა", docs_all_dates: "ყველა თარიღი", docs_clear_dates: "თარიღის გასუფთავება",
     docs_search: "ძებნა: სათაური, ტექსტი, ფაილი…", docs_connect: "Gmail-ის მიერთება", docs_connect_title: "Gmail ჯერ არ არის მიერთებული",
-    docs_connect_steps: "დააჭირეთ ღილაკს და აირჩიეთ ის Gmail, სადაც ანგარიშები მოდის. Google გაჩვენებთ გაფრთხილებას „Google hasn't verified this app“ — დააჭირეთ „Advanced“ → „Go to … (unsafe)“, მონიშნეთ Gmail-ის წაკითხვის უფლება და დააჭირეთ „Continue“. ეს ერთხელ ხდება.",
-    docs_readonly: "Gmail-ს მხოლოდ ვკითხულობთ — არაფერს ვაგზავნით, ვცვლით ან ვშლით.",
+    docs_connect_steps: "დააჭირეთ ღილაკს და აირჩიეთ ის Gmail, სადაც ანგარიშები მოდის. Google გაჩვენებთ გაფრთხილებას „Google hasn't verified this app“ — დააჭირეთ „Advanced“ → „Go to … (unsafe)“, მონიშნეთ ორივე უფლება (Gmail-ის წაკითხვა და გაგზავნა) და დააჭირეთ „Continue“. ეს ერთხელ ხდება.",
+    docs_readonly: "Gmail-ში არაფერს ვცვლით და არ ვშლით; ვაგზავნით მხოლოდ იმას, რასაც „გასაგზავნში“ დაამტკიცებთ.",
     docs_not_configured: "Google-ის გასაღებები (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET) Cloudflare-ში ჯერ არ არის დამატებული.",
     docs_reconnect: "Gmail-თან კავშირი გაწყდა (უფლება გაუქმდა ან პაროლი შეიცვალა) — მიაერთეთ თავიდან.",
     docs_connected_as: "Gmail: {email}", docs_disconnect: "გათიშვა", docs_disconnect_q: "გავთიშო Gmail? შენახული დოკუმენტები და ფაილები დარჩება.",
@@ -49,6 +49,25 @@ const T = {
     gm_ok: "Gmail მიერთებულია — ვტვირთავ ანგარიშებს…", gm_denied: "Gmail-ის მიერთება გაუქმდა.", gm_expired: "მიერთების დრო ამოიწურა — სცადეთ თავიდან.",
     gm_token_failed: "Google-მა შესვლა ვერ დაადასტურა — სცადეთ თავიდან.", gm_no_scope: "Gmail-ის წაკითხვის უფლება არ მონიშნეთ — სცადეთ თავიდან და მონიშნეთ ის.",
     gm_no_refresh: "Google-მა გასაღები არ გასცა — სცადეთ თავიდან.", gm_not_configured: "Google-ის გასაღებები Cloudflare-ში ჯერ არ არის დამატებული.",
+    gm_ok_nosend: "Gmail მიერთებულია, მაგრამ გაგზავნის უფლება არ მონიშნეთ — დოკუმენტების გაგზავნისთვის მიაერთეთ თავიდან და მონიშნეთ ორივე უფლება.",
+    docs_box_all: "ყველა დოკუმენტი", docs_box_out: "გასაგზავნი",
+    docs_sel: "მონიშნული: {n}", docs_dl_sel: "მონიშნულის ჩამოტვირთვა", docs_dl_all: "ყველას ჩამოტვირთვა ({n})",
+    docs_to_out: "გასაგზავნში დამატება", docs_approve_sel: "მონიშნულის დამტკიცება ({n})", docs_approve_all: "ყველას დამტკიცება ({n})",
+    docs_sel_all: "ყველას მონიშვნა", docs_zip_making: "ZIP მზადდება… {d} / {n}", docs_zip_done: "ჩამოტვირთულია: {n} ფაილი",
+    docs_zip_none: "მონიშნულ დოკუმენტებში ფაილი არ არის", docs_zip_missing: "{n} ფაილი ვერ ჩამოვტვირთე", docs_zip_demo: "დემოში ფაილები არ ჩამოიტვირთება",
+    docs_links_file: "ბმულები", docs_out_added: "გასაგზავნში დაემატა: {n}", docs_out_none_new: "მონიშნული უკვე გასაგზავნშია ან გაგზავნილია",
+    docs_st_sent: "გაგზავნილია {t}", docs_st_wait: "ელოდება დამტკიცებას", docs_st_err: "ვერ გაიგზავნა: {e}",
+    docs_to: "მიმღებები", docs_to_add: "დამატება", docs_to_new: "ახალი მისამართი…", docs_to_remove: "წაშლა",
+    docs_to_bad: "მისამართი არასწორია", docs_to_last: "ერთი მიმღები მაინც უნდა დარჩეს", docs_to_many: "მაქსიმუმ 10 მიმღები",
+    docs_auto: "ავტომატური გაგზავნა", docs_auto_hint: "ჩართვისას ახალი ანგარიშები დამტკიცების გარეშე გაიგზავნება (საათში ერთხელ).",
+    docs_auto_on_q: "ჩავრთო ავტომატური გაგზავნა? ყველა მოლოდინში მყოფი და ახალი ანგარიში დამტკიცების გარეშე გაიგზავნება მისამართებზე: {to}",
+    docs_auto_on: "ავტომატური გაგზავნა ჩართულია", docs_auto_off: "ავტომატური გაგზავნა გამორთულია",
+    docs_out_since: "აქ ხვდება {d}-დან მოსული ყველა ანგარიში. ძველის დამატება: „ყველა დოკუმენტი“ → მონიშნეთ → „გასაგზავნში დამატება“.",
+    docs_need_send: "გაგზავნისთვის Gmail-ს გაგზავნის უფლება სჭირდება: დააჭირეთ „თავიდან მიერთება“ და Google-ის გვერდზე მონიშნეთ ორივე უფლება (წაკითხვა და გაგზავნა).",
+    docs_reconnect_btn: "თავიდან მიერთება", docs_out_empty: "დასამტკიცებელი არაფერია",
+    docs_send_q: "გავაგზავნო {n} დოკუმენტი მისამართებზე: {to}?", docs_sending: "იგზავნება… {d} / {n}",
+    docs_sent_ok: "გაიგზავნა: {n}", docs_sent_fail: "ვერ გაიგზავნა: {n}",
+    docs_err_too_big: "ფაილები 24 MB-ზე მეტია (Gmail-ის ლიმიტი)", docs_err_no_send: "გაგზავნის უფლება არ არის",
     menu_sub: "Syrve-დან: რა და რამდენი გაიყიდა, ფასი, რეცეპტის თვითღირებულება და მარჟა (დღგ-ს გარეშე). დააჭირეთ კერძს — გამოჩნდება რეცეპტი.",
     dish: "კერძი", sold: "გაიყიდა", revenue: "ნავაჭრი", price: "ფასი", cost_short: "თვითღირ.", margin: "მარჟა", food_cost_pct: "Food cost", now: "ახლა",
     delivery: "მიტანა", delivery_hint: "მიტანის ფასი Syrve-ის Wolt / Glovo / Bolt გაყიდვებიდან (აქციის გარეშე — სამივეზე ერთია). ▸ — თითო აპლიკაცია: აქცია და მარჟა მიმდინარე ფასით.",
@@ -265,8 +284,8 @@ const T = {
     docs_sub: "Wolt, Glovo and Bolt reports and invoices from Gmail — with their files.",
     docs_all: "All", docs_all_dates: "All dates", docs_clear_dates: "Clear dates",
     docs_search: "Search: subject, text, file…", docs_connect: "Connect Gmail", docs_connect_title: "Gmail isn't connected yet",
-    docs_connect_steps: "Press the button and choose the Gmail account the reports arrive in. Google shows a warning “Google hasn't verified this app” — click “Advanced” → “Go to … (unsafe)”, tick the permission to read Gmail and press “Continue”. You do this once.",
-    docs_readonly: "Gmail is only read — nothing is sent, changed or deleted.",
+    docs_connect_steps: "Press the button and choose the Gmail account the reports arrive in. Google shows a warning “Google hasn't verified this app” — click “Advanced” → “Go to … (unsafe)”, tick both permissions (read and send Gmail) and press “Continue”. You do this once.",
+    docs_readonly: "Nothing in Gmail is changed or deleted; only what you approve in “To send” is sent.",
     docs_not_configured: "The Google keys (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET) aren't in Cloudflare yet.",
     docs_reconnect: "The Gmail connection broke (access revoked or password changed) — connect it again.",
     docs_connected_as: "Gmail: {email}", docs_disconnect: "Disconnect", docs_disconnect_q: "Disconnect Gmail? Saved documents and files stay.",
@@ -283,6 +302,25 @@ const T = {
     gm_ok: "Gmail connected — loading the reports…", gm_denied: "Connecting Gmail was cancelled.", gm_expired: "The sign-in took too long — try again.",
     gm_token_failed: "Google didn't confirm the sign-in — try again.", gm_no_scope: "The permission to read Gmail wasn't ticked — try again and tick it.",
     gm_no_refresh: "Google didn't issue a key — try again.", gm_not_configured: "The Google keys aren't in Cloudflare yet.",
+    gm_ok_nosend: "Gmail connected, but the permission to send wasn't ticked — to send documents, connect again and tick both permissions.",
+    docs_box_all: "All documents", docs_box_out: "To send",
+    docs_sel: "Ticked: {n}", docs_dl_sel: "Download ticked", docs_dl_all: "Download all ({n})",
+    docs_to_out: "Add to “To send”", docs_approve_sel: "Approve ticked ({n})", docs_approve_all: "Approve all ({n})",
+    docs_sel_all: "Tick all", docs_zip_making: "Making the ZIP… {d} / {n}", docs_zip_done: "Downloaded: {n} files",
+    docs_zip_none: "The ticked documents have no files", docs_zip_missing: "{n} files couldn't be downloaded", docs_zip_demo: "Files don't download in the demo",
+    docs_links_file: "links", docs_out_added: "Added to “To send”: {n}", docs_out_none_new: "The ticked ones are already waiting or sent",
+    docs_st_sent: "Sent {t}", docs_st_wait: "Waiting for approval", docs_st_err: "Not sent: {e}",
+    docs_to: "Recipients", docs_to_add: "Add", docs_to_new: "New address…", docs_to_remove: "Remove",
+    docs_to_bad: "That address isn't valid", docs_to_last: "At least one recipient must stay", docs_to_many: "At most 10 recipients",
+    docs_auto: "Automatic sending", docs_auto_hint: "When on, new reports are sent without approval (once an hour).",
+    docs_auto_on_q: "Turn on automatic sending? Every waiting and every new report will be sent without approval to: {to}",
+    docs_auto_on: "Automatic sending is on", docs_auto_off: "Automatic sending is off",
+    docs_out_since: "Every report that arrived from {d} on lands here. To add older ones: “All documents” → tick them → “Add to ‘To send’”.",
+    docs_need_send: "Sending needs Gmail's send permission: press “Connect again” and on Google's page tick both permissions (read and send).",
+    docs_reconnect_btn: "Connect again", docs_out_empty: "Nothing to approve",
+    docs_send_q: "Send {n} documents to: {to}?", docs_sending: "Sending… {d} / {n}",
+    docs_sent_ok: "Sent: {n}", docs_sent_fail: "Not sent: {n}",
+    docs_err_too_big: "files over 24 MB (Gmail's limit)", docs_err_no_send: "no permission to send",
     menu_sub: "From Syrve: what sold and how much, price, recipe cost and margin (without VAT). Click a dish to see its recipe.",
     dish: "Dish", sold: "Sold", revenue: "Revenue", price: "Price", cost_short: "Cost", margin: "Margin", food_cost_pct: "Food cost", now: "now",
     delivery: "Delivery", delivery_hint: "Delivery price from Syrve's Wolt / Glovo / Bolt sales (without promos — the same on all three). ▸ — each app: its promo and margin at the current price.",
@@ -2742,10 +2780,14 @@ async function renderTasks(view, demo) {
 // Wolt / Glovo / Bolt reports read from Gmail (server: docs.js). Filters: app, search, dates (all by default).
 // A row opens the email (read from Gmail when opened, in a sandbox without scripts) and its files:
 // PDF opens in a new tab, Excel / CSV are shown right here, everything can be downloaded.
+// Two sub-tabs: „ყველა დოკუმენტი“ and „გასაგზავნი“ (reports waiting for approval; approved ones are sent from the
+// connected Gmail to the recipients). Rows can be ticked: ticked ones (or all shown) download as one ZIP with a
+// folder per app, are added to „გასაგზავნი“, or are approved there.
 const DOC_SRCS = ["wolt", "glovo", "bolt"];
 const docQuery = () => {
   const D = S.docs, r = (S.ranges || {}).docs;
   const p = new URLSearchParams();
+  if (D.box === "out") p.set("box", "out");
   if (D.src) p.set("src", D.src);
   if (D.q.trim()) p.set("q", D.q.trim());
   if (r) { p.set("from", r.from); p.set("to", r.to); }
@@ -2759,17 +2801,19 @@ const docFileUrl = (f, dl) => `${API}/docs/file?fid=${f.fid}${dl ? "&dl=1" : ""}
 const docErr = code => (code === "reconnect" ? t("docs_reconnect") : code === "not_configured" ? t("docs_not_configured") : `${t("docs_err")}: ${code}`);
 
 async function renderDocuments(view, demo, message = "") {
-  const D = S.docs || (S.docs = { src: "", q: "", open: "", data: null });
+  const D = S.docs || (S.docs = { src: "", q: "", open: "", data: null, box: "all", sel: new Set() });
   // back from Google's sign-in: /dashboard/?gmail=<result>#documents
   const g = new URLSearchParams(location.search).get("gmail");
   let startSync = false;
   if (g) {
     history.replaceState(null, "", location.pathname + location.hash);
     if (g === "ok") { toast(t("gm_ok")); startSync = true; }
+    else if (g === "ok_nosend") { toast(t("gm_ok_nosend")); startSync = true; message = t("gm_ok_nosend"); }
     else return renderDocuments(view, demo, t("gm_" + g) !== "gm_" + g ? t("gm_" + g) : g);
   }
   if (!D.data) view.innerHTML = demo + `<div class="loading">${esc(t("loading"))}</div>`;
   D.data = await api("/docs" + docQuery());
+  docPruneSel();
   const r = D.data, range = (S.ranges || {}).docs;
 
   if (!r.connected || r.broken) {
@@ -2791,16 +2835,20 @@ async function renderDocuments(view, demo, message = "") {
      ${range ? `<button class="btn small" id="docClearDates" title="${esc(t("docs_clear_dates"))}">✕</button>` : ""}
      <button class="btn" id="docRefresh">${esc(t("docs_refresh"))}</button>`) +
     (message ? `<div class="notice bad">${esc(message)}</div>` : "") +
-    `<div class="doc-bar">
+    `<div class="seg doc-box" id="docBox"></div>
+    <div id="docSendPanel"></div>
+    <div class="doc-bar">
       <div class="seg doc-src" id="docSrc"></div>
       <input type="search" class="doc-search" id="docSearch" placeholder="${esc(t("docs_search"))}" value="${esc(D.q)}">
     </div>
     <div class="doc-status muted small" id="docStatus"></div>
+    <div class="doc-tools" id="docTools"></div>
     <div id="docList"></div>
     <div class="doc-foot muted small">${esc(t("docs_connected_as").replace("{email}", r.email || "—"))} ·
       <button class="linkish" id="docDisconnect">${esc(t("docs_disconnect"))}</button> · ${esc(t("docs_readonly"))}</div>`;
 
   docsPaint(view);
+  docSendPanel(view);
   wireCalendar(view, "docs", () => renderDocuments(view, demo));
   $("#docClearDates", view)?.addEventListener("click", () => { const x = { ...(S.ranges || {}) }; delete x.docs; S.ranges = x; renderDocuments(view, demo); });
   $("#docRefresh", view).addEventListener("click", () => docsSync(view, true));
@@ -2828,23 +2876,215 @@ function docsPaint(view) {
       .map(([k, label, c]) => `<button type="button" data-src="${k}" class="${D.src === k ? "on" : ""}">${esc(label)} <span class="doc-count">${c}</span></button>`).join("");
     $$("button", src).forEach(b => b.addEventListener("click", () => { D.src = b.dataset.src; docsReload(view).catch(err => toast(err.message)); }));
   }
+  const box = $("#docBox", view);
+  if (box && r.boxes) {
+    box.innerHTML = [["all", t("docs_box_all"), r.boxes.all], ["out", t("docs_box_out"), r.boxes.out]]
+      .map(([k, label, c]) => `<button type="button" data-box="${k}" class="${(D.box || "all") === k ? "on" : ""}">${k === "out" ? "✉ " : "📁 "}${esc(label)} <span class="doc-count">${c}</span></button>`).join("");
+    $$("button", box).forEach(b => b.addEventListener("click", async () => {
+      if (D.box === b.dataset.box) return;
+      D.box = b.dataset.box; D.open = ""; D.sel = new Set();
+      await docsReload(view).catch(err => toast(err.message));
+      docSendPanel(view);
+    }));
+  }
   const st = $("#docStatus", view);
   if (st) {
     const s = r.sync;
     st.innerHTML = [
+      S.docsSending ? `✉ ${esc(t("docs_sending").replace("{d}", S.docsSending.d).replace("{n}", S.docsSending.n))}` : "",
+      S.docsZip ? `⬇ ${esc(t("docs_zip_making").replace("{d}", S.docsZip.d).replace("{n}", S.docsZip.n))}` : "",
       S.docsSyncing ? `⏳ ${esc(t("docs_checking"))}` : s.runAt ? esc(t("docs_last").replace("{t}", fmtWhen(s.runAt))) : "",
       s.pending && !s.capped ? esc(t("docs_pending").replace("{n}", s.pending)) : "",
       s.capped ? esc(t("docs_capped")) : "",
       s.error ? `<span class="bad-text">${esc(docErr(s.error))}</span>` : "",
     ].filter(Boolean).join(" · ");
   }
+  docToolsPaint(view);
   $("#docList", view).innerHTML = docListHtml(r);
   wireDocList(view);
 }
 
 async function docsReload(view) {
   S.docs.data = await api("/docs" + docQuery());
+  docPruneSel();
   if (S.tab === "documents") docsPaint(view);
+}
+
+// ticks only ever cover rows that are shown
+function docPruneSel() {
+  const D = S.docs;
+  if (!D.sel) D.sel = new Set();
+  const shown = new Set((D.data?.items || []).map(d => d.id));
+  for (const id of [...D.sel]) if (!shown.has(id)) D.sel.delete(id);
+}
+
+// the buttons above the list: download (ticked / all shown), add to „გასაგზავნი“, approve
+function docToolsPaint(view) {
+  const D = S.docs, r = D.data, el = $("#docTools", view);
+  if (!el || !r) return;
+  const items = r.items, sel = items.filter(d => D.sel.has(d.id)), busy = !!(S.docsSending || S.docsZip);
+  const out = D.box === "out";
+  const dis = c => (c && !busy ? "" : "disabled");
+  el.innerHTML = !items.length ? "" : `<span class="muted small">${esc(t("docs_sel").replace("{n}", sel.length))}</span>
+    <button class="btn small" id="docDlSel" ${dis(sel.length)}>⬇ ${esc(t("docs_dl_sel"))}</button>
+    <button class="btn small" id="docDlAll" ${dis(items.length)}>⬇ ${esc(t("docs_dl_all").replace("{n}", items.length))}</button>
+    ${out ? `<span class="doc-tools-gap"></span>
+      <button class="btn small primary" id="docApproveSel" ${dis(sel.length)}>✓ ${esc(t("docs_approve_sel").replace("{n}", sel.length))}</button>
+      <button class="btn small primary" id="docApproveAll" ${dis(items.length)}>✓ ${esc(t("docs_approve_all").replace("{n}", items.length))}</button>`
+    : `<button class="btn small" id="docToOut" ${dis(sel.some(d => !d.out))}>✉ ${esc(t("docs_to_out"))}</button>`}`;
+  $("#docDlSel", el)?.addEventListener("click", () => docsZip(view, sel));
+  $("#docDlAll", el)?.addEventListener("click", () => docsZip(view, items));
+  $("#docApproveSel", el)?.addEventListener("click", () => docsApprove(view, sel.map(d => d.id)));
+  $("#docApproveAll", el)?.addEventListener("click", () => docsApprove(view, items.map(d => d.id)));
+  $("#docToOut", el)?.addEventListener("click", async () => {
+    const ids = sel.filter(d => !d.out).map(d => d.id);
+    if (!ids.length) return toast(t("docs_out_none_new"));
+    try {
+      const x = await api("/docs/queue", { method: "POST", body: { ids } });
+      toast(t("docs_out_added").replace("{n}", x.added || 0));
+      D.sel = new Set();
+      await docsReload(view);
+    } catch (e) { toast(e.message); }
+  });
+}
+
+// recipients + automatic sending (only in „გასაგზავნი“)
+function docSendPanel(view) {
+  const D = S.docs, r = D.data, el = $("#docSendPanel", view);
+  if (!el) return;
+  if (D.box !== "out" || !r?.send) { el.innerHTML = ""; return; }
+  const s = r.send;
+  el.innerHTML = `<div class="panel doc-send"><div class="panel-body">
+    ${s.canSend ? "" : `<div class="notice bad">${esc(t("docs_need_send"))} <a class="btn small" href="${API}/gmail/connect">${esc(t("docs_reconnect_btn"))}</a></div>`}
+    <div class="doc-to"><b>${esc(t("docs_to"))}:</b>
+      ${s.to.map(a => `<span class="doc-chip">${esc(a)}<button type="button" data-rm="${esc(a)}" title="${esc(t("docs_to_remove"))}" ${s.to.length < 2 ? "disabled" : ""}>✕</button></span>`).join("")}
+      <span class="doc-to-add"><input type="email" id="docToNew" placeholder="${esc(t("docs_to_new"))}" maxlength="120">
+      <button class="btn small" id="docToAdd" type="button">+ ${esc(t("docs_to_add"))}</button></span></div>
+    <label class="doc-auto"><input type="checkbox" id="docAuto" ${s.auto ? "checked" : ""}> <b>${esc(t("docs_auto"))}</b>
+      <span class="muted small">${esc(t("docs_auto_hint"))}</span></label>
+    <div class="muted small">${esc(t("docs_out_since").replace("{d}", dmy(s.since)))}</div>
+  </div></div>`;
+  const save = async body => {
+    try {
+      const x = await api("/docs/settings", { method: "POST", body });
+      if (x.error) { toast(x.error === "bad_email" ? `${t("docs_to_bad")}: ${x.email}` : x.error === "too_many_recipients" ? t("docs_to_many") : x.error === "no_recipients" ? t("docs_to_last") : x.error); return false; }
+      Object.assign(r.send, { to: x.to, auto: x.auto });
+      docSendPanel(view);
+      return true;
+    } catch (e) { toast(e.message); return false; }
+  };
+  const add = () => {
+    const v = $("#docToNew", el).value.trim().toLowerCase();
+    if (!v) return;
+    if (!/^[^\s@<>(),;:"]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(v)) return toast(t("docs_to_bad"));
+    if (s.to.length >= 10) return toast(t("docs_to_many"));
+    save({ to: [...s.to, v] });
+  };
+  $("#docToAdd", el).addEventListener("click", add);
+  $("#docToNew", el).addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); add(); } });
+  $$("[data-rm]", el).forEach(b => b.addEventListener("click", () => save({ to: s.to.filter(a => a !== b.dataset.rm) })));
+  $("#docAuto", el).addEventListener("change", async e => {
+    const on = e.target.checked;
+    if (on && !confirm(t("docs_auto_on_q").replace("{to}", s.to.join(", ")))) { e.target.checked = false; return; }
+    if (await save({ auto: on })) toast(t(on ? "docs_auto_on" : "docs_auto_off")); else e.target.checked = !on;
+  });
+}
+
+// approve = send, one document per request (each one is a separate email)
+async function docsApprove(view, ids) {
+  const D = S.docs, s = D.data?.send;
+  if (!ids.length || S.docsSending) return;
+  if (!s?.canSend) return toast(t("docs_need_send"));
+  if (!confirm(t("docs_send_q").replace("{n}", ids.length).replace("{to}", s.to.join(", ")))) return;
+  S.docsSending = { d: 0, n: ids.length };
+  docsPaint(view);
+  let okN = 0, bad = 0, lastErr = "";
+  try {
+    for (const id of ids) {
+      if (DEMO) { okN++; S.docsSending.d++; continue; }
+      const x = await api("/docs/send", { method: "POST", body: { id } }).catch(e => ({ error: e.message }));
+      S.docsSending.d++;
+      if (x.ok) okN++; else if (x.error !== "already_sent") { bad++; lastErr = x.error; }
+      if (S.tab === "documents") docsPaint(view);
+      if (["no_send", "reconnect", "not_connected"].includes(x.error)) break;
+    }
+  } finally {
+    S.docsSending = null;
+    D.sel = new Set();
+    toast([okN ? t("docs_sent_ok").replace("{n}", okN) : "", bad ? `${t("docs_sent_fail").replace("{n}", bad)} — ${docSendErr(lastErr)}` : ""].filter(Boolean).join(" · ") || t("docs_out_empty"));
+    if (S.tab === "documents") await docsReload(view).catch(e => toast(e.message));
+  }
+}
+const docSendErr = code => (code === "too_big" ? t("docs_err_too_big") : code === "no_send" ? t("docs_err_no_send") : code === "reconnect" ? t("docs_reconnect") : code);
+
+// ── ZIP: one file, a folder per app, files named "<day> <name>" ──
+const ZIP_DIR = { wolt: "Wolt", glovo: "Glovo", bolt: "Bolt Food" };
+const CRC_TABLE = (() => { const tb = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; tb[n] = c >>> 0; } return tb; })();
+function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC_TABLE[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+// entries: [{ name, bytes: Uint8Array }] → a ZIP Blob (stored, not compressed: PDF / XLSX are compressed already)
+function makeZip(entries, now = new Date()) {
+  const te = new TextEncoder(), parts = [], central = [];
+  const time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  let off = 0;
+  for (const e of entries) {
+    const nm = te.encode(e.name), crc = crc32(e.bytes), n = e.bytes.length;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, time, true); h.setUint16(12, date, true); h.setUint32(14, crc, true); h.setUint32(18, n, true); h.setUint32(22, n, true);
+    h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), nm, e.bytes);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+    c.setUint16(12, time, true); c.setUint16(14, date, true); c.setUint32(16, crc, true); c.setUint32(20, n, true); c.setUint32(24, n, true);
+    c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), nm);
+    off += 30 + nm.length + n;
+  }
+  const size = central.reduce((a, x) => a + x.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true);
+  end.setUint32(12, size, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: "application/zip" });
+}
+
+async function docsZip(view, docs) {
+  if (S.docsZip) return;
+  if (DEMO) return toast(t("docs_zip_demo"));
+  const jobs = [], used = new Set(), links = [];
+  const unique = path => { let p = path, i = 2; const dot = path.lastIndexOf("."); while (used.has(p.toLowerCase())) p = dot > path.lastIndexOf("/") ? `${path.slice(0, dot)} (${i++})${path.slice(dot)}` : `${path} (${i++})`; used.add(p.toLowerCase()); return p; };
+  for (const d of docs) {
+    for (const f of d.files) jobs.push({ f, path: unique(`${ZIP_DIR[d.src] || d.src}/${d.day} ${f.name}`.replace(/[\\:*?"<>|]+/g, " ")) });
+    for (const l of d.links) if (l.url) links.push(`${d.day}  ${t(d.src)}  ${l.label}\n${l.url}\n`);
+  }
+  if (!jobs.length && !links.length) return toast(t("docs_zip_none"));
+  S.docsZip = { d: 0, n: jobs.length };
+  docsPaint(view);
+  const entries = [];
+  let missing = 0;
+  try {
+    for (const j of jobs) {
+      try {
+        const res = await fetch(docFileUrl(j.f, true), { credentials: "same-origin" });
+        if (!res.ok) throw new Error();
+        entries.push({ name: j.path, bytes: new Uint8Array(await res.arrayBuffer()) });
+      } catch { missing++; }
+      S.docsZip.d++;
+      if (S.tab === "documents") docsPaint(view);
+    }
+    if (links.length) entries.push({ name: `${t("docs_links_file")}.txt`, bytes: new TextEncoder().encode("\ufeff" + links.join("\n").replace(/\n/g, "\r\n")) });
+    const r = (S.ranges || {}).docs;
+    const name = r ? `documents_${r.from}_${r.to}.zip` : `documents_${todayISO()}.zip`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(makeZip(entries));
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60e3);
+    toast(t("docs_zip_done").replace("{n}", entries.length) + (missing ? " · " + t("docs_zip_missing").replace("{n}", missing) : ""));
+  } finally {
+    S.docsZip = null;
+    if (S.tab === "documents" && S.docs.data) docsPaint(view);
+  }
 }
 
 async function docsSync(view, force) {
@@ -2864,20 +3104,25 @@ async function docsSync(view, force) {
 
 function docListHtml(r) {
   const D = S.docs;
-  if (!r.items.length) return `<div class="panel"><div class="empty">${esc(r.sync.total ? t("docs_none") : t("docs_empty_first"))}</div></div>`;
+  if (!r.items.length) return `<div class="panel"><div class="empty">${esc(D.box === "out" ? t("docs_out_empty") : r.sync.total ? t("docs_none") : t("docs_empty_first"))}</div></div>`;
+  const allOn = r.items.every(d => D.sel.has(d.id));
   const rows = r.items.map(d => {
     const open = D.open === d.id;
     const nFiles = d.files.length + d.links.length;
-    return `<tr class="doc-row ${open ? "open" : ""}" data-id="${esc(d.id)}">
+    const st = d.out === "sent" ? `<span class="doc-st ok">✉ ${esc(t("docs_st_sent").replace("{t}", fmtWhen(d.sentAt)))}</span>`
+      : d.sendErr ? `<span class="doc-st bad">⚠ ${esc(t("docs_st_err").replace("{e}", docSendErr(d.sendErr)))}</span>`
+      : d.out === "wait" ? `<span class="doc-st wait">⏳ ${esc(t("docs_st_wait"))}</span>` : "";
+    return `<tr class="doc-row ${open ? "open" : ""} ${D.sel.has(d.id) ? "sel" : ""}" data-id="${esc(d.id)}">
+        <td class="doc-tick"><input type="checkbox" data-tick="${esc(d.id)}" ${D.sel.has(d.id) ? "checked" : ""} aria-label="✓"></td>
         <td class="num nowrap">${esc(fmtWhen(d.date))}</td>
         <td><span class="pill doc-app ${esc(d.src)}">${esc(t(d.src))}</span></td>
-        <td><div class="doc-subj">${esc(d.subject)}</div><div class="muted small doc-snip">${esc(d.snippet)}</div></td>
+        <td><div class="doc-subj">${esc(d.subject)}</div><div class="muted small doc-snip">${esc(d.snippet)}</div>${st}</td>
         <td class="num nowrap">${d.period ? esc(`${dm(d.period.from)}–${dmy(d.period.to)}`) : ""}</td>
         <td class="r nowrap">${nFiles ? `📎 ${nFiles}` : ""}</td></tr>` +
-      (open ? `<tr class="doc-detail"><td colspan="5">${docDetailHtml(d, r.email)}</td></tr>` : "");
+      (open ? `<tr class="doc-detail"><td colspan="6">${docDetailHtml(d, r.email)}</td></tr>` : "");
   }).join("");
   return `<div class="panel"><div class="table-wrap"><table class="doc-table">
-    <thead><tr><th>${esc(t("docs_date"))}</th><th>${esc(t("docs_app"))}</th><th>${esc(t("docs_title"))}</th><th>${esc(t("docs_period"))}</th><th class="r">${esc(t("docs_files"))}</th></tr></thead>
+    <thead><tr><th class="doc-tick"><input type="checkbox" id="docTickAll" ${allOn ? "checked" : ""} title="${esc(t("docs_sel_all"))}" aria-label="${esc(t("docs_sel_all"))}"></th><th>${esc(t("docs_date"))}</th><th>${esc(t("docs_app"))}</th><th>${esc(t("docs_title"))}</th><th>${esc(t("docs_period"))}</th><th class="r">${esc(t("docs_files"))}</th></tr></thead>
     <tbody>${rows}</tbody></table></div></div>`;
 }
 
@@ -2902,6 +3147,13 @@ function docDetailHtml(d, email) {
 
 function wireDocList(view) {
   const D = S.docs;
+  const repaint = () => { docToolsPaint(view); $("#docList", view).innerHTML = docListHtml(D.data); wireDocList(view); };
+  $$("[data-tick]", view).forEach(cb => {
+    cb.addEventListener("click", e => e.stopPropagation());
+    cb.addEventListener("change", () => { if (cb.checked) D.sel.add(cb.dataset.tick); else D.sel.delete(cb.dataset.tick); repaint(); });
+  });
+  $$(".doc-tick", view).forEach(td => td.addEventListener("click", e => { if (e.target === td) { e.stopPropagation(); td.querySelector("input")?.click(); } }));
+  $("#docTickAll", view)?.addEventListener("change", e => { D.sel = new Set(e.target.checked ? D.data.items.map(d => d.id) : []); repaint(); });
   $$(".doc-row", view).forEach(tr => tr.addEventListener("click", () => {
     D.open = D.open === tr.dataset.id ? "" : tr.dataset.id;
     $("#docList", view).innerHTML = docListHtml(D.data);
@@ -2960,7 +3212,7 @@ async function showEmail(view, id) {
 }
 
 function demoApi(path, opts) {
-  if (path.startsWith("/docs") || path.startsWith("/gmail")) return demoDocs(path);
+  if (path.startsWith("/docs") || path.startsWith("/gmail")) return demoDocs(path, opts);
   const now = new Date();
   if (path.startsWith("/expenses")) {
     if (opts.method === "POST") return { ok: true };
@@ -3166,8 +3418,10 @@ function demoApi(path, opts) {
 }
 
 // Documents demo: three sample reports (files can't open in the demo)
-function demoDocs(path) {
+function demoDocs(path, opts) {
   if (path.startsWith("/docs/body")) return { html: "<div style='font-family:sans-serif;padding:16px'><h2 style='color:#009de0'>Wolt</h2><p>გამარჯობა, შპს ფოკაჩერია</p><p>გადახდის შეჯამება არჩეული პერიოდისთვის ახლა მზადაა.</p></div>", text: "" };
+  if (path.startsWith("/docs/settings")) return { ok: true, ...(opts?.body || {}), to: (opts?.body || {}).to || ["zizigig@gmail.com"], auto: !!(opts?.body || {}).auto };
+  if (path.startsWith("/docs/queue")) return { ok: true, added: ((opts?.body || {}).ids || []).length };
   if (!path.startsWith("/docs?") && path !== "/docs") return { ok: true, pending: 0, added: 0 };
   const day = k => { const d = new Date(); d.setDate(d.getDate() - k); return d.toISOString(); };
   const items = [
@@ -3179,14 +3433,19 @@ function demoDocs(path) {
       files: [{ fid: "3".repeat(32), name: "Bolt Food weekly.xlsx", type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", size: 19000, label: "ყოველკვირეული ანგარიშის გადმოწერა: XLSX" }],
       links: [{ label: "ყოველკვირეული ანგარიშის გადმოწერა: CSV", url: "https://bolt.eu/", note: "" }, { label: "ყოველკვირეული ანგარიშის გადმოწერა: PDF", url: "https://bolt.eu/", note: "login" }], snippet: "ქვემოთ იხილეთ Bolt Food ყოველკვირეული ანგარიში" },
   ];
+  items.forEach((d, i) => { d.out = i === 0 ? "wait" : i === 1 ? "sent" : ""; d.sentAt = i === 1 ? day(1) : ""; d.sendErr = ""; });
   const q = new URLSearchParams(path.split("?")[1] || "");
   const src = q.get("src") || "", words = (q.get("q") || "").toLowerCase();
   const inRange = items.filter(d => (!q.get("from") || d.day >= q.get("from")) && (!q.get("to") || d.day <= q.get("to")));
   const shown = inRange.filter(d => (!src || d.src === src) && (!words || (d.subject + " " + d.snippet + " " + d.files.map(f => f.name).join(" ")).toLowerCase().includes(words)));
-  return { configured: true, connected: true, broken: false, email: "demo@gmail.com",
+  const outBox = q.get("box") === "out";
+  const shown2 = outBox ? shown.filter(d => d.out === "wait") : shown;
+  return { configured: true, connected: true, broken: false, email: "demo@gmail.com", box: outBox ? "out" : "all",
+    boxes: { all: items.length, out: items.filter(d => d.out === "wait").length },
+    send: { to: ["zizigig@gmail.com"], auto: false, since: "2026-12-15", canSend: true },
     sync: { runAt: new Date().toISOString(), error: "", pending: 0, capped: false, total: items.length },
     counts: { all: inRange.length, wolt: inRange.filter(d => d.src === "wolt").length, glovo: inRange.filter(d => d.src === "glovo").length, bolt: inRange.filter(d => d.src === "bolt").length },
-    items: shown };
+    items: shown2 };
 }
 
 // ====================== boot ======================
