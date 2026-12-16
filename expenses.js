@@ -35,7 +35,7 @@ const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache
 const out = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
 const isDay = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || "") && !isNaN(Date.parse(v));
 
-async function loadMarks(env) {
+export async function loadMarks(env) {
   const m = (await env.STORE.get(MARKS_KEY, "json")) || {};
   return { ids: m.ids || {}, rks: m.rks || {} };
 }

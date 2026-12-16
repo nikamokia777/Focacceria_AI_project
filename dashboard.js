@@ -20,8 +20,10 @@ import { probeExpenses } from "./expprobe.js";
 import { handleExpenses } from "./expenses.js";
 import { handleDocs } from "./docs.js";
 import { handleApps, appOf } from "./apps.js";
+import { buildSalaries } from "./salaries.js";
 
-// staff = { employees: [{ id, name, role, pay: "hour" | "shift" | "month", rate, pid, iban, from, active }],
+// staff = { employees: [{ id, name, role, pay: "hour" | "shift" | "month", rate, pid, iban, from, active, line: fixed-cost category id }],
+//           ignored: [personal IDs / accounts of people found in the bank who are not employees],
 //           shifts: [{ id, emp, day: "YYYY-MM-DD", from: "HH:MM", to: "HH:MM", ot: overtime ₾, note }] } — typed in the Employees tab
 const DATA_KEYS = ["fixed", "variable", "ratings", "tasks", "staff", "delivery"]; // delivery: the apps' commission % (Menu)
 const DEBTS_RESULT_KEY = "dash:cache:debts-result7"; // the last Debts answer, kept until the data version changes
@@ -79,6 +81,8 @@ export async function handleDashboard(request, env, path) {
     if (parts[0] === "apps") return await handleApps(request, env, parts[1] || "");
     // Debts → „ხარჯები“: bank, cards and Syrve cash pay-outs (expenses.js)
     if (parts[0] === "expenses") return await handleExpenses(request, env, url);
+    // Employees and fixed costs: salaries seen in the bank (salaries.js)
+    if (parts[0] === "salaries" && request.method === "GET") return json(await buildSalaries(env));
     // typed data
     if (parts[0] === "data" && DATA_KEYS.includes(parts[1])) {
       const kvKey = "dash:data:" + parts[1];
