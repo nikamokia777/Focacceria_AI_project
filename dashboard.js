@@ -131,7 +131,7 @@ export async function handleDashboard(request, env, path) {
         if (!name) return json({ error: "name required" }, 400);
         return json(await cached(env, `pay:${from}:${to}:${name}`, ttl, fresh, () => syrvePayType(env, from, to, name)));
       }
-      if (parts[1] === "monthly") return json(await cached(env, "monthly3", 900, fresh, () => syrveMonthly(env)));
+      if (parts[1] === "monthly") return json(await cached(env, "monthly4", 900, fresh, () => syrveMonthly(env)));
       if (parts[1] === "debts") {
         // rs.ge waybills: a little of what is missing per request (the page asks again while something
         // is missing); Refresh also re-reads the current month.
@@ -603,6 +603,8 @@ const addDaysIso = (day, n) => { const d = new Date(day + "T00:00:00Z"); d.setUT
 // ---------- MONTHLY: last 12 months — income and the cost of the food sold ----------
 // Same basis as Income now (Syrve sales without deleted orders, marketing not counted as income).
 // cost = Syrve's cost price of everything sold, marketing included (that food was used too).
+// writeoffs = the write-off acts of the three reasons at cost, the same numbers as in „შემოსავალი ახლა“
+// (they are not in `cost`, which is only what was sold); null when the acts couldn't be read.
 // Older Syrve versions fall back to cash shifts (income only, no cost).
 async function syrveMonthly(env) {
   const now = nowLocal(env);
@@ -613,7 +615,7 @@ async function syrveMonthly(env) {
     const months = {};
     for (let i = 0; i < 12; i++) {
       const d = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + i, 1));
-      months[d.toISOString().slice(0, 7)] = { month: d.toISOString().slice(0, 7), income: 0, cash: 0, card: 0, credit: 0, shifts: 0, cost: null };
+      months[d.toISOString().slice(0, 7)] = { month: d.toISOString().slice(0, 7), income: 0, cash: 0, card: 0, credit: 0, shifts: 0, cost: null, writeoffs: null };
     }
     return months;
   };
@@ -649,7 +651,16 @@ async function syrveMonthly(env) {
           if (m) m.cost += num(r["ProductCostBase.ProductCost"]);
         }
       } catch (e) { costError = String(e.message || e).slice(0, 200); }
-      return { months: Object.values(months), source: "olap2", costError, apps };
+      let writeoffError = "";
+      try {
+        const { docs } = await writeoffActs(get, post, from, to);
+        for (const m of Object.values(months)) m.writeoffs = Object.fromEntries(WRITEOFF_KINDS.map(k => [k.kind, 0]));
+        for (const d of docs) {
+          const w = months[d.at.slice(0, 7)]?.writeoffs;
+          if (w) w[d.kind] = r2(w[d.kind] + d.sum);
+        }
+      } catch (e) { writeoffError = String(e.message || e).slice(0, 200); }
+      return { months: Object.values(months), source: "olap2", costError, writeoffError, apps };
     } catch (e) {
       months = fresh();
       const shifts = JSON.parse(await get("/v2/cashshifts/list", { openDateFrom: from, openDateTo: to, status: "ANY" }));
