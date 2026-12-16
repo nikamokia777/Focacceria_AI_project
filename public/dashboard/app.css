@@ -566,3 +566,21 @@ table.ap-inv { min-width: 860px; }
   .ap-table td:first-child, .ap-table th:first-child { min-width: 0; width: 138px; max-width: 138px; position: sticky; left: 0; z-index: 1; background: var(--surface); overflow-wrap: anywhere; }
   .ap-table .ap-line td:first-child { padding-left: 12px; }
 }
+
+/* ---------- Employees: salaries from the bank ---------- */
+.emp-table { min-width: 1380px; }
+.emp-table td:first-child input { min-width: 170px; }
+.emp-table [data-f=role], .emp-table .emp-line { min-width: 140px; }
+.emp-table [data-f=iban] { min-width: 215px; }
+.emp-table [data-f=pid] { min-width: 115px; }
+.emp-sal { white-space: nowrap; background: none; border: 0; padding: 4px 2px; font: inherit; color: var(--accent); cursor: pointer; }
+.emp-sal:hover { text-decoration: underline; }
+.sal-found { border-color: var(--accent); }
+.sal-people { min-width: 760px; }
+.sal-title { margin: 6px 0; }
+/* stays in view while the wide table is scrolled sideways */
+.sal-box { position: sticky; left: 12px; width: max-content; max-width: min(760px, calc(100vw - 76px)); }
+.sal-tx { width: auto; min-width: min(420px, 100%); background: var(--surface); }
+.sal-months { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.fx-emps { max-width: 220px; }
+.fx-table td .hint { font-size: 11px; color: var(--ink-3); }

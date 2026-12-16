@@ -97,7 +97,9 @@ const T = {
     paid_this_month: "გადახდილი ამ თვეში", left_to_pay: "დარჩენილი გადასახდელი", next_due: "შემდეგი გადახდა",
     add_category: "კატეგორიის დამატება", add: "დამატება", export: "ექსპორტი Excel-ში", name: "დასახელება",
     delete: "წაშლა", confirm_delete: "წავშალო?", none: "—", day: "რიცხვი",
-    fixed_sub: "ერთი სია ყველა თვისთვის. „გადახდილი“ ყოველი თვის დასაწყისში თავიდან იწყება.",
+    fixed_sub: "ერთი სია ყველა თვისთვის. „გადახდილი“ ყოველი თვის დასაწყისში თავიდან იწყება. თუ ხაზს თანამშრომელი აქვს მიბმული, თანხა ბანკიდან მოდის.",
+    fx_bank: "ბანკიდან", fx_typed: "ხელით ჩაწერილი", fx_no_salary: "ამ თვეში ბანკში ხელფასი არ ჩანს — ითვლება ხელით ჩაწერილი თანხა", fx_approx: "დაახლოებით",
+    sal_failed: "ბანკის ხელფასები ვერ ჩაიტვირთა — ითვლება ხელით ჩაწერილი თანხები",
     fx_provider: "დასახელება", fx_providers_n: "{n} მიმწოდებელი", fx_add_provider: "+ მიმწოდებელი", fx_name_ph: "პირი / კომპანია",
     fx_account: "ანგარიშის ნომერი", fx_iban: "ანგარიშის ნომერი (IBAN)", fx_pid: "ს/კ ან პირადი ნომერი", fx_acc_n: "{k}/{n} ანგარიში",
     fx_files: "ფაილები", fx_upload: "+ PDF", fx_rename: "სახელის შეცვლა", fx_uploading: "იტვირთება…",
@@ -149,7 +151,7 @@ const T = {
     ap_outside: "გაყიდვები Syrve-ში არ არის — მოგებას არ აკლდება", ap_outside_note: "ამ თვეში აპების გაყიდვები Syrve-ში (და შემოსავალში) არ ჩანს ან ნაწილობრივ ჩანს — ინტეგრაცია ივლისის დასაწყისში ჩაირთო. ამიტომ მათი დაკავებული თანხა მოგებას არ აკლდება და მხოლოდ საინფორმაციოდ არის ნაჩვენები.", ap_s_part: "თანხა მოვიდა; Syrve-ში ეს გაყიდვები არ არის",
     ap_reading: "ინვოისები იკითხება: {d} / {n}", ap_failed: "ვერ წავიკითხე ინვოისები: {n} — მათი დღეები დაახლოებით არის დათვლილი.", ap_load_failed: "აპების ხარჯი ვერ ჩაიტვირთა — მოგებას არ აკლდება",
     ap_bank_reading: "ბანკის ჩარიცხვები ჯერ იკითხება (წაკითხულია {d}-მდე).", ap_bank_unseen: "{a}: ამ აპის ჩარიცხვა დაკავშირებულ ანგარიშებზე არ ჩანს.", ap_wolt_share: "Wolt-ის წილი საერთო კამპანიებში მის ინვოისებში არ წერია, ამიტომ ვერ ჩანს; Bolt-ის წილი ჩანს.",
-    monthly_note: "მოგება = შემოსავალი − საკვების თვითღირებულება (Syrve) − ფიქსირებული − ცვლადი ხარჯები − აპების ხარჯი (რასაც Wolt, Glovo და Bolt ინვოისებით გვაკავებს). თუ დღეს ინვოისი ჯერ არ აქვს, ითვლება ამ აპის საშუალო პროცენტით და ნიშნია „დაახლოებით“. ჩვენი ფასდაკლებები მეორედ არ აკლდება — Syrve-ს გაყიდვები უკვე ფასდაკლების შემდეგაა. ცვლადი ხარჯების „საქონელი“ აქ აღარ აკლდება — ის უკვე თვითღირებულებაშია. ფიქსირებული ხარჯი ყველა თვისთვის მიმდინარე სიიდან ითვლება.",
+    monthly_note: "მოგება = შემოსავალი − საკვების თვითღირებულება (Syrve) − ფიქსირებული − ცვლადი ხარჯები − აპების ხარჯი (რასაც Wolt, Glovo და Bolt ინვოისებით გვაკავებს). თუ დღეს ინვოისი ჯერ არ აქვს, ითვლება ამ აპის საშუალო პროცენტით და ნიშნია „დაახლოებით“. ჩვენი ფასდაკლებები მეორედ არ აკლდება — Syrve-ს გაყიდვები უკვე ფასდაკლების შემდეგაა. ცვლადი ხარჯების „საქონელი“ აქ აღარ აკლდება — ის უკვე თვითღირებულებაშია. ფიქსირებული ხარჯი ყველა თვისთვის მიმდინარე სიიდან ითვლება. ხაზები, რომლებსაც თანამშრომელი აქვს მიბმული, იმ თვის ბანკის ხელფასით ითვლება; მიმდინარე თვე — დაახლოებით, გასული თვის მიხედვით.",
     food_cost: "საკვების თვითღირებულება", after_debts: "ყველა ვალის გადახდის შემდეგ",
     cost_fallback: "Syrve-ს თვითღირებულება მიუწვდომელია — ნაცვლად ცვლადი ხარჯების „საქონელი“ აკლდება.",
     income_by_month: "შემოსავალი თვეების მიხედვით",
@@ -161,11 +163,14 @@ const T = {
     wolt: "Wolt", glovo: "Glovo", bolt: "Bolt Food", no_rating: "ჯერ არ არის", vs_prev: "წინასთან შედარებით",
     working_today: "დღეს მუშაობს", calendar: "კალენდარი", shift: "ცვლა", on_shift: "ცვლაზეა",
     finished: "დაასრულა", not_arrived: "ჯერ არ მოსულა", nobody_today: "დღეს ცვლები არ არის",
-    employees_sub: "თანამშრომლები, გრაფიკი და ზეგანაკვეთური — ხელით.", prev: "‹", next: "›",
+    employees_sub: "ხელფასები — ბანკიდან („ხელფასი“ დანიშნულებაში). როლი, თარიღები, გრაფიკი და ზეგანაკვეთური — ხელით.",
+    sal_found: "ბანკიდან ნაპოვნი", sal_found_sub: "ამ ადამიანებს ჩაერიცხათ „ხელფასი“, მაგრამ სიაში არ არიან.", sal_add: "დამატება", sal_ignore: "უგულებელყოფა", sal_restore: "დაბრუნება",
+    sal_ignored: "უგულებელყოფილი", sal_last: "ბოლო ხელფასი", sal_count: "გადარიცხვა", sal_sum: "სულ", sal_line: "ფიქს. ხარჯის ხაზი", sal_no_line: "— არჩეული არ არის —",
+    sal_paid: "ბანკიდან", sal_none: "ამ თვეში ხელფასი არ ჩარიცხულა.", sal_other_months: "სხვა თვეები", sal_bank: "ბანკი", sal_purpose: "დანიშნულება", sal_added: "დაემატა — აირჩიეთ როლი და ხარჯის ხაზი", sal_added_off: "დაემატა გათიშულად — ბოლო ხელფასი 2 თვეზე ძველია", prev: "‹", next: "›",
     employee: "თანამშრომელი", role: "როლი", pay_type: "ანაზღაურება", pay_hour: "საათობრივი", pay_shift: "ცვლაზე", pay_month: "თვიური",
     rate: "განაკვეთი", pid: "პირადი ნომერი", iban: "ანგარიში (IBAN)", count_from: "ითვლება", active: "აქტიური", inactive: "გათიშული",
     emp_list: "თანამშრომლები", add_emp: "+ თანამშრომელი", emp_deactivated: "ცვლები აქვს — გაითიშა, ისტორია რჩება",
-    emp_hint: "ანაზღაურება: საათობრივი = საათები × განაკვეთი, ცვლაზე = სამუშაო დღეები × განაკვეთი, თვიური = სრული თანხა ყოველ თვეს. „ითვლება“ — თარიღი, საიდანაც ითვლება ხელფასი და გადარიცხვები (ცარიელი = პირველი ცვლიდან). პირადი ნომრით ან ანგარიშით ბანკის გადარიცხვები ავტომატურად უკავშირდება.",
+    emp_hint: "ანაზღაურება: საათობრივი = საათები × განაკვეთი, ცვლაზე = სამუშაო დღეები × განაკვეთი, თვიური = სრული თანხა ყოველ თვეს. „ითვლება“ — თარიღი, საიდანაც ითვლება ხელფასი და გადარიცხვები (ცარიელი = ყველა). პირადი ნომრით ან ანგარიშით ბანკის გადარიცხვები ავტომატურად უკავშირდება. „ფიქს. ხარჯის ხაზი“: ამ ხაზის თანხა ბანკის ხელფასებით შეიცვლება — მიაბით ყველა, ვინც ამ ხაზში შედის.",
     day_shifts: "ცვლები", add_shift: "+ ცვლა", from_t: "დან", to_t: "მდე", hours: "საათი", overtime: "ზეგანაკვეთური", note: "შენიშვნა",
     month_summary: "თვის ჯამი", shifts_n: "ცვლა", days_n: "დღე", click_day: "დააჭირეთ დღეს ცვლების ჩასაწერად", starts: "იწყება",
     add_emp_first: "ჯერ დაამატეთ თანამშრომელი ქვემოთ, სიაში.", bad_time: "დრო ჩაწერეთ ასე: 09:00",
@@ -368,7 +373,9 @@ const T = {
     paid_this_month: "Paid this month", left_to_pay: "Left to pay", next_due: "Next payment",
     add_category: "Add category", add: "Add", export: "Export to Excel", name: "Name",
     delete: "Delete", confirm_delete: "Delete this?", none: "—", day: "Day",
-    fixed_sub: "One list for every month. “Paid” starts over at the beginning of each month.",
+    fixed_sub: "One list for every month. “Paid” starts over at the beginning of each month. A line with linked employees takes its amount from the bank.",
+    fx_bank: "from the bank", fx_typed: "typed", fx_no_salary: "No salary in the bank this month — the typed amount counts", fx_approx: "approx.",
+    sal_failed: "Bank salaries couldn't be loaded — the typed amounts are used",
     fx_provider: "Provider", fx_providers_n: "{n} providers", fx_add_provider: "+ provider", fx_name_ph: "person / company",
     fx_account: "Account number", fx_iban: "Account number (IBAN)", fx_pid: "Tax ID or personal number", fx_acc_n: "{k}/{n} accounts",
     fx_files: "Files", fx_upload: "+ PDF", fx_rename: "Rename", fx_uploading: "Uploading…",
@@ -420,7 +427,7 @@ const T = {
     ap_outside: "Sales not in Syrve — not subtracted from profit", ap_outside_note: "In this month the apps' sales are missing from Syrve (and from the income), fully or partly — the integration was switched on in early July. So what the apps kept on them is not subtracted from profit and is shown only for information.", ap_s_part: "The money came; these sales aren't in Syrve",
     ap_reading: "Reading invoices: {d} / {n}", ap_failed: "Invoices that couldn't be read: {n} — their days are estimated.", ap_load_failed: "App costs couldn't be loaded — not subtracted from profit",
     ap_bank_reading: "Bank transfers are still being read (done up to {d}).", ap_bank_unseen: "{a}: no transfer from this app is seen in the connected accounts.", ap_wolt_share: "Wolt's own share of joint campaigns isn't in its invoices, so it can't be shown; Bolt's is.",
-    monthly_note: "Profit = income − food cost (Syrve cost price) − fixed − variable costs − app costs (what Wolt, Glovo and Bolt deduct by invoice). A day without an invoice yet is counted with that app's average percent and marked 'approx.'. Our own discounts are not subtracted again — Syrve's sales are already after them. 'Goods' in Variable costs is not subtracted again — it is already in the food cost. Fixed cost for every month uses the current fixed cost list.",
+    monthly_note: "Profit = income − food cost (Syrve cost price) − fixed − variable costs − app costs (what Wolt, Glovo and Bolt deduct by invoice). A day without an invoice yet is counted with that app's average percent and marked 'approx.'. Our own discounts are not subtracted again — Syrve's sales are already after them. 'Goods' in Variable costs is not subtracted again — it is already in the food cost. Fixed cost for every month uses the current fixed cost list. Lines with linked employees use that month's salaries from the bank; the current month is estimated from last month.",
     food_cost: "Food cost", after_debts: "After paying all debts",
     cost_fallback: "Syrve's cost price isn't available — 'goods' from Variable costs is subtracted instead.",
     income_by_month: "Income by month",
@@ -432,11 +439,14 @@ const T = {
     wolt: "Wolt", glovo: "Glovo", bolt: "Bolt Food", no_rating: "No rating yet", vs_prev: "vs previous",
     working_today: "Working today", calendar: "Calendar", shift: "Shift", on_shift: "On shift",
     finished: "Finished", not_arrived: "Not arrived yet", nobody_today: "No shifts today",
-    employees_sub: "Employees, schedule and overtime — typed in by hand.", prev: "‹", next: "›",
+    employees_sub: "Salaries come from the bank (comment „ხელფასი“). Role, dates, schedule and overtime are typed in by hand.",
+    sal_found: "Found in the bank", sal_found_sub: "These people were paid „ხელფასი“ but aren't in the list.", sal_add: "Add", sal_ignore: "Ignore", sal_restore: "Restore",
+    sal_ignored: "Ignored", sal_last: "Last salary", sal_count: "Transfers", sal_sum: "Total", sal_line: "Fixed-cost line", sal_no_line: "— not chosen —",
+    sal_paid: "From the bank", sal_none: "No salary was paid this month.", sal_other_months: "Other months", sal_bank: "Bank", sal_purpose: "Comment", sal_added: "Added — choose the role and the cost line", sal_added_off: "Added as inactive — the last salary is over 2 months old", prev: "‹", next: "›",
     employee: "Employee", role: "Role", pay_type: "Pay", pay_hour: "Hourly", pay_shift: "Per shift", pay_month: "Monthly",
     rate: "Rate", pid: "Personal ID", iban: "Account (IBAN)", count_from: "Counted from", active: "Active", inactive: "Inactive",
     emp_list: "Employees", add_emp: "+ Employee", emp_deactivated: "Has shifts — switched off, history kept",
-    emp_hint: "Pay: hourly = hours × rate, per shift = working days × rate, monthly = the full amount every month. \"Counted from\" is the date salary and transfers count from (empty = from the first shift). Bank transfers are matched by personal ID or account automatically.",
+    emp_hint: "Pay: hourly = hours × rate, per shift = working days × rate, monthly = the full amount every month. \"Counted from\" is the date salary and transfers count from (empty = all). Bank transfers are matched by personal ID or account automatically. \"Fixed-cost line\": that line's amount is replaced by the bank salaries — link everyone who belongs to it.",
     day_shifts: "Shifts", add_shift: "+ Shift", from_t: "From", to_t: "To", hours: "Hours", overtime: "Overtime", note: "Note",
     month_summary: "Month total", shifts_n: "Shifts", days_n: "days", click_day: "Click a day to enter its shifts", starts: "Starts",
     add_emp_first: "First add an employee in the list below.", bad_time: "Type the time like 09:00",
@@ -679,6 +689,15 @@ function saveData(key) {
   }, 500);
 }
 
+// salaries seen in the bank (salaries.js); on failure { people: [], error } — the typed amounts are used then
+async function loadSalaries(fresh = false) {
+  if (S.sal && !S.sal.error && !fresh && Date.now() - S.sal._got < 10 * 60e3) return S.sal;
+  try { S.sal = { ...(await api("/salaries")), _got: Date.now() }; }
+  catch (e) { S.sal = { people: [], error: e.message || "error" }; }
+  return S.sal;
+}
+const salLinks = (staff, sal) => Salaries.link(staff, sal && sal.people);
+
 async function loadSyrve(name, query = "", fresh = false) {
   const cacheKey = name + query;
   if (S.syrve[cacheKey] && !fresh) return S.syrve[cacheKey];
@@ -806,7 +825,7 @@ function showLogin() { $("#app").hidden = true; $("#login").hidden = false; appl
 function showApp() { $("#login").hidden = true; $("#app").hidden = false; route(); }
 async function logout() {
   if (!DEMO) { try { await request("/api/logout", { method: "POST", body: {} }); } catch (_) {} }
-  S.data = {}; S.syrve = {}; showLogin();
+  S.data = {}; S.syrve = {}; S.sal = null; showLogin();
 }
 
 function route() {
@@ -858,10 +877,15 @@ function whoWorksToday(staff, day = todayISO()) {
 }
 
 // totals shared by the cost tabs and Main
-function fixedTotals(fx, ym = ymNow()) {
-  const total = fx.categories.reduce((a, c) => a + fxAmount(c), 0);
-  const paid = fx.categories.reduce((a, c) => a + fxPaidAmount(c, ym), 0);
-  return { total, unpaid: total - paid, paid };
+// one line in a month: the salaries of the employees linked to it (bank), else the typed amount
+function fxLine(c, links, ym = ymNow()) {
+  const r = links ? Salaries.line(links, c.id, ym, ymNow()) : null;
+  return r ? { ...r, auto: true } : { amount: fxAmount(c), paid: fxPaidAmount(c, ym), est: false, auto: false };
+}
+function fixedTotals(fx, links, ym = ymNow()) {
+  const lines = fx.categories.map(c => fxLine(c, links, ym));
+  const total = lines.reduce((a, x) => a + x.amount, 0), paid = lines.reduce((a, x) => a + x.paid, 0);
+  return { total, unpaid: total - paid, paid, est: lines.some(x => x.est) };
 }
 function variableTotals(vr, ym = ymNow()) {
   const month = vr.entries.filter(e => (e.date || "").startsWith(ym)).reduce((a, e) => a + n(e.amount), 0);
@@ -889,10 +913,10 @@ async function renderMain(view, demo, fresh = false) {
   if (!view.dataset.loaded) view.innerHTML = demo + `<div class="loading">${esc(t("loading"))}</div>`;
   const ym = ymNow();
   // each source loads on its own, so one failing box doesn't break the page
-  const [fx, vr, rt, tk, live, monthly, debts, emp, apps] = await Promise.allSettled([
+  const [fx, vr, rt, tk, live, monthly, debts, emp, apps, sal] = await Promise.allSettled([
     loadData("fixed"), loadData("variable"), loadData("ratings"), loadData("tasks"),
     loadSyrve("live", "", fresh), loadSyrve("monthly", "", fresh), loadSyrve("debts", "", fresh),
-    loadData("staff"), loadApps(fresh),
+    loadData("staff"), loadApps(fresh), loadSalaries(fresh),
   ]);
   const ok = r => r.status === "fulfilled";
   const failed = r => `<div class="value muted">—</div><div class="hint bad-text">${esc(t("load_failed"))}${r.reason ? ": " + esc(r.reason.message) : ""}</div>`;
@@ -900,7 +924,9 @@ async function renderMain(view, demo, fresh = false) {
   const box = (cls, label, icon, tab, body) =>
     `<section class="card box ${cls}"><div class="box-head"><span class="label">${icon} ${esc(label)}</span>${tab ? link(tab) : ""}</div>${body}</section>`;
 
-  const F = ok(fx) ? fixedTotals(fx.value, ym) : null;
+  const salOk = ok(sal) && !sal.value.error && ok(emp);
+  const F = ok(fx) ? fixedTotals(fx.value, salOk ? salLinks(emp.value, sal.value) : null, ym) : null;
+  const fxEst = F && F.est ? ` (${esc(t("fx_approx"))})` : "";
   const V = ok(vr) ? variableTotals(vr.value, ym) : null;
   const D = ok(debts) ? n(debts.value.total) : null;
   const months = ok(monthly) ? monthly.value.months : [];
@@ -913,14 +939,14 @@ async function renderMain(view, demo, fresh = false) {
     const P = monthProfit(cur, F.total, vr.value, ok(apps) ? appsMonth(apps.value, monthly.value, cur.month) : null);
     const after = P.profit - D;
     profitBox = `<div class="value num ${P.profit >= 0 ? "good" : "bad"}">${money(P.profit)}</div>
-      <div class="hint">${esc(t("income"))} ${money(income)} − ${esc(t("food_cost"))} ${money(P.food)} − ${esc(t("fixed_short"))} ${money(F.total)}${P.fromSyrve ? ` − ${esc(t("variable_short"))} ${money(P.variable)}` : ""}${P.hasApps ? ` − ${esc(t("apps_cost"))} ${money(P.appsCost)}${P.appsEst ? ` (${esc(t("ap_approx"))})` : ""}` : ""}</div>
+      <div class="hint">${esc(t("income"))} ${money(income)} − ${esc(t("food_cost"))} ${money(P.food)} − ${esc(t("fixed_short"))} ${money(F.total)}${fxEst}${P.fromSyrve ? ` − ${esc(t("variable_short"))} ${money(P.variable)}` : ""}${P.hasApps ? ` − ${esc(t("apps_cost"))} ${money(P.appsCost)}${P.appsEst ? ` (${esc(t("ap_approx"))})` : ""}` : ""}</div>
       ${ok(apps) ? "" : `<div class="hint bad-text">${esc(t("ap_load_failed"))}</div>`}
       ${P.fromSyrve ? "" : `<div class="hint">${esc(t("cost_fallback"))}</div>`}
       <div class="hint">${esc(t("after_debts"))}: <b class="${after >= 0 ? "good" : "bad"}-text">${money(after)}</b> <span class="muted">(${esc(t("debts_short"))} ${money(D)})</span></div>`;
   } else profitBox = failed([monthly, fx, vr, debts].find(r => !ok(r)) || {});
 
   // 2. Fixed costs
-  const fixedBox = F ? `<div class="value num">${money(F.total)}</div><div class="hint">${esc(t("per_month"))} · ${esc(t("unpaid"))} ${money(F.unpaid)}</div>` : failed(fx);
+  const fixedBox = F ? `<div class="value num">${money(F.total)}</div><div class="hint">${esc(t("per_month"))}${fxEst} · ${esc(t("unpaid"))} ${money(F.unpaid)}</div>${salOk ? "" : `<div class="hint bad-text">${esc(t("sal_failed"))}</div>`}` : failed(fx);
 
   // 3. Left to pay = unpaid fixed + unpaid variable + supplier debts
   let leftBox;
@@ -1035,15 +1061,19 @@ async function uploadPdf(file) {
 }
 
 async function renderFixed(view, demo) {
-  const d = await loadData("fixed");
+  const [d, staff, sal] = await Promise.all([loadData("fixed"), loadData("staff"), loadSalaries()]);
+  if (S.tab !== "fixed") return;
+  const links = sal.error ? null : salLinks(staff, sal);
   const ym = ymNow();
   const day = new Date().getDate();
   const cats = d.categories;
   cats.forEach(fxProviders);
   const catName = c => c.name || (c.key ? t(c.key) : "");
-  const total = cats.reduce((a, c) => a + fxAmount(c), 0);
-  const paid = cats.reduce((a, c) => a + fxPaidAmount(c, ym), 0);
-  const unpaid = cats.filter(c => !fxAllPaid(c, ym));
+  const lineOf = new Map(cats.map(c => [c, fxLine(c, links, ym)]));
+  const { total, paid } = fixedTotals(d, links, ym);
+  const linePaid = c => { const L = lineOf.get(c); return L.auto ? !L.est : fxAllPaid(c, ym); };
+  const unpaid = cats.filter(c => !linePaid(c));
+  const staffOf = c => (staff.employees || []).filter(e => e.line === c.id);
   const nextDue = unpaid.filter(c => c.dueDay).sort((a, b) => n(a.dueDay) - n(b.dueDay))
     .find(c => n(c.dueDay) >= day) || unpaid.filter(c => c.dueDay).sort((a, b) => n(a.dueDay) - n(b.dueDay))[0];
   S.fxOpen = S.fxOpen || new Set();
@@ -1063,18 +1093,20 @@ async function renderFixed(view, demo) {
 
   const rows = cats.map(c => {
     const provs = fxProviders(c), multi = provs.length > 1, open = S.fxOpen.has(c.id), one = provs[0];
-    const allPaid = fxAllPaid(c, ym), k = fxPaidCount(c, ym);
+    const L = lineOf.get(c), emps = staffOf(c), allPaid = linePaid(c), k = fxPaidCount(c, ym);
     const late = !allPaid && c.dueDay && n(c.dueDay) < day;
     const nFiles = provs.reduce((a, p) => a + (p.files || []).length, 0);
     const nAcc = provs.filter(p => p.iban || p.pid).length;
     const main = `<tr class="${open ? "fx-open" : ""}">
-      <td><input class="cell-input" data-f="name" data-id="${c.id}" value="${esc(catName(c))}"></td>
+      <td><input class="cell-input" data-f="name" data-id="${c.id}" value="${esc(catName(c))}">${emps.length ? `<div class="hint fx-emps">👥 ${esc(emps.map(e => e.name || "?").join(", "))}</div>` : ""}</td>
       <td>${multi
         ? `<button type="button" class="btn small fx-toggle" data-act="open" data-id="${c.id}" aria-expanded="${open}">${esc(t("fx_providers_n").replace("{n}", provs.length))} ${open ? "▴" : "▾"}</button>`
         : `<div class="fx-one">${pin(c, one, "name", "", t("fx_name_ph"))}<button type="button" class="icon-btn" data-act="addp" data-id="${c.id}" title="${esc(t("fx_add_provider"))}">＋</button></div>`}</td>
-      <td class="r">${multi ? `<span class="num"><b>${money(fxAmount(c))}</b></span>` : pin(c, one, "amount", "amount", "", "number")}</td>
+      <td class="r">${L.auto ? `<span class="num"><b>${money(L.amount)}</b></span>${L.est ? ` <span class="ap-approx">${esc(t("fx_approx"))}</span>` : ""}<div class="hint">${esc(t("fx_bank"))} · ${esc(t("fx_typed"))}: ${money(fxAmount(c))}</div>`
+        : multi ? `<span class="num"><b>${money(fxAmount(c))}</b></span>` : pin(c, one, "amount", "amount", "", "number")}${!L.auto && emps.length && links ? `<div class="hint">${esc(t("fx_no_salary"))}</div>` : ""}</td>
       <td><input class="cell-input day" type="number" min="1" max="31" data-f="dueDay" data-id="${c.id}" value="${esc(c.dueDay)}" placeholder="—"></td>
-      <td>${multi ? pill(allPaid, late, "toggle", c.id, "", k ? t("fx_partly").replace("{k}", k).replace("{n}", provs.length) : "") : pill(allPaid, late, "ptoggle", c.id, one.id)}</td>
+      <td>${L.auto ? `<span class="pill ${allPaid ? "good" : L.paid ? "warn" : "neutral"}">${allPaid ? "✓ " + esc(t("paid")) : `${money(L.paid)} / ${money(L.amount)}`}</span>`
+        : multi ? pill(allPaid, late, "toggle", c.id, "", k ? t("fx_partly").replace("{k}", k).replace("{n}", provs.length) : "") : pill(allPaid, late, "ptoggle", c.id, one.id)}</td>
       <td>${multi
         ? `<button type="button" class="link-btn small" data-act="open" data-id="${c.id}">${esc(t("fx_acc_n").replace("{k}", nAcc).replace("{n}", provs.length))}${nFiles ? " · 📄 " + nFiles : ""}</button>`
         : `<div class="fx-acc">${pin(c, one, "iban", "fx-iban", t("fx_iban"))}${pin(c, one, "pid", "fx-pid", t("fx_pid"))}</div>
@@ -1088,7 +1120,7 @@ async function renderFixed(view, demo) {
         <td class="r">${pin(c, p, "amount", "amount", "", "number")}</td>
         <td>${pin(c, p, "iban", "fx-iban", t("fx_iban"))}</td>
         <td>${pin(c, p, "pid", "fx-pid", t("fx_pid"))}</td>
-        <td>${pill(!!(p.paid && p.paid[ym]), late, "ptoggle", c.id, p.id)}</td>
+        <td>${L.auto ? `<span class="muted">${esc(t("fx_bank"))}</span>` : pill(!!(p.paid && p.paid[ym]), late, "ptoggle", c.id, p.id)}</td>
         <td>${pin(c, p, "comment", "", "…")}</td>
         <td>${filesCell(c, p)}</td>
         <td class="r">${provs.length > 1 ? `<button class="icon-btn" title="${esc(t("delete"))}" data-act="pdel" data-id="${c.id}" data-p="${p.id}">✕</button>` : ""}</td>
@@ -1104,11 +1136,12 @@ async function renderFixed(view, demo) {
 
   view.innerHTML = demo + head(t("tab_fixed"), t("fixed_sub"), `<button class="btn" id="fxExport">${esc(t("export"))}</button>`) +
     `<div class="cards">
-      ${card(t("total") + " · " + t("per_month"), money(total), "", "hero")}
+      ${card(t("total") + " · " + t("per_month"), money(total), [...lineOf.values()].some(L => L.est) ? esc(t("fx_approx")) : "", "hero")}
       ${card(t("paid_this_month"), money(paid), monthLabel(ym), "good")}
       ${card(t("left_to_pay"), money(total - paid), `${unpaid.length} ${esc(t("category").toLowerCase())}`, total - paid > 0 ? "bad" : "")}
-      ${card(t("next_due"), nextDue ? esc(catName(nextDue)) : t("none"), nextDue ? `${esc(t("day"))} ${esc(nextDue.dueDay)} · ${money(fxAmount(nextDue))}` : "")}
+      ${card(t("next_due"), nextDue ? esc(catName(nextDue)) : t("none"), nextDue ? `${esc(t("day"))} ${esc(nextDue.dueDay)} · ${money(lineOf.get(nextDue).amount - lineOf.get(nextDue).paid)}` : "")}
     </div>
+    ${sal.error ? `<div class="notice bad">${esc(t("sal_failed"))}</div>` : ""}
     <div class="panel">
       <div class="table-wrap"><table class="edit fx-table">
         <thead><tr><th>${esc(t("category"))}</th><th>${esc(t("fx_provider"))}</th><th class="r">${esc(t("amount"))}</th><th>${esc(t("due_day"))}</th><th>${esc(t("status"))} · ${esc(monthLabel(ym))}</th><th>${esc(t("fx_account"))}</th><th>${esc(t("comment"))}</th><th></th></tr></thead>
@@ -1181,7 +1214,8 @@ async function renderFixed(view, demo) {
   });
   $("#fxExport", view).addEventListener("click", () => {
     const rows = [[t("category"), t("fx_provider"), t("amount"), t("fx_iban"), t("fx_pid"), t("due_day"), t("status") + " " + monthLabel(ym), t("comment"), t("fx_files")]];
-    cats.forEach(c => fxProviders(c).forEach(p => rows.push([catName(c), p.name || "", n(p.amount), p.iban || "", p.pid || "", c.dueDay || "",
+    cats.forEach(c => lineOf.get(c).auto ? rows.push([catName(c), staffOf(c).map(e => e.name || "?").join(", "), lineOf.get(c).amount, "", "", c.dueDay || "",
+      linePaid(c) ? t("paid") : t("fx_approx"), [c.comment, t("fx_bank")].filter(Boolean).join(" · "), ""]) : fxProviders(c).forEach(p => rows.push([catName(c), p.name || "", n(p.amount), p.iban || "", p.pid || "", c.dueDay || "",
       p.paid && p.paid[ym] ? t("paid") : t("unpaid"), [c.comment, p.comment].filter(Boolean).join(" · "), (p.files || []).map(f => f.name).join("; ")])));
     rows.push([t("total"), "", total, "", "", "", "", "", ""]);
     exportXlsx(`fixed-costs-${ym}.xlsx`, t("tab_fixed"), rows);
@@ -1615,10 +1649,10 @@ async function renderPayDetail(view, range, fresh = false) {
 // ====================== 4. MONTHLY INCOME ======================
 async function renderMonthly(view, demo) {
   if (!view.dataset.moLoaded) view.innerHTML = demo + `<div class="loading">${esc(t("loading"))}</div>`;
-  const [r, fx, vr, apps] = await Promise.all([loadSyrve("monthly"), loadData("fixed"), loadData("variable"), loadApps().catch(e => ({ error: e.message }))]);
+  const [r, fx, vr, apps, staff, sal] = await Promise.all([loadSyrve("monthly"), loadData("fixed"), loadData("variable"), loadApps().catch(e => ({ error: e.message })), loadData("staff"), loadSalaries()]);
   if (S.tab !== "monthly") return;
-  const fixedTotal = fx.categories.reduce((a, c) => a + fxAmount(c), 0);
-  const rows = r.months.map(m => { const A = appsMonth(apps, r, m.month); return { ...m, A, ...monthProfit(m, fixedTotal, vr, A) }; });
+  const links = sal.error ? null : salLinks(staff, sal);
+  const rows = r.months.map(m => { const A = appsMonth(apps, r, m.month), F = fixedTotals(fx, links, m.month); return { ...m, A, fixedEst: F.est, ...monthProfit(m, F.total, vr, A) }; });
   const cur = rows[rows.length - 1] || { income: 0, profit: 0 };
   const prev = rows[rows.length - 2] || { income: 0 };
   const change = prev.income ? Math.round((cur.income - prev.income) / prev.income * 100) : null;
@@ -1629,14 +1663,15 @@ async function renderMonthly(view, demo) {
     `<div class="cards">
       ${card(t("this_month"), money(cur.income), cur.month ? esc(monthLabel(cur.month)) : "", "hero")}
       ${card(t("last_month"), money(prev.income), prev.month ? esc(monthLabel(prev.month)) + (change !== null ? ` · ${change >= 0 ? "+" : "−"}${Math.abs(change)}%` : "") : "")}
-      ${card(t("profit_this_month"), money(cur.profit), cur.appsEst ? esc(t("ap_approx")) : "", cur.profit >= 0 ? "good" : "bad")}
+      ${card(t("profit_this_month"), money(cur.profit), cur.appsEst || cur.fixedEst ? esc(t("ap_approx")) : "", cur.profit >= 0 ? "good" : "bad")}
     </div>
+    ${sal.error ? `<div class="notice bad">${esc(t("sal_failed"))}</div>` : ""}
     <div id="apStatus">${appsStatus(apps)}</div>
     <div class="panel"><div class="table-wrap"><table class="edit mo-table">
       <thead><tr><th>${esc(t("month"))}</th><th class="r">${esc(t("income"))}</th><th class="r">${esc(t("cash"))}</th><th class="r">${esc(t("card"))}</th><th class="r">${esc(t("food_cost"))}</th><th class="r">${esc(t("fixed"))}</th><th class="r">${esc(t("variable"))}</th><th class="r">${esc(t("apps_cost"))}</th><th class="r">${esc(t("profit"))}</th></tr></thead>
       <tbody>${rows.slice().reverse().map(m => `<tr class="mo-row" data-month="${m.month}">
         <td><button type="button" class="mo-open" aria-expanded="false"><span class="mo-arrow">▸</span> ${esc(monthLabel(m.month))}</button></td><td class="r num"><b>${money(m.income)}</b></td><td class="r num">${money(m.cash)}</td><td class="r num">${money(m.card)}</td>
-        <td class="r num">${money(m.food)}</td><td class="r num">${money(m.fixed)}</td><td class="r num">${money(m.variable)}</td>
+        <td class="r num">${money(m.food)}</td><td class="r num">${money(m.fixed)}${m.fixedEst ? ` <span class="ap-approx">${esc(t("fx_approx"))}</span>` : ""}</td><td class="r num">${money(m.variable)}</td>
         <td class="r num">${m.hasApps ? money(m.appsCost) + approx(m) : `<span class="muted">—</span>`}</td>
         <td class="r num"><b style="color:var(${m.profit >= 0 ? "--good" : "--bad"})">${money(m.profit)}</b></td></tr>`).join("")}</tbody>
     </table></div></div>
@@ -2850,8 +2885,11 @@ const empHours = s => { // a shift that ends before it starts goes past midnight
 const fmtHours = h => (Math.round(h * 100) / 100).toLocaleString(S.lang === "ka" ? "ka-GE" : "en-US");
 
 async function renderEmployees(view, demo) {
-  const d = await loadData("staff");
+  if (!S.sal && !S.data.staff) view.innerHTML = demo + `<div class="loading">${esc(t("loading"))}</div>`;
+  const [d, fx, sal] = await Promise.all([loadData("staff"), loadData("fixed"), loadSalaries()]);
+  if (S.tab !== "employees") return;
   d.employees = d.employees || []; d.shifts = d.shifts || [];
+  const links = salLinks(d, sal);
   const ym = S.empMonth;
   const today = todayISO();
   const byId = Object.fromEntries(d.employees.map(e => [e.id, e]));
@@ -2906,19 +2944,49 @@ async function renderEmployees(view, demo) {
     return { e, shifts: mine.length, days: new Set(mine.map(s => s.day)).size, hours: mine.reduce((a, s) => a + empHours(s), 0), ot: mine.reduce((a, s) => a + n(s.ot), 0) };
   }).filter(x => x.shifts);
 
+  // salaries from the bank: the chosen month per employee; a click shows the transfers
+  const lineName = c => c.name || (c.key ? t(c.key) : "") || "?";
+  const lineOptions = sel => `<option value="">${esc(t("sal_no_line"))}</option>` + fx.categories.map(c => `<option value="${esc(c.id)}" ${c.id === sel ? "selected" : ""}>${esc(lineName(c))}</option>`).join("");
+  const salCell = e => {
+    const tx = Salaries.inMonth(links.byEmp[e.id], ym), on = S.empSal === e.id;
+    if (!links.byEmp[e.id].length) return `<span class="muted">—</span>`;
+    return `<button type="button" class="link-btn num emp-sal" aria-expanded="${on}"><b>${money(Salaries.sum(tx))}</b> <span class="muted small">${tx.length ? "× " + tx.length : ""}</span> ${on ? "▴" : "▾"}</button>`;
+  };
+  const salDetail = e => {
+    const all = links.byEmp[e.id], tx = Salaries.inMonth(all, ym), months = [...new Set(all.map(x => x[1].slice(0, 7)))].filter(m => m !== ym);
+    return `<tr class="sub"><td colspan="11"><div class="sal-box">
+      <div class="sal-title"><b>${esc(e.name || "?")}</b> · ${esc(monthLabel(ym))}: <b class="num">${money(Salaries.sum(tx))}</b></div>
+      ${tx.length ? `<table class="sal-tx"><thead><tr><th>${esc(t("date"))}</th><th class="r">${esc(t("amount"))}</th><th>${esc(t("sal_bank"))}</th><th>${esc(t("sal_purpose"))}</th></tr></thead>
+        <tbody>${tx.map(x => `<tr><td class="num nowrap">${esc(x[1])}</td><td class="r num"><b>${money(x[2])}</b></td><td>${esc(x[3])}</td><td>${esc(x[4])}</td></tr>`).join("")}</tbody></table>` : `<div class="muted small">${esc(t("sal_none"))}</div>`}
+      ${months.length ? `<div class="sal-months"><span class="muted small">${esc(t("sal_other_months"))}:</span> ${months.map(m => `<button type="button" class="btn small" data-sal-month="${m}">${esc(monthLabel(m))} · ${money(Salaries.sum(Salaries.inMonth(all, m)))}</button>`).join("")}</div>` : ""}
+    </div></td></tr>`;
+  };
+  const salTotal = Salaries.sum(d.employees.flatMap(e => Salaries.inMonth(links.byEmp[e.id], ym)));
+  const personRow = (p, i, kind) => `<tr><td><b>${esc(p.name || "?")}</b></td><td class="num">${esc(p.pid || "—")}</td><td class="num">${esc(p.ibans.join(", ") || "—")}</td>
+      <td class="num nowrap">${esc(p.last)}</td><td class="r num">${p.tx.length}</td><td class="r num">${money(Salaries.sum(p.tx))}</td>
+      <td class="r nowrap">${kind === "found" ? `<button type="button" class="btn small primary" data-sal-add="${i}">${esc(t("sal_add"))}</button> <button type="button" class="btn small ghost" data-sal-skip="${i}">${esc(t("sal_ignore"))}</button>`
+        : `<button type="button" class="btn small" data-sal-back="${i}">${esc(t("sal_restore"))}</button>`}</td></tr>`;
+  const people = (list, kind) => `<div class="table-wrap"><table class="sal-people"><thead><tr><th>${esc(t("employee"))}</th><th>${esc(t("pid"))}</th><th>${esc(t("iban"))}</th><th>${esc(t("sal_last"))}</th><th class="r">${esc(t("sal_count"))}</th><th class="r">${esc(t("sal_sum"))}</th><th></th></tr></thead>
+      <tbody>${list.map((p, i) => personRow(p, i, kind)).join("")}</tbody></table></div>`;
+  const foundHtml = (sal.error ? `<div class="notice bad">${esc(t("load_failed"))}: ${esc(t("sal_paid"))} · ${esc(sal.error)}</div>` : "") +
+    (links.found.length ? `<div class="panel sal-found"><div class="panel-head"><h3>${esc(t("sal_found"))} · ${links.found.length}</h3><span class="muted small">${esc(t("sal_found_sub"))}</span></div>${people(links.found, "found")}</div>` : "");
+  const ignoredHtml = links.ignored.length ? `<details class="panel-body" ${S.salIgnored ? "open" : ""} id="salIgnored"><summary class="muted small">${esc(t("sal_ignored"))} · ${links.ignored.length}</summary>${people(links.ignored, "ignored")}</details>` : "";
+
   // employees list
   const empRows = d.employees.map(e => `<tr data-emp="${esc(e.id)}" class="${e.active === false ? "muted" : ""}">
       <td><input type="text" data-f="name" value="${esc(e.name || "")}" maxlength="80"></td>
       <td><input type="text" data-f="role" value="${esc(e.role || "")}" maxlength="60"></td>
+      <td><select data-f="line" class="emp-line">${lineOptions(e.line)}</select></td>
+      <td class="r">${salCell(e)}</td>
       <td><select data-f="pay">${PAY_TYPES.map(p => `<option value="${p}" ${p === (e.pay || "month") ? "selected" : ""}>${esc(t("pay_" + p))}</option>`).join("")}</select></td>
       <td><input type="number" min="0" step="0.01" class="num" data-f="rate" value="${n(e.rate) || ""}" placeholder="0"></td>
       <td><input type="text" data-f="pid" value="${esc(e.pid || "")}" maxlength="20"></td>
       <td><input type="text" data-f="iban" value="${esc(e.iban || "")}" maxlength="34" placeholder="GE00…"></td>
       <td><input type="date" data-f="from" value="${esc(e.from || "")}"></td>
       <td><input type="checkbox" data-f="active" ${e.active !== false ? "checked" : ""}></td>
-      <td class="r"><button class="icon-btn emp-del" title="${esc(t("delete"))}">✕</button></td></tr>`).join("");
+      <td class="r"><button class="icon-btn emp-del" title="${esc(t("delete"))}">✕</button></td></tr>${S.empSal === e.id ? salDetail(e) : ""}`).join("");
 
-  view.innerHTML = demo + head(t("tab_employees"), t("employees_sub"), "") +
+  view.innerHTML = demo + head(t("tab_employees"), t("employees_sub"), "") + foundHtml +
     `<div class="panel"><div class="panel-head"><h3>${esc(t("working_today"))} · ${esc(today)}</h3><span class="muted small">${todayCount}</span></div>
       <div class="panel-body">${todayHtml}</div></div>
     <div class="panel"><div class="panel-head"><h3>${esc(t("calendar"))}</h3>
@@ -2934,13 +3002,25 @@ async function renderEmployees(view, demo) {
           : `<tr><td colspan="5" class="empty">${esc(t("no_entries"))}</td></tr>`}</tbody>
       </table></div></div>
     <div class="panel"><div class="panel-head"><h3>${esc(t("emp_list"))} · ${d.employees.length}</h3>
-      <div class="actions"><button class="btn small primary" id="empAdd">${esc(t("add_emp"))}</button></div></div>
-      <div class="table-wrap"><table class="edit">
-        <thead><tr><th>${esc(t("name"))}</th><th>${esc(t("role"))}</th><th>${esc(t("pay_type"))}</th><th>${esc(t("rate"))} ₾</th><th>${esc(t("pid"))}</th><th>${esc(t("iban"))}</th><th>${esc(t("count_from"))}</th><th>${esc(t("active"))}</th><th></th></tr></thead>
-        <tbody>${empRows || `<tr><td colspan="9" class="empty">${esc(t("no_entries"))}</td></tr>`}</tbody>
-      </table></div>
+      <div class="actions"><button class="btn small emp-nav" data-d="-1">${t("prev")}</button><b>${esc(monthLabel(ym))}</b><button class="btn small emp-nav" data-d="1">${t("next")}</button>
+        <span class="muted small">${esc(t("sal_paid"))}: <b class="num">${money(salTotal)}</b></span><button class="btn small primary" id="empAdd">${esc(t("add_emp"))}</button></div></div>
+      <div class="table-wrap"><table class="edit emp-table">
+        <thead><tr><th>${esc(t("name"))}</th><th>${esc(t("role"))}</th><th>${esc(t("sal_line"))}</th><th class="r">${esc(t("sal_paid"))} · ${esc(monthLabel(ym))}</th><th>${esc(t("pay_type"))}</th><th>${esc(t("rate"))} ₾</th><th>${esc(t("pid"))}</th><th>${esc(t("iban"))}</th><th>${esc(t("count_from"))}</th><th>${esc(t("active"))}</th><th></th></tr></thead>
+        <tbody>${empRows || `<tr><td colspan="11" class="empty">${esc(t("no_entries"))}</td></tr>`}</tbody>
+      </table></div>${ignoredHtml}
       <div class="panel-body muted small">${esc(t("emp_hint"))}</div></div>`;
 
+  $$(".emp-nav", view).forEach(b => b.addEventListener("click", () => { S.empMonth = ymShift(ym, Number(b.dataset.d)); S.empDay = ""; renderEmployees(view, demo); }));
+  $$("[data-sal-month]", view).forEach(b => b.addEventListener("click", () => { S.empMonth = b.dataset.salMonth; S.empDay = ""; renderEmployees(view, demo); }));
+  $$("[data-sal-add]", view).forEach(b => b.addEventListener("click", () => {
+    const e = Salaries.employee(links.found[b.dataset.salAdd], uid(), today);
+    d.employees.push(e);
+    toast(t(e.active ? "sal_added" : "sal_added_off"));
+    save();
+  }));
+  $$("[data-sal-skip]", view).forEach(b => b.addEventListener("click", () => { d.ignored = [...new Set([...(d.ignored || []), ...Salaries.ids(links.found[b.dataset.salSkip])])]; save(); }));
+  $$("[data-sal-back]", view).forEach(b => b.addEventListener("click", () => { const k = new Set(Salaries.ids(links.ignored[b.dataset.salBack])); d.ignored = (d.ignored || []).filter(x => !k.has(x)); save(); }));
+  $("#salIgnored", view)?.addEventListener("toggle", e => { S.salIgnored = e.target.open; });
   $("#empPrev", view).addEventListener("click", () => { S.empMonth = ymShift(ym, -1); S.empDay = ""; renderEmployees(view, demo); });
   $("#empNext", view).addEventListener("click", () => { S.empMonth = ymShift(ym, 1); S.empDay = ""; renderEmployees(view, demo); });
   $$("[data-day]", view).forEach(c => c.addEventListener("click", () => {
@@ -2967,12 +3047,13 @@ async function renderEmployees(view, demo) {
     });
   }
   $("#empAdd", view).addEventListener("click", () => {
-    d.employees.push({ id: uid(), name: "", role: "", pay: "month", rate: 0, pid: "", iban: "", from: "", active: true });
+    d.employees.push({ id: uid(), name: "", role: "", pay: "month", rate: 0, pid: "", iban: "", from: "", active: true, line: "" });
     saveData("staff");
     renderEmployees(view, demo).then(() => { const rows = $$("tr[data-emp]", view); $("[data-f=name]", rows[rows.length - 1])?.focus(); });
   });
   $$("tr[data-emp]", view).forEach(tr => {
     const e = byId[tr.dataset.emp];
+    $(".emp-sal", tr)?.addEventListener("click", () => { S.empSal = S.empSal === e.id ? "" : e.id; renderEmployees(view, demo); });
     $$("[data-f]", tr).forEach(inp => inp.addEventListener("change", () => {
       const f = inp.dataset.f;
       if (f === "active") e.active = inp.checked;
@@ -3541,7 +3622,7 @@ function demoApi(path, opts) {
         { id: "r3", date: todayISO(), platform: "glovo", rating: 4.7, reviews: 214, comment: "" },
       ] },
       staff: { employees: [
-        { id: "e1", name: "ნინო ბერიძე", role: "მზარეული", pay: "month", rate: 1800, pid: "01001012345", iban: "", from: ymShift(ymNow(), -1) + "-01", active: true },
+        { id: "e1", name: "ნინო ბერიძე", role: "მზარეული", pay: "month", rate: 1800, pid: "01001012345", iban: "", from: ymShift(ymNow(), -1) + "-01", active: true, line: "f6" },
         { id: "e2", name: "გიორგი კაპანაძე", role: "მიმტანი", pay: "hour", rate: 9, pid: "", iban: "GE11TB0000000000000222", from: "", active: true },
         { id: "e3", name: "ანა ლომიძე", role: "პიცაიოლო", pay: "shift", rate: 90, pid: "", iban: "", from: "", active: true },
       ], shifts: [
@@ -3627,6 +3708,16 @@ function demoApi(path, opts) {
     const daily = { wolt: {}, glovo: {}, bolt: {} };
     for (let i = 0; i < 200; i++) { const d = shiftDay(todayISO(), -i); daily.wolt[d] = 520 + (i % 5) * 60; daily.glovo[d] = 120 + (i % 4) * 30; if (i % 3 === 0) daily.bolt[d] = 60 + (i % 7) * 8; }
     return { months, apps: daily };
+  }
+  if (path.startsWith("/salaries")) {
+    const m = (k, dd) => `${ymShift(ymNow(), -k)}-${dd}`, seen = list => list.filter(x => x[1] <= todayISO()).sort((a, b) => b[1].localeCompare(a[1]));
+    const person = (name, pid, ibans, list) => { const tx = seen(list.map(([k, dd, sum, bank], i) => [`${(bank || "BOG").toLowerCase()}:${pid}${i}`, m(k, dd), sum, bank || "BOG", "ხელფასი"])); return { name, pid, ibans, first: tx[tx.length - 1][1], last: tx[0][1], tx }; };
+    return { bankFrom: m(8, "01"), syncAt: new Date().toISOString(), people: [
+      person("ბერიძე ნინო", "01001012345", ["GE11BG0000000000000111"], [[0, "01", 900], [1, "12", 880], [1, "28", 920], [2, "12", 850], [2, "28", 870, "TBC"]]),
+      person("კაპანაძე გიორგი", "01001020202", ["GE11TB0000000000000222"], [[1, "12", 640, "TBC"], [1, "28", 700, "TBC"]]),
+      person("ლომიძე დავით", "01001030303", ["GE11BG0000000000000333"], [[1, "13", 560], [1, "28", 615]]),
+      person("გელაშვილი მარიამ", "01001040404", ["GE11BG0000000000000444"], [[5, "12", 480], [5, "28", 530]]),
+    ] };
   }
   if (path.startsWith("/apps")) return demoApps();
   if (path.startsWith("/syrve/debts")) {
