@@ -584,3 +584,6 @@ table.ap-inv { min-width: 860px; }
 .sal-months { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
 .fx-emps { max-width: 220px; }
 .fx-table td .hint { font-size: 11px; color: var(--ink-3); }
+.fx-bank td { background: var(--accent-soft); }
+.fx-prov td .hint { font-size: 11px; color: var(--ink-3); }
+.fx-off .cell-input { color: var(--ink-3); }
