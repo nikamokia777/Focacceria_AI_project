@@ -10,7 +10,7 @@
 //   COMPANY_TIN (our tax ID — transfers to it are between our own accounts, not supplier payments)
 
 import { listOutgoingWaybills } from "./rsge.js";
-import { buildMenu, buildDish, buildMenuMonthly, loadBase, searchProducts, productPrice } from "./menu.js";
+import { buildMenu, buildDish, buildMenuMonthly, loadBase, searchProducts, productPrice, dishRecipes } from "./menu.js";
 import { bankConfigured, loadBankSettings, saveBankSettings, loadBankState, syncStep, bumpVersion, loadVersion } from "./bank.js";
 import { syncWaybills } from "./waybills.js";
 import { buildDebts, saveDecision, dropOldDebtsData } from "./debts.js";
@@ -25,7 +25,8 @@ import { buildSalaries } from "./salaries.js";
 // staff = { employees: [{ id, name, role, pay: "hour" | "shift" | "month", rate, pid, iban, from, active, line: fixed-cost category id }],
 //           ignored: [personal IDs / accounts of people found in the bank who are not employees],
 //           shifts: [{ id, emp, day: "YYYY-MM-DD", from: "HH:MM", to: "HH:MM", ot: overtime ₾, note }] } — typed in the Employees tab
-const DATA_KEYS = ["fixed", "variable", "ratings", "tasks", "staff", "delivery", "newdishes"]; // delivery: the apps' commission % (Menu); newdishes: dishes planned in the Menu tab, never sent to Syrve
+const DATA_KEYS = ["fixed", "variable", "ratings", "tasks", "staff", "delivery", "newdishes", "recipenames"]; // delivery: the apps' commission % (Menu); newdishes: dishes planned in the Menu tab, never sent to Syrve;
+// recipenames: the names typed for the Word recipe cards ({ titles: { dish id: text }, products: { product id: text } })
 const DEBTS_RESULT_KEY = "dash:cache:debts-result7"; // the last Debts answer, kept until the data version changes
 const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
 
@@ -118,6 +119,11 @@ export async function handleDashboard(request, env, path) {
           if (parts[2] === "price") {
             const r = await productPrice(env, String(url.searchParams.get("id") || "").toLowerCase().slice(0, 100));
             return r.error ? json(r, 404) : json(r);
+          }
+          // recipe cards for the Word download: the dishes' own lines (at most 200 dishes)
+          if (parts[2] === "recipes") {
+            const ids = [...new Set(String(url.searchParams.get("ids") || "").toLowerCase().split(",").map(s => s.trim()).filter(Boolean))].slice(0, 200).map(s => s.slice(0, 100));
+            return json(await dishRecipes(env, ids));
           }
           if (parts[2] === "dish") {
             const id = String(url.searchParams.get("id") || "").toLowerCase().slice(0, 100);

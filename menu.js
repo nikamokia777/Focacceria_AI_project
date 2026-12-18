@@ -425,6 +425,25 @@ export async function buildDish(env, id, from, to, fresh = false) {
   return { ...dish, tree, flat: flatten(tree), sales, recipesError: base.recipesError, costError: costs.error, pricesPending: ids.filter((x) => costs.unit(x) === null && !costs.store.unit[x]).length };
 }
 
+// ── recipe cards (Word download): each dish's own recipe lines, for one portion, from the cached base ──
+// { recipes: [{ id, name, lines: [{ id, name, unit, qty, semi }] } | { id, error }], recipesError }
+export async function dishRecipes(env, ids) {
+  const base = await loadBase(env, false);
+  const recipes = ids.map((id) => {
+    const p = base.products[id];
+    if (!p) return { id, error: "not_found" };
+    const chart = recipeOf(base, id, new Set());
+    return {
+      id, name: p[0],
+      lines: chart ? chart.items.map(([c, q]) => {
+        const cp = base.products[c] || ["?", "", ""];
+        return { id: c, name: cp[0], unit: cp[2], qty: round(q / chart.out, 4), semi: !!recipeOf(base, c, new Set([id])) };
+      }) : [],
+    };
+  });
+  return { recipes, recipesError: base.recipesError || "" };
+}
+
 // ── test mode: ingredients to add to a recipe (read only, nothing goes to Syrve) ──
 // Raw goods and semi-finished products whose name contains `q` (at most 20), with the cost price we
 // already know: Syrve's unit cost from KV, or a semi-finished product's recipe priced from KV.
