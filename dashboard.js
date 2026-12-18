@@ -12,7 +12,7 @@
 import { listOutgoingWaybills } from "./rsge.js";
 import { buildMenu, buildDish, buildMenuMonthly, loadBase, searchProducts, productPrice, dishRecipes } from "./menu.js";
 import { bankConfigured, loadBankSettings, saveBankSettings, loadBankState, syncStep, bumpVersion, loadVersion } from "./bank.js";
-import { syncWaybills } from "./waybills.js";
+import { syncWaybills, waybillGoods } from "./waybills.js";
 import { buildDebts, saveDecision, dropOldDebtsData } from "./debts.js";
 import { similar } from "./names.js";
 import { runProbe, probeWriteoffs } from "./rsprobe.js";
@@ -27,7 +27,7 @@ import { buildSalaries } from "./salaries.js";
 //           shifts: [{ id, emp, day: "YYYY-MM-DD", from: "HH:MM", to: "HH:MM", ot: overtime ₾, note }] } — typed in the Employees tab
 const DATA_KEYS = ["fixed", "variable", "ratings", "tasks", "staff", "delivery", "newdishes", "recipenames"]; // delivery: the apps' commission % (Menu); newdishes: dishes planned in the Menu tab, never sent to Syrve;
 // recipenames: the names typed for the Word recipe cards ({ titles: { dish id: text }, products: { product id: text } })
-const DEBTS_RESULT_KEY = "dash:cache:debts-result7"; // the last Debts answer, kept until the data version changes
+const DEBTS_RESULT_KEY = "dash:cache:debts-result8"; // the last Debts answer, kept until the data version changes
 const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
 
 // ── PDF files ────────────────────────────────────────────────────────────────
@@ -176,6 +176,11 @@ export async function handleDashboard(request, env, path) {
       const body = await request.json().catch(() => ({}));
       const r = await saveDecision(env, body || {});
       return json(r, r.error ? 400 : 200);
+    }
+    // Debts: the products of one waybill (read when the CEO opens it). a = its amount in the list.
+    if (parts[0] === "debts" && parts[1] === "waybill" && request.method === "GET") {
+      const r = await waybillGoods(env, url.searchParams.get("n"), url.searchParams.get("a"));
+      return r ? json(r) : json({ error: "waybill_not_found" }, 404);
     }
     // one-off read-only check of rs.ge / Syrve / Telegram answers (rsprobe.js)
     if (parts[0] === "probe" && parts[1] === "writeoff" && request.method === "GET") return json(await probeWriteoffs(env));

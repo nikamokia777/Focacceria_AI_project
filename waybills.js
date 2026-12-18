@@ -12,13 +12,15 @@
 //       r: { pieceFirstDay: { buyerTin: [name, amount, n] } } } } }
 // rs.ge answers a month of received waybills in one call, but lists our own waybills only 72 hours
 // at a time (error -1064), so returns are read in 3-day pieces.
+//     dash:wbgoods:<number>  one waybill's products, read when it is opened in Debts (waybillGoods)
 // Written only when something changed (KV free plan: ~1,000 writes a day).
 // Work is counted in rs.ge calls: the Debts page spends up to 24 per request (it asks again while
 // something is missing), the cron 6 per run. Missing data first (newest month first), then the
 // current month again (its waybills + its last two return pieces), then an older month in turn,
 // because waybills get confirmed, rejected or cancelled later.
 
-import { listBuyerWaybills, listOutgoingWaybillsStrict, listWaybillTypes, listErrorCodes, normalizeWaybillNumber } from "./rsge.js";
+import { listBuyerWaybills, listOutgoingWaybillsStrict, listWaybillTypes, listErrorCodes, normalizeWaybillNumber, lookupWaybill } from "./rsge.js";
+import { rsUnitLabel } from "./stockrs.js";
 import { loadBankSettings, bumpVersion } from "./bank.js";
 
 const KEY = "dash:rsge:waybills";
@@ -167,6 +169,26 @@ export async function syncWaybills(env, { budget = 24, current = false, rotate =
   const loaded = list.filter(m => !missing(m)).length;
   return { configured: true, from: historyFrom, months: loaded, total: list.length, pending: loaded < list.length && !errors.length,
     error: data.error, returnsKnown: needsReturns() };
+}
+
+// One waybill's products, for the Debts tab: { n, amount, lines: [[name, quantity, unit, price, sum]] },
+// or null when rs.ge has no waybill with exactly this number. Read from rs.ge the first time (3 calls),
+// then kept in KV dash:wbgoods:<number> for 90 days. `amount` is the waybill's amount in the Debts list:
+// when it differs from the kept copy, the seller corrected the waybill, so it is read again.
+const GOODS_PREFIX = "dash:wbgoods:";
+export async function waybillGoods(env, printed, amount) {
+  const number = normalizeWaybillNumber(printed);
+  if (!number) return null;
+  const want = amount == null || amount === "" ? NaN : Number(amount);
+  const kept = await env.STORE.get(GOODS_PREFIX + number, "json");
+  if (kept && !(Math.abs(kept.amount - want) > 0.005)) return kept;
+  if (!rsgeConfigured(env)) throw new Error("rs.ge is not configured");
+  const w = await lookupWaybill(env, number);
+  if (!w || (normalizeWaybillNumber(w.number) || w.number) !== number) return null; // never show another waybill's products
+  const out = { n: number, amount: r2(w.fullAmount),
+    lines: w.goods.map(g => [g.name, g.quantity, g.unitText || rsUnitLabel(g.unitId), g.price, r2(g.amount)]) };
+  if (out.lines.length) await env.STORE.put(GOODS_PREFIX + number, JSON.stringify(out), { expirationTtl: 90 * 86400 });
+  return out;
 }
 
 // Cron: 6 rs.ge calls per run — missing data first, else the current month and an older month in turn

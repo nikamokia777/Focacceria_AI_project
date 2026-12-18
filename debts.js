@@ -265,7 +265,7 @@ export async function buildDebts(env) {
   const openCards = cardOpen.filter(c => !c.auto).sort((a, b) => b.buy.localeCompare(a.buy) || b.amount - a.amount).map(({ cents, auto, ...c }) => {
     const suggest = nearest(wbByCents[cents] || [], c.buy).slice(0, MAX_SUGGEST)
       .map(w => ({ tin: w.tin, name: sup[w.tin].name || w.tin, num: w.num, day: w.day, amount: w.amount, gap: dayGap(w.day, c.buy) }));
-    for (const s of suggest) cardsFor[s.tin] = (cardsFor[s.tin] || 0) + 1;
+    for (const tin of new Set(suggest.map(s => s.tin))) cardsFor[tin] = (cardsFor[tin] || 0) + 1; // payments, not waybills
     const keys = [c.shopKa, c.shop].filter(Boolean).map(nameKey);
     const names = [...sellers].filter(tin => !suggest.some(s => s.tin === tin) && keys.some(k => k && similarKey(k, sellerKeyOf[tin])))
       .slice(0, 3).map(tin => ({ tin, name: sup[tin].name || tin }));
