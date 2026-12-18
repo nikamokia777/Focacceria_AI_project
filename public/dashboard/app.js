@@ -91,6 +91,7 @@ const T = {
     recipes_err: "Syrve-დან რეცეპტები ვერ წამოვიდა", cost_err: "ინგრედიენტების ფასები ვერ წამოვიდა", no_dishes: "კერძები არ მოიძებნა",
     flat_note: "ყველაფერი დაყვანილია ნედლეულამდე და შეჯამებულია. ყველაზე ძვირი ინგრედიენტი ზემოთაა.", tm_mode: "🧪 სატესტო რეჟიმი", tm_off: "🧪 ტესტის გამორთვა", tm_tag: "ტესტი", tm_note: "სატესტო რეჟიმი: შეცვალეთ რაოდენობა, ფასი ან ინგრედიენტები და ნახეთ, რა მოხდება. Syrve-ში არაფერი იგზავნება და არსად ინახება — ღილაკის ხელახლა დაჭერით ყველაფერი ქრება.", tm_tree_note: "ნახევარფაბრიკატის რაოდენობის შეცვლა მის ინგრედიენტებსაც პროპორციულად ცვლის. ✕ — ამოღება, ↺ — დაბრუნება.", tm_was: "იყო", tm_same: "უცვლელი", tm_pp: "პ.პ.", tm_added: "დამატებული", tm_remove: "ამოღება", tm_restore: "დაბრუნება", tm_search: "+ ინგრედიენტის დამატება: მოძებნეთ Syrve-ში", tm_none: "ვერაფერი მოიძებნა", tm_noprice: "ფასი?", tm_dlprice: "ფასი აპში",
     nd_new: "ახალი კერძი", nd_edit: "ახალი კერძი — რედაქტირება", nd_tag: "ახალი", nd_s_name: "სახელი", nd_s_group: "კატეგორია", nd_s_items: "ინგრედიენტები", nd_s_price: "ფასი", nd_name: "კერძის სახელი", nd_name_req: "ჩაწერეთ სახელი", nd_name_dup: "ამ სახელით კერძი Syrve-ში უკვე არის", nd_group_req: "აირჩიეთ კატეგორია", nd_next: "შემდეგი", nd_back: "უკან", nd_to_price: "ფასზე გადასვლა", nd_add: "ინგრედიენტის დამატება", nd_items_empty: "ჯერ ინგრედიენტი არ არის", nd_items_req: "დაამატეთ მინიმუმ ერთი ინგრედიენტი", nd_qty_req: "ჩაწერეთ რაოდენობა", nd_price_req: "ჩაწერეთ ფასი: {name}", nd_save_item: "შენახვა", nd_cancel: "გაუქმება", nd_search: "მოძებნეთ პროდუქტი Syrve-ის ბაზაში", nd_min: "მინიმალური ფასი (მოგება 0)", nd_suggest: "რეკომენდებული (მარჟა {m}%)", nd_use: "ამ ფასის აღება", nd_loss: "ამ ფასზე კერძი ზარალშია", nd_price_bad: "ჩაწერეთ ფასი", nd_save: "კერძის შენახვა", nd_delete: "კერძის წაშლა", nd_close: "დახურვა", nd_note: "ინახება მხოლოდ დეშბორდში — Syrve-ში არაფერი იგზავნება, ნამდვილი კერძი Syrve-ში ხელით უნდა დაემატოს. ინგრედიენტის ფასი დამატების დღისაა.", nd_dl_hint: "ცარიელი = ფასი + 4 ₾", nd_one: "1 ერთეულზე",
+    rc_one: "Word-ში ჩამოტვირთვა", rc_sel: "მონიშნულის ჩამოტვირთვა", rc_all: "ყველას ჩამოტვირთვა", rc_tick_first: "ჯერ მონიშნეთ კერძები", rc_tick: "მონიშვნა", rc_tick_all: "ყველას მონიშვნა", rc_title: "რეცეპტები Word-ში", rc_n: "{n} რეცეპტი", rc_download: "Word-ის ჩამოტვირთვა", rc_note: "სათაური და ინგრედიენტის სახელი შეგიძლიათ შეცვალოთ. ინგრედიენტის ახალი სახელი ყველა ბარათზე გამოჩნდება და დაიმახსოვრება; ცარიელი ველი = სახელი Syrve-დან. შეფუთვა ფაილში არ ჩაიწერება.", rc_skipped: "რეცეპტი არ აქვს — ფაილში არ ჩაიწერება", rc_done: "ჩამოტვირთულია: {n} რეცეპტი", rc_none: "არცერთ ამ კერძს რეცეპტი არ აქვს", rc_file: "რეცეპტები",
     semi_open_all: "ყველას გახსნა", semi_close_all: "ყველას დახურვა", tree_note: "▸ / ▾ — ნახევარფაბრიკატის გახსნა / დახურვა. ფასები: Syrve-ს თვითღირებულება.",
     rent: "ქირა", utilities: "კომუნალური", internet: "ინტერნეტი", salaries: "ხელფასები",
     program: "პროგრამის მომსახურება", cleaning: "დასუფთავება", outsourcing: "აუთსორსინგი",
@@ -370,6 +371,7 @@ const T = {
     recipes_err: "Could not read recipes from Syrve", cost_err: "Could not read ingredient prices", no_dishes: "No dishes found",
     flat_note: "Everything reduced to raw ingredients and summed. The most expensive ingredient is on top.", tm_mode: "🧪 Test mode", tm_off: "🧪 Leave test mode", tm_tag: "test", tm_note: "Test mode: change amounts, prices or ingredients and see what happens. Nothing is sent to Syrve or saved — press the button again and every change is gone.", tm_tree_note: "Changing a semi-finished product's amount changes its ingredients in proportion. ✕ — remove, ↺ — restore.", tm_was: "was", tm_same: "unchanged", tm_pp: "pp", tm_added: "added", tm_remove: "Remove", tm_restore: "Restore", tm_search: "+ Add an ingredient: search Syrve", tm_none: "Nothing found", tm_noprice: "price?", tm_dlprice: "price in the app",
     nd_new: "New dish", nd_edit: "New dish — edit", nd_tag: "new", nd_s_name: "Name", nd_s_group: "Category", nd_s_items: "Ingredients", nd_s_price: "Price", nd_name: "Dish name", nd_name_req: "Enter a name", nd_name_dup: "A dish with this name is already in Syrve", nd_group_req: "Choose a category", nd_next: "Next", nd_back: "Back", nd_to_price: "Go to price", nd_add: "Add ingredient", nd_items_empty: "No ingredients yet", nd_items_req: "Add at least one ingredient", nd_qty_req: "Enter an amount", nd_price_req: "Enter a price for {name}", nd_save_item: "Save", nd_cancel: "Cancel", nd_search: "Search a product in the Syrve base", nd_min: "Lowest price (profit 0)", nd_suggest: "Suggested ({m}% margin)", nd_use: "Use this price", nd_loss: "At this price the dish loses money", nd_price_bad: "Enter a price", nd_save: "Save dish", nd_delete: "Delete dish", nd_close: "Close", nd_note: "Kept in the Dashboard only — nothing is sent to Syrve; add the real dish in Syrve by hand. Ingredient prices are as of the day they were added.", nd_dl_hint: "empty = price + 4 ₾", nd_one: "for 1 unit",
+    rc_one: "Download as Word", rc_sel: "Download selected", rc_all: "Download all", rc_tick_first: "Tick some dishes first", rc_tick: "Tick", rc_tick_all: "Tick all", rc_title: "Recipes as Word", rc_n: "{n} recipes", rc_download: "Download Word file", rc_note: "You can change the title and any ingredient name. A new ingredient name shows on every card and is remembered; an empty field = the name from Syrve. Packaging is left out of the file.", rc_skipped: "No recipe — left out of the file", rc_done: "Downloaded: {n} recipes", rc_none: "None of these dishes has a recipe", rc_file: "recipes",
     semi_open_all: "Open all", semi_close_all: "Close all", tree_note: "▸ / ▾ — open / close a semi-finished product. Prices: Syrve cost price.",
     rent: "Rent", utilities: "Utilities", internet: "Internet", salaries: "Salaries",
     program: "Program service", cleaning: "Cleaning", outsourcing: "Outsourcing",
@@ -673,6 +675,7 @@ const DEFAULTS = {
   staff: () => ({ employees: [], shifts: [] }),
   delivery: () => ({ wolt: "", glovo: "", bolt: "" }),
   newdishes: () => ({ dishes: [] }),
+  recipenames: () => ({ titles: {}, products: {} }),
 };
 
 async function loadData(key) {
@@ -2012,6 +2015,187 @@ function dlApps(d, comm, range) {
   }).join("")}</div>`;
 }
 
+// ====================== recipe cards: Word download ======================
+// The owner's card format („ფოკაჩა სენდვიჩის რეცეპტი.docx"): A4 landscape, four cards a page (2 × 2),
+// a dark title bar, rows in two light shades, ingredient | amount, all bold and centred. The cards take the
+// file's four colours in turn: green, orange, brown, navy.
+// RC-CORE start (tests/test-rcdocx.mjs runs this part in Node)
+const RC_PACKAGING = /ჩანთ|ფურცელ|ფურცლ|სტიკერ|ყუთ|ჭიქ|თავსახურ|ჩხირ|ხელსახოც|სალფეთ|კონტეინერ|საწრუპ|შეფუთვ|პაკეტ|ფოლგ|ჩანგალ|კოვზ/i;
+// Syrve's names without „ნ/ფ", „*", „ნეტტო", „ნახევარფაბრიკატი"
+const rcClean = s => String(s || "").replace(/ნ\s*[\/\\]\s*ფ\.?/g, " ").replace(/\*/g, " ").replace(/ნეტტო|ნახევარფაბრიკატი/g, " ")
+  .replace(/\s+/g, " ").replace(/^[\s.,;:\-–]+|[\s.,;:\-–/]+$/g, "").trim();
+// capitals for Latin letters only (upper-casing Georgian would turn it into Mtavruli)
+const rcUpper = s => String(s).replace(/[a-z]+/g, m => m.toUpperCase());
+const RC_FRAC = [[0.125, "1/8"], [0.25, "1/4"], [1 / 3, "1/3"], [0.5, "1/2"], [2 / 3, "2/3"], [0.75, "3/4"]];
+// one portion's amount as on the card: kg → g, l → ml, pieces as fractions (0.25 шт → 1/4)
+function rcAmount(qty, unit) {
+  const u = String(unit || "").toLowerCase().trim(), q = n(qty), f1 = v => String(Math.round(v * 10) / 10);
+  if (/^(кг|kg|კგ)$/.test(u)) return f1(q * 1000) + " g";
+  if (/^(л|l|ლ|lt)$/.test(u)) return f1(q * 1000) + " ml";
+  if (/^(г|гр|g|გ|გრ)$/.test(u)) return f1(q) + " g";
+  if (/^(мл|ml|მლ)$/.test(u)) return f1(q) + " ml";
+  if (/^(шт|ც|pc|pcs|порц)/.test(u)) {
+    const w = Math.floor(q + 1e-9), fr = RC_FRAC.find(([v]) => Math.abs(v - (q - w)) < 0.01);
+    if (fr) return w ? `${w} ${fr[1]}` : fr[1];
+    return Math.abs(q - w) < 1e-9 ? `${w} ც` : f1(q) + " ც";
+  }
+  return `${f1(q)} ${unit || ""}`.trim();
+}
+// recipes { id: { name, lines: [{ id, name, unit, qty }] } } + typed names → the cards in `ids` order
+function rcCards(ids, recipes, names, dishNames = {}) {
+  const titles = names.titles || {}, prods = names.products || {}, cards = [], skipped = [];
+  for (const id of ids) {
+    const r = recipes[id], dish = dishNames[id] || (r && r.name) || id;
+    const lines = (r && r.lines ? r.lines : []).filter(l => !RC_PACKAGING.test(l.name))
+      .map(l => ({ pid: l.id, auto: rcClean(l.name) || l.name, text: prods[l.id] || rcClean(l.name) || l.name, amount: rcAmount(l.qty, l.unit) }));
+    if (!lines.length) { skipped.push(dish.trim()); continue; }
+    const auto = rcUpper(rcClean(dish) || dish.trim());
+    cards.push({ id, auto, title: titles[id] || auto, lines });
+  }
+  return { cards, skipped };
+}
+// [title bar and border, row shade 1, row shade 2, amount colour]
+const RC_COLORS = [["2D6A4F", "D8F3DC", "B7E4C7", "52B788"], ["D4521A", "F0D9B0", "F5E6C8", "D4521A"],
+  ["7B3F00", "F0C9A8", "FAE5D3", "A04000"], ["1A3A5C", "D6E4F0", "AED6F1", "2471A3"]];
+const rcX = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const RC_W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+function rcRun(text, color, sz) {
+  return `<w:r><w:rPr><w:rFonts w:ascii="Arial" w:eastAsia="Arial" w:hAnsi="Sylfaen" w:cs="Sylfaen"/><w:b/><w:bCs/><w:color w:val="${color}"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr><w:t xml:space="preserve">${rcX(text)}</w:t></w:r>`;
+}
+function rcCell(w, fill, mar, run, span) {
+  return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${span ? `<w:gridSpan w:val="${span}"/>` : ""}<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>` +
+    `<w:tcMar><w:top w:w="${mar}" w:type="dxa"/><w:left w:w="95" w:type="dxa"/><w:bottom w:w="${mar}" w:type="dxa"/><w:right w:w="95" w:type="dxa"/></w:tcMar></w:tcPr>` +
+    `<w:p><w:pPr><w:spacing w:line="240" w:lineRule="auto"/><w:jc w:val="center"/><w:rPr><w:b/><w:bCs/></w:rPr></w:pPr>${run}</w:p></w:tc>`;
+}
+// one card (the i-th: its colours); up to 8 lines it is exactly the file's card (that is what fits a quarter page, checked in Word).
+// A longer recipe gets lower rows and smaller text, and its row of the grid may grow (see rcDocumentXml): nothing is cut off.
+function rcCardXml(c, i = 0) {
+  const [dark, shade1, shade2, amountColor] = RC_COLORS[i % RC_COLORS.length];
+  const k = c.lines.length, fit = k <= 8;
+  const rowH = fit ? 532 : 380, sz = fit ? 25 : k <= 12 ? 22 : 19;
+  const border = s => `<w:${s} w:val="single" w:sz="6" w:space="0" w:color="${dark}"/>`;
+  return `<w:tbl><w:tblPr><w:tblW w:w="8001" w:type="dxa"/><w:jc w:val="center"/><w:tblBorders>${["top", "left", "bottom", "right", "insideH", "insideV"].map(border).join("")}</w:tblBorders>` +
+    `<w:tblLayout w:type="fixed"/><w:tblLook w:val="04A0" w:firstRow="1" w:lastRow="0" w:firstColumn="1" w:lastColumn="0" w:noHBand="0" w:noVBand="1"/></w:tblPr>` +
+    `<w:tblGrid><w:gridCol w:w="5981"/><w:gridCol w:w="2020"/></w:tblGrid>` +
+    `<w:tr><w:trPr><w:trHeight w:val="449"/><w:jc w:val="center"/></w:trPr>${rcCell(8001, dark, 95, rcRun(c.title, "FFFFFF", 26), 2)}</w:tr>` +
+    c.lines.map((l, r) => {
+      const fill = r % 2 ? shade2 : shade1;
+      return `<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="${rowH}"/><w:jc w:val="center"/></w:trPr>` +
+        rcCell(5981, fill, 35, rcRun(l.text, "202020", sz)) + rcCell(2020, fill, 35, rcRun(l.amount, amountColor, sz)) + "</w:tr>";
+    }).join("") + "</w:tbl>";
+}
+function rcDocumentXml(cards) {
+  const none = s => `<w:${s} w:val="single" w:sz="0" w:space="0" w:color="FFFFFF"/>`;
+  const cell = (c, i) => `<w:tc><w:tcPr><w:tcW w:w="8079" w:type="dxa"/><w:tcMar><w:top w:w="0" w:type="dxa"/><w:left w:w="45" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="45" w:type="dxa"/></w:tcMar></w:tcPr>` +
+    `<w:p><w:pPr><w:rPr><w:b/><w:bCs/></w:rPr></w:pPr></w:p>${c ? rcCardXml(c, i) + "<w:p><w:pPr><w:rPr><w:b/><w:bCs/></w:rPr></w:pPr></w:p>" : ""}</w:tc>`;
+  let rows = "";
+  for (let i = 0; i < cards.length; i += 2) {
+    const tall = cards.slice(i, i + 2).some(c => c.lines.length > 8); // a long recipe: the row grows instead of cutting it
+    rows += `<w:tr><w:trPr><w:cantSplit/><w:trHeight w:hRule="${tall ? "atLeast" : "exact"}" w:val="5471"/><w:jc w:val="center"/></w:trPr>${cell(cards[i], i)}${cell(cards[i + 1], i + 1)}</w:tr>`;
+  }
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document xmlns:w="${RC_W}"><w:body>` +
+    `<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:jc w:val="center"/><w:tblBorders>${["top", "left", "bottom", "right", "insideH", "insideV"].map(none).join("")}</w:tblBorders>` +
+    `<w:tblLayout w:type="fixed"/><w:tblLook w:val="04A0" w:firstRow="1" w:lastRow="0" w:firstColumn="1" w:lastColumn="0" w:noHBand="0" w:noVBand="1"/></w:tblPr>` +
+    `<w:tblGrid><w:gridCol w:w="8079"/><w:gridCol w:w="8079"/></w:tblGrid>${rows}</w:tbl>` +
+    // a tiny last paragraph, so a full page doesn't push an empty one after it
+    `<w:p><w:pPr><w:spacing w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>` +
+    `<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="283" w:right="340" w:bottom="283" w:left="340" w:header="113" w:footer="113" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+}
+// the .docx parts (a ZIP of XML files)
+function rcDocxEntries(cards) {
+  const te = new TextEncoder(), x = s => te.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n` + s);
+  const R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  return [
+    { name: "[Content_Types].xml", bytes: x(`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`) },
+    { name: "_rels/.rels", bytes: x(`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="word/document.xml"/></Relationships>`) },
+    { name: "word/_rels/document.xml.rels", bytes: x(`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/styles" Target="styles.xml"/></Relationships>`) },
+    { name: "word/styles.xml", bytes: x(`<w:styles xmlns:w="${RC_W}"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:eastAsia="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-US"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="200" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>` +
+      `<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="0" w:line="20" w:lineRule="exact"/></w:pPr><w:rPr><w:rFonts w:ascii="Arial" w:eastAsia="Arial" w:hAnsi="Arial"/><w:sz w:val="2"/></w:rPr></w:style>` +
+      `<w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>`) },
+    { name: "word/document.xml", bytes: te.encode(rcDocumentXml(cards)) },
+  ];
+}
+// RC-CORE end
+function rcDownload(cards) {
+  const blob = new Blob([makeZip(rcDocxEntries(cards))], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+  const safe = s => s.replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80) || "recipe";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = cards.length === 1 ? `${safe(cards[0].title)}.docx` : `${t("rc_file")} ${todayISO()}.docx`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60e3);
+  toast(t("rc_done").replace("{n}", cards.length));
+}
+// the dishes' recipes: Syrve's from the server (60 at a time), the Dashboard's new dishes from their own lines
+async function rcLoad(R) {
+  const out = {}, syrveIds = R.ids.filter(id => !id.startsWith("nd_"));
+  for (let i = 0; i < syrveIds.length; i += 60) {
+    const r = await api(`/syrve/menu/recipes?ids=${syrveIds.slice(i, i + 60).map(encodeURIComponent).join(",")}`);
+    for (const x of r.recipes) out[x.id] = x;
+    if (r.recipesError) R.recipesError = r.recipesError;
+  }
+  const nd = (S.data.newdishes && S.data.newdishes.dishes) || [];
+  for (const id of R.ids) {
+    const x = id.startsWith("nd_") && nd.find(d => d.id === id);
+    if (x) out[id] = { id, name: x.name, lines: x.items.map(i => ({ id: i.id, name: i.name, unit: i.unit, qty: i.q })) };
+  }
+  const names = await loadData("recipenames").catch(() => DEFAULTS.recipenames());
+  if (!names.titles) names.titles = {};
+  if (!names.products) names.products = {};
+  S.data.recipenames = names;
+  R.names = names;
+  R.recipes = out;
+}
+// the preview: the cards as they will be in the file, title and ingredient names editable
+function rcDraw(view) {
+  const R = S.menu.rc, box = $("#rcPanel", view);
+  if (!R || !box) return;
+  const head = `<div class="nd-head"><h3>${esc(t("rc_title"))} — ${esc(t("rc_n").replace("{n}", R.ids.length))}</h3><button type="button" class="icon-btn" data-rcclose title="${esc(t("nd_close"))}" aria-label="${esc(t("nd_close"))}">✕</button></div>`;
+  const wire = () => $("[data-rcclose]", box).addEventListener("click", () => { S.menu.rc = null; box.closest(".panel").remove(); });
+  if (!R.recipes) {
+    box.innerHTML = head + (R.error ? `<div class="notice bad">${esc(R.error)}</div>` : `<div class="loading">${esc(t("loading"))}</div>`);
+    wire();
+    if (!R.loading && !R.error) {
+      R.loading = true;
+      rcLoad(R).catch(e => { R.error = e.message; }).finally(() => { R.loading = false; if (S.menu.rc === R) rcDraw(view); });
+    }
+    return;
+  }
+  const { cards, skipped } = rcCards(R.ids, R.recipes, R.names, R.dishNames);
+  const N = R.names;
+  box.innerHTML = head + `
+    ${R.recipesError ? `<div class="notice bad">${esc(t("recipes_err"))}: ${esc(R.recipesError)}</div>` : ""}
+    <div class="rc-top"><span class="muted small">${esc(t("rc_note"))}</span>
+      ${cards.length ? `<button type="button" class="btn primary" data-rcgo>⬇ ${esc(t("rc_download"))} (${cards.length})</button>` : ""}</div>
+    ${skipped.length ? `<div class="muted small rc-skip">${esc(t("rc_skipped"))}: ${skipped.map(esc).join(", ")}</div>` : ""}
+    ${cards.length ? `<div class="rc-grid">${cards.map((c, ci) => `<table class="rc-card p${ci % 4}"><tr class="h"><td colspan="2"><input class="rc-in ${N.titles[c.id] ? "chg" : ""}" data-rt="${esc(c.id)}" value="${esc(c.title)}" placeholder="${esc(c.auto)}" maxlength="80" aria-label="${esc(c.auto)}"></td></tr>
+      ${c.lines.map((l, i) => `<tr class="${i % 2 ? "b2" : "b1"}"><td><input class="rc-in ${N.products[l.pid] ? "chg" : ""}" data-rp="${esc(l.pid)}" value="${esc(l.text)}" placeholder="${esc(l.auto)}" maxlength="80" aria-label="${esc(l.auto)}"></td><td class="a">${esc(l.amount)}</td></tr>`).join("")}</table>`).join("")}</div>`
+      : `<div class="empty">${esc(t("rc_none"))}</div>`}`;
+  wire();
+  // typing changes every card with the same ingredient at once; leaving the field saves (empty = the name from Syrve)
+  box.oninput = e => {
+    const el = e.target;
+    if (el.dataset.rt) N.titles[el.dataset.rt] = el.value;
+    else if (el.dataset.rp) {
+      N.products[el.dataset.rp] = el.value;
+      $$(`[data-rp="${CSS.escape(el.dataset.rp)}"]`, box).forEach(o => { if (o !== el) o.value = el.value; });
+    }
+  };
+  box.onchange = e => {
+    const el = e.target, map = el.dataset.rt ? N.titles : el.dataset.rp ? N.products : null, key = el.dataset.rt || el.dataset.rp;
+    if (!map) return;
+    const v = el.value.trim();
+    if (!v || v === el.placeholder) delete map[key]; else map[key] = v;
+    const sel = el.dataset.rt ? `[data-rt="${CSS.escape(key)}"]` : `[data-rp="${CSS.escape(key)}"]`;
+    $$(sel, box).forEach(o => { o.value = map[key] || o.placeholder; o.classList.toggle("chg", !!map[key]); });
+    saveData("recipenames");
+  };
+  $("[data-rcgo]", box)?.addEventListener("click", () => {
+    const { cards: now } = rcCards(R.ids, R.recipes, N, R.dishNames);
+    if (now.length) rcDownload(now);
+  });
+}
+
 // ── New dishes: planned in the Menu tab from Syrve's products, kept in the Dashboard only (data "newdishes"),
 // never sent to Syrve. { dishes: [{ id, name, group, items: [{ id, name, unit, q, u }], price, dl, at }] }
 // Price, cost, margin and food cost are worked out like Syrve's dishes (margin on the price without VAT).
@@ -2031,9 +2215,12 @@ function ndRow(x) {
   const cost = ndCost(x), price = ndPrice(x), e = ndEcon(price, cost);
   return { id: x.id, nd: true, name: x.name, group: x.group, price, dl: ndDl(x), cost, margin: e.margin, foodCostPct: e.food, sold: 0, revenue: 0, rank: null };
 }
+// the Menu table's tick box and Word button for one dish
+const rcTick = id => `<label class="rc-chk" title="${esc(t("rc_tick"))}"><input type="checkbox" data-rsel="${esc(id)}" ${S.menu.sel && S.menu.sel.has(id) ? "checked" : ""} aria-label="${esc(t("rc_tick"))}"></label>`;
+const rcBtn = id => ` <button type="button" class="rc-dl" data-rdl="${esc(id)}" title="${esc(t("rc_one"))}" aria-label="${esc(t("rc_one"))}">⬇ W</button>`;
 const ndRowHtml = d => `<tr class="nd-row ${S.menu.nd && S.menu.nd.id === d.id ? "open" : ""}" data-nd="${esc(d.id)}">
-  <td class="r num muted"></td>
-  <td><b>${esc(d.name)}</b> <span class="pill nd-pill">${esc(t("nd_tag"))}</span>${d.group ? ` <span class="tag">${esc(d.group)}</span>` : ""}</td>
+  <td class="r num muted nowrap">${rcTick(d.id)}</td>
+  <td><b>${esc(d.name)}</b> <span class="pill nd-pill">${esc(t("nd_tag"))}</span>${d.group ? ` <span class="tag">${esc(d.group)}</span>` : ""}${rcBtn(d.id)}</td>
   <td class="r num muted">—</td><td class="r num muted">—</td>
   <td class="r num">${m2(d.price)}</td><td class="r num nowrap">${d.dl > 0 ? `<span class="dl-txt">${m2(d.dl)}</span>` : "—"}</td>
   <td class="r num">${costCellHtml(d)}</td><td class="r">${marginCellHtml(d)}</td><td class="r num">${foodCellHtml(d)}</td></tr>`;
@@ -2242,6 +2429,7 @@ async function renderMenu(view, demo, fresh = false) {
   const r = await loadSyrve("menu", q, fresh);
   const M = S.menu || (S.menu = { q: "", group: "", sort: "sold", soldOnly: false, open: null, view: "tree", opened: new Set() });
   if (!M.dl) M.dl = new Set(); // dishes whose delivery prices are open
+  if (!M.sel) M.sel = new Set(); // dishes ticked for the Word recipe file
   const comm = await loadData("delivery").catch(() => DEFAULTS.delivery());
   const newDishes = ((await loadData("newdishes").catch(() => DEFAULTS.newdishes())).dishes || []).map(ndRow);
 
@@ -2250,6 +2438,7 @@ async function renderMenu(view, demo, fresh = false) {
   const list = [...newDishes, ...r.dishes]
     .filter(d => (!query || d.name.toLowerCase().includes(query)) && (!M.group || d.group === M.group) && (!M.soldOnly || d.sold > 0))
     .sort(M.sort === "revenue" ? (a, b) => b.revenue - a.revenue : M.sort === "margin" ? (a, b) => (b.margin ?? -1e9) - (a.margin ?? -1e9) : () => 0);
+  const withRecipe = list.filter(d => d.nd || d.hasRecipe); // what "download all" puts in the Word file
   // the boxes (and the monthly diagram) follow the category, not the search
   const inGroup = r.dishes.filter(d => !M.group || d.group === M.group);
   const sold = inGroup.reduce((a, d) => a + d.sold, 0), revenue = inGroup.reduce((a, d) => a + d.revenue, 0);
@@ -2275,6 +2464,7 @@ async function renderMenu(view, demo, fresh = false) {
     </div>
     ${M.chart ? `<div class="panel" id="menuMonthly"><div class="loading">${esc(t("loading"))}</div></div>` : ""}
     ${M.nd ? `<div class="panel nd-panel" id="ndPanel"></div>` : ""}
+    ${M.rc ? `<div class="panel nd-panel"><div id="rcPanel"></div></div>` : ""}
     <div class="panel"><div class="form-row menu-filters">
       <input type="text" id="menuSearch" placeholder="${esc(t("search"))}…" value="${esc(M.q)}">
       <select id="menuGroup"><option value="">${esc(t("all_groups"))}</option>${groups.map(g => `<option ${g === M.group ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>
@@ -2283,12 +2473,14 @@ async function renderMenu(view, demo, fresh = false) {
       <span class="dl-comm" title="${esc(t("comm_hint"))}">${esc(t("commission"))}:
         ${DL_APPS.map(([k, label]) => `<label>${label} <input type="number" min="0" max="100" step="0.1" data-comm="${k}" value="${esc(String(comm[k] ?? ""))}">%</label>`).join("")}</span>
     </div>
+    <div class="rc-bar"><button type="button" class="btn small" id="rcSel">⬇ Word — ${esc(t("rc_sel"))} (<span id="rcSelN">${M.sel.size}</span>)</button>
+      <button type="button" class="btn small" id="rcAllBtn">⬇ Word — ${esc(t("rc_all"))} (${withRecipe.length})</button></div>
     ${r.deliveryError ? `<div class="notice bad">${esc(t("delivery_err"))}: ${esc(r.deliveryError)}</div>` : ""}
     <div class="table-wrap"><table class="menu-table">
-      <thead><tr><th class="r">#</th><th>${esc(t("dish"))}</th><th class="r">${esc(t("sold"))}</th><th class="r">${esc(t("revenue"))}</th><th class="r">${esc(t("price"))}</th><th class="r" title="${esc(t("delivery_hint"))}">${esc(t("delivery"))}</th><th class="r">${esc(t("cost_short"))}</th><th class="r">${esc(t("margin"))}</th><th class="r" title="${esc(t("food_cost_vat"))}">${esc(t("food_cost_pct"))}</th></tr></thead>
+      <thead><tr><th class="r nowrap"><label class="rc-chk" title="${esc(t("rc_tick_all"))}"><input type="checkbox" id="rcAll" ${withRecipe.length && withRecipe.every(d => M.sel.has(d.id)) ? "checked" : ""} aria-label="${esc(t("rc_tick_all"))}"></label>#</th><th>${esc(t("dish"))}</th><th class="r">${esc(t("sold"))}</th><th class="r">${esc(t("revenue"))}</th><th class="r">${esc(t("price"))}</th><th class="r" title="${esc(t("delivery_hint"))}">${esc(t("delivery"))}</th><th class="r">${esc(t("cost_short"))}</th><th class="r">${esc(t("margin"))}</th><th class="r" title="${esc(t("food_cost_vat"))}">${esc(t("food_cost_pct"))}</th></tr></thead>
       <tbody>${list.length ? list.map(testRow).map(d => d.nd ? ndRowHtml(d) : `<tr class="dish-row ${M.open === d.id ? "open" : ""}" data-id="${esc(d.id)}">
-        <td class="r num muted">${d.rank ?? ""}</td>
-        <td><b>${esc(d.name)}</b>${testPill(d)}${d.group ? ` <span class="tag">${esc(d.group)}</span>` : ""}${!d.hasRecipe && d.type === "DISH" ? ` <span class="pill warn">${esc(t("no_recipe"))}</span>` : ""}</td>
+        <td class="r num muted nowrap">${d.hasRecipe ? rcTick(d.id) : ""}${d.rank ?? ""}</td>
+        <td><b>${esc(d.name)}</b>${testPill(d)}${d.group ? ` <span class="tag">${esc(d.group)}</span>` : ""}${!d.hasRecipe && d.type === "DISH" ? ` <span class="pill warn">${esc(t("no_recipe"))}</span>` : ""}${d.hasRecipe ? rcBtn(d.id) : ""}</td>
         <td class="r num"><b>${qtyFmt(d.sold)}</b></td><td class="r num">${money(d.revenue)}</td>
         <td class="r num">${d.price ? m2(d.price) : "—"}</td><td class="r num nowrap">${dlCell(d, M.dl.has(d.id))}</td><td class="r num">${costCellHtml(d)}</td>
         <td class="r">${marginCellHtml(d)}</td>
@@ -2334,11 +2526,33 @@ async function renderMenu(view, demo, fresh = false) {
     if (x) ndOpen(x);
   }));
   if (M.nd) ndDraw(view, { groups, names: new Set(r.dishes.map(d => d.name.trim().toLowerCase())), rerender });
+  // Word recipe cards: one dish, the ticked ones or all the list shows
+  const rcOpen = ids => {
+    if (!ids.length) return toast(t("rc_tick_first"));
+    M.rc = { ids, dishNames: Object.fromEntries(list.map(d => [d.id, d.name])), recipes: null };
+    rerender().then(() => $("#rcPanel")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
+  $$(".rc-chk", view).forEach(l => l.addEventListener("click", e => e.stopPropagation())); // ticking doesn't open the dish
+  $$("[data-rsel]", view).forEach(c => c.addEventListener("change", () => {
+    if (c.checked) M.sel.add(c.dataset.rsel); else M.sel.delete(c.dataset.rsel);
+    $("#rcSelN", view).textContent = M.sel.size;
+    $("#rcAll", view).checked = withRecipe.length > 0 && withRecipe.every(d => M.sel.has(d.id));
+  }));
+  $("#rcAll", view).addEventListener("change", e => {
+    withRecipe.forEach(d => { if (e.target.checked) M.sel.add(d.id); else M.sel.delete(d.id); });
+    $$("[data-rsel]", view).forEach(c => { c.checked = M.sel.has(c.dataset.rsel); });
+    $("#rcSelN", view).textContent = M.sel.size;
+  });
+  $$("[data-rdl]", view).forEach(b => b.addEventListener("click", e => { e.stopPropagation(); rcOpen([b.dataset.rdl]); }));
+  // ticked dishes in the table's order (ticked ones a filter hides are kept)
+  $("#rcSel", view).addEventListener("click", () => rcOpen([...list.map(d => d.id).filter(id => M.sel.has(id)), ...[...M.sel].filter(id => !list.some(d => d.id === id))]));
+  $("#rcAllBtn", view).addEventListener("click", () => rcOpen(withRecipe.map(d => d.id)));
+  if (M.rc) rcDraw(view);
   if (M.chart) renderMenuMonthly(view, fresh);
   if (M.open) renderDishDetail(view, M.open, range, fresh);
   // Syrve's cost prices arrive a batch per request: ask again until all are in (or 20 tries)
   clearTimeout(S.menuRetry);
-  if (r.pricesPending && !M.test && !M.nd && (S.menuTries = (S.menuTries || 0) + 1) <= 20) { // not while a test is being typed
+  if (r.pricesPending && !M.test && !M.nd && !M.rc && (S.menuTries = (S.menuTries || 0) + 1) <= 20) { // not while a test is being typed
     S.menuRetry = setTimeout(() => { if (S.tab === "menu") { delete S.syrve["menu" + q]; renderMenu(view, demo).catch(() => {}); } }, 3000);
   } else if (!r.pricesPending) S.menuTries = 0;
 }
@@ -4127,6 +4341,13 @@ function demoApi(path, opts) {
       ] },
     };
     return { value: samples[key] };
+  }
+  if (path.startsWith("/syrve/menu/recipes")) {
+    const ids = (new URLSearchParams(path.split("?")[1] || "").get("ids") || "").split(",").filter(Boolean);
+    const L = [["ფოკაჩა ნ/ფ", 0.25, "шт"], ["ნ/ ფ მორტადელა", 0.06, "кг"], ["სტრაჩატელა *", 0.04, "кг"], ["ნ/ფ ფისტა", 0.005, "кг"], ["ნ/ფ ბაზილიკი ნეტტო", 0.002, "кг"],
+      ["მწვანე პესტოს სოუსი ნ/ფ", 0.01, "кг"], ["ზეითუნის ზეთი", 0.008, "л"], ["ქაღალდის ჩანთა / FOCACCERIA 26სმ", 0.5, "шт"], ["კრაფტის ფურცლები / Focacceria 600x400", 1, "шт"]];
+    return { recipes: ids.map((id, i) => ({ id, name: "", lines: (id === "d4" ? [] : [L[0], ...L.slice(1 + (i % 3), 4 + (i % 3)), L[6], L[7], L[8]])
+      .map(([name, qty, unit]) => ({ id: "p_" + name, name, qty, unit, semi: /ნ\s*\/\s*ფ/.test(name) })) })), recipesError: "" };
   }
   if (path.startsWith("/syrve/menu/products")) {
     const q = (new URLSearchParams(path.split("?")[1] || "").get("q") || "").toLowerCase();

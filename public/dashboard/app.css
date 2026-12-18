@@ -429,6 +429,32 @@ table.rcp tr.semi td { background: #fbfaf6; font-weight: 600; }
 table.rcp tr.semi { cursor: pointer; }
 table.rcp tr.semi:hover td { background: #f3f0e6; }
 .rcp-tools { display: flex; justify-content: flex-end; padding: 8px 16px 4px; }
+/* Menu: Word recipe cards */
+.rc-chk { display: inline-flex; align-items: center; margin-right: 6px; cursor: pointer; vertical-align: middle; }
+.rc-chk input { margin: 0; width: 15px; height: 15px; cursor: pointer; }
+.rc-dl { font: inherit; font-size: 11px; font-weight: 600; padding: 1px 6px; margin-left: 6px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink-2); border-radius: 6px; cursor: pointer; vertical-align: middle; }
+.rc-dl:hover { border-color: #2D6A4F; color: #2D6A4F; }
+.rc-bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 10px; }
+.rc-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 6px 0 8px; }
+.rc-top .muted { max-width: 760px; }
+.rc-skip { margin-bottom: 8px; }
+.rc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; max-width: 1040px; } /* two cards a row, like the page */
+@media (max-width: 640px) { .rc-grid { grid-template-columns: 1fr; } }
+table.rc-card { --rc-d: #2D6A4F; --rc-1: #D8F3DC; --rc-2: #B7E4C7; --rc-a: #2f8a5c; width: 100%; border-collapse: collapse; table-layout: fixed; font-weight: 700; font-family: Arial, Sylfaen, var(--font); }
+table.rc-card.p1 { --rc-d: #D4521A; --rc-1: #F0D9B0; --rc-2: #F5E6C8; --rc-a: #C2491A; }
+table.rc-card.p2 { --rc-d: #7B3F00; --rc-1: #F0C9A8; --rc-2: #FAE5D3; --rc-a: #A04000; }
+table.rc-card.p3 { --rc-d: #1A3A5C; --rc-1: #D6E4F0; --rc-2: #AED6F1; --rc-a: #2471A3; }
+table.rc-card td { border: 1px solid var(--rc-d); text-align: center; padding: 0; font-size: 14px; }
+table.rc-card td.a { width: 25%; padding: 6px 4px; }
+table.rc-card tr.h td { background: var(--rc-d); color: #fff; }
+table.rc-card tr.b1 td { background: var(--rc-1); color: #202020; }
+table.rc-card tr.b2 td { background: var(--rc-2); color: #202020; }
+table.rc-card tr.b1 td.a, table.rc-card tr.b2 td.a { color: var(--rc-a); }
+.rc-in { width: 100%; box-sizing: border-box; border: 0; background: transparent; font: inherit; font-weight: 700; text-align: center; color: inherit; padding: 6px 4px; }
+.rc-in:hover { background: rgba(255,255,255,.35); }
+.rc-in:focus { outline: 2px solid var(--rc-a); outline-offset: -2px; background: rgba(255,255,255,.6); }
+tr.h .rc-in:focus, tr.h .rc-in:hover { background: rgba(255,255,255,.15); }
+.rc-in.chg { text-decoration: underline dotted; text-underline-offset: 3px; }
 /* Menu: new dishes */
 .nd-panel { padding: 14px 18px 12px; border-color: #b5d0f0; }
 .nd-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
