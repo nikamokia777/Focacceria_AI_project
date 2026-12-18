@@ -426,6 +426,9 @@ tr.dish-detail-row > td { padding: 0 0 16px; background: var(--surface-2); }
 table.rcp { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 table.rcp th { font-size: 11.5px; }
 table.rcp tr.semi td { background: #fbfaf6; font-weight: 600; }
+table.rcp tr.semi { cursor: pointer; }
+table.rcp tr.semi:hover td { background: #f3f0e6; }
+.rcp-tools { display: flex; justify-content: flex-end; padding: 8px 16px 4px; }
 table.rcp tr.child td { font-size: 13px; color: var(--ink-2); border-bottom-style: dashed; }
 .tw { display: inline-block; width: 18px; border: 0; background: none; padding: 0; color: var(--ink-3); cursor: pointer; font: inherit; text-align: left; }
 .share { height: 6px; background: var(--surface-2); border-radius: 3px; width: 90px; display: inline-block; vertical-align: middle; margin-right: 6px; overflow: hidden; }

@@ -89,7 +89,7 @@ const T = {
     flat_differs: "ნედლეულის ჯამი {a} — განსხვავდება რეცეპტის თვითღირებულებისგან ({b}), რადგან Syrve ნახევარფაბრიკატს საკუთარი თვითღირებულებით ითვლის და არა მისი ინგრედიენტების ჯამით.",
     invoice_err: "მომწოდებლების ზედნადებებიდან ფასები ვერ წამოვიდა",
     recipes_err: "Syrve-დან რეცეპტები ვერ წამოვიდა", cost_err: "ინგრედიენტების ფასები ვერ წამოვიდა", no_dishes: "კერძები არ მოიძებნა",
-    flat_note: "ყველაფერი დაყვანილია ნედლეულამდე და შეჯამებულია. ყველაზე ძვირი ინგრედიენტი ზემოთაა.", tree_note: "▸ / ▾ — ნახევარფაბრიკატის გახსნა / დახურვა. ფასები: Syrve-ს თვითღირებულება.",
+    flat_note: "ყველაფერი დაყვანილია ნედლეულამდე და შეჯამებულია. ყველაზე ძვირი ინგრედიენტი ზემოთაა.", semi_open_all: "ყველას გახსნა", semi_close_all: "ყველას დახურვა", tree_note: "▸ / ▾ — ნახევარფაბრიკატის გახსნა / დახურვა. ფასები: Syrve-ს თვითღირებულება.",
     rent: "ქირა", utilities: "კომუნალური", internet: "ინტერნეტი", salaries: "ხელფასები",
     program: "პროგრამის მომსახურება", cleaning: "დასუფთავება", outsourcing: "აუთსორსინგი",
     category: "კატეგორია", amount: "თანხა", due_day: "გადახდის დღე", status: "სტატუსი", comment: "კომენტარი",
@@ -366,7 +366,7 @@ const T = {
     flat_differs: "Raw ingredients add up to {a} — different from the recipe cost ({b}) because Syrve prices a semi-finished product at its own cost price, not as the sum of its ingredients.",
     invoice_err: "Could not read prices from supplier invoices",
     recipes_err: "Could not read recipes from Syrve", cost_err: "Could not read ingredient prices", no_dishes: "No dishes found",
-    flat_note: "Everything reduced to raw ingredients and summed. The most expensive ingredient is on top.", tree_note: "▸ / ▾ — open / close a semi-finished product. Prices: Syrve cost price.",
+    flat_note: "Everything reduced to raw ingredients and summed. The most expensive ingredient is on top.", semi_open_all: "Open all", semi_close_all: "Close all", tree_note: "▸ / ▾ — open / close a semi-finished product. Prices: Syrve cost price.",
     rent: "Rent", utilities: "Utilities", internet: "Internet", salaries: "Salaries",
     program: "Program service", cleaning: "Cleaning", outsourcing: "Outsourcing",
     category: "Category", amount: "Amount", due_day: "Due day", status: "Status", comment: "Comment",
@@ -2012,7 +2012,7 @@ async function renderMenu(view, demo, fresh = false) {
   const q = rangeQuery(range);
   if (!S.syrve["menu" + q]) view.innerHTML = demo + `<div class="loading">${esc(t("loading"))}</div>`;
   const r = await loadSyrve("menu", q, fresh);
-  const M = S.menu || (S.menu = { q: "", group: "", sort: "sold", soldOnly: false, open: null, view: "tree", closed: new Set() });
+  const M = S.menu || (S.menu = { q: "", group: "", sort: "sold", soldOnly: false, open: null, view: "tree", opened: new Set() });
   if (!M.dl) M.dl = new Set(); // dishes whose delivery prices are open
   const comm = await loadData("delivery").catch(() => DEFAULTS.delivery());
 
@@ -2089,7 +2089,7 @@ async function renderMenu(view, demo, fresh = false) {
     saveData("delivery");
     rerender();
   }));
-  $$(".dish-row", view).forEach(tr => tr.addEventListener("click", () => { M.open = M.open === tr.dataset.id ? null : tr.dataset.id; M.closed = new Set(); rerender(); }));
+  $$(".dish-row", view).forEach(tr => tr.addEventListener("click", () => { M.open = M.open === tr.dataset.id ? null : tr.dataset.id; M.opened = new Set(); rerender(); }));
   $("#menuExport", view).addEventListener("click", () => {
     const out = [["#", t("dish"), t("sold"), t("revenue"), t("price"), ...DL_APPS.map(([, l]) => l), t("cost_short"), t("margin") + " %", t("food_cost_pct") + " %"]];
     list.forEach(d => out.push([d.rank ?? "", d.name, d.sold, d.revenue, d.price ?? "", ...DL_APPS.map(([k]) => d.delivery?.[k]?.price ?? ""), d.cost ?? "", d.margin ?? "", d.foodCostPct ?? ""]));
@@ -2165,17 +2165,21 @@ async function renderDishDetail(view, id, range, fresh) {
   const anyMissing = d.tree.missing || d.flat.some(x => x.missing);
   const star = x => (x.estimated ? "*" : "");
 
+  // semi-finished products start closed (only the recipe's own lines show); a click opens one level
+  const semiKeys = (nodes, parent) => nodes.flatMap((x, i) => (x.semi ? [parent + "/" + i, ...semiKeys(x.children || [], parent + "/" + i)] : []));
+  const allSemi = semiKeys(d.tree.children, "");
   const treeRows = (nodes, level, parent) => nodes.map((x, i) => {
-    const key = parent + "/" + i, open = !M.closed.has(key);
-    return `<tr class="${x.semi ? "semi" : level ? "child" : ""}">
-      <td style="padding-left:${12 + level * 22}px">${x.semi ? `<button type="button" class="tw" data-toggle="${key}">${open ? "▾" : "▸"}</button>` : `<span class="tw"></span>`}${esc(x.name)}${x.semi ? ` <span class="tag">${esc(t("semi"))}</span>` : ""}${x.semi && x.priced === "stock" ? ` <span class="muted small">· ${esc(t("stock_priced"))}</span>` : ""}</td>
+    const key = parent + "/" + i, open = M.opened.has(key);
+    return `<tr class="${x.semi ? "semi" : level ? "child" : ""}"${x.semi ? ` data-toggle="${key}"` : ""}>
+      <td style="padding-left:${12 + level * 22}px">${x.semi ? `<button type="button" class="tw" aria-expanded="${open}">${open ? "▾" : "▸"}</button>` : `<span class="tw"></span>`}${esc(x.name)}${x.semi ? ` <span class="tag">${esc(t("semi"))}</span>` : ""}${x.semi && x.priced === "stock" ? ` <span class="muted small">· ${esc(t("stock_priced"))}</span>` : ""}</td>
       <td class="r num">${qtyFmt(x.qty)} ${esc(x.unit)}</td>
       <td class="r num">${x.unitCost !== null ? m2(x.unitCost) + star(x) + unitOf(x.unit) : "—"}</td>
       <td class="r num">${x.cost !== null ? m2(x.cost) + star(x) : `<span class="bad-text">—</span>`}</td></tr>` + (x.semi && open ? treeRows(x.children, level + 1, key) : "");
   }).join("");
   const total = n(d.tree.cost);
   const flatTotal = d.flat.reduce((a, x) => a + n(x.cost), 0);
-  const treeHtml = () => `<table class="rcp"><thead><tr><th>${esc(t("ingredient"))}</th><th class="r">${esc(t("qty"))}</th><th class="r">${esc(t("unit_price"))}</th><th class="r">${esc(t("value"))}</th></tr></thead>
+  const allOpen = () => allSemi.length > 0 && allSemi.every(k => M.opened.has(k));
+  const treeHtml = () => (allSemi.length ? `<div class="rcp-tools"><button type="button" class="btn small" data-allsemi>${esc(t(allOpen() ? "semi_close_all" : "semi_open_all"))}</button></div>` : "") + `<table class="rcp"><thead><tr><th>${esc(t("ingredient"))}</th><th class="r">${esc(t("qty"))}</th><th class="r">${esc(t("unit_price"))}</th><th class="r">${esc(t("value"))}</th></tr></thead>
     <tbody>${treeRows(d.tree.children, 0, "")}</tbody><tfoot><tr><td colspan="3">${esc(t("total_cost"))}</td><td class="r num">${m2(total)}</td></tr></tfoot></table>
     <div class="rcp-note">${esc(t("tree_note"))}</div>`;
   const flatHtml = () => `<table class="rcp"><thead><tr><th>${esc(t("raw"))}</th><th class="r">${esc(t("qty"))}</th><th class="r">${esc(t("unit_price"))}</th><th class="r">${esc(t("value"))}</th><th>${esc(t("share"))}</th></tr></thead>
@@ -2202,7 +2206,8 @@ async function renderDishDetail(view, id, range, fresh) {
         ${s.error ? `<div class="notice bad">${esc(s.error)}</div>` : chart.some(p => p.value) ? barChart(chart, { height: 170, width: Math.max(320, box.clientWidth - 32) }) : `<div class="empty">${esc(t("no_entries"))}</div>`}</div>`;
     wireChartHover(box);
     $$("[data-view]", box).forEach(b => b.addEventListener("click", e => { e.stopPropagation(); M.view = b.dataset.view; draw(); }));
-    $$("[data-toggle]", box).forEach(b => b.addEventListener("click", e => { e.stopPropagation(); const k = b.dataset.toggle; if (M.closed.has(k)) M.closed.delete(k); else M.closed.add(k); draw(); }));
+    $$("[data-toggle]", box).forEach(b => b.addEventListener("click", e => { e.stopPropagation(); const k = b.dataset.toggle; if (M.opened.has(k)) M.opened.delete(k); else M.opened.add(k); draw(); }));
+    $$("[data-allsemi]", box).forEach(b => b.addEventListener("click", e => { e.stopPropagation(); M.opened = new Set(allOpen() ? [] : allSemi); draw(); }));
   };
   draw();
 }
