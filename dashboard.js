@@ -25,7 +25,7 @@ import { buildSalaries } from "./salaries.js";
 // staff = { employees: [{ id, name, role, pay: "hour" | "shift" | "month", rate, pid, iban, from, active, line: fixed-cost category id }],
 //           ignored: [personal IDs / accounts of people found in the bank who are not employees],
 //           shifts: [{ id, emp, day: "YYYY-MM-DD", from: "HH:MM", to: "HH:MM", ot: overtime ₾, note }] } — typed in the Employees tab
-const DATA_KEYS = ["fixed", "variable", "ratings", "tasks", "staff", "delivery"]; // delivery: the apps' commission % (Menu)
+const DATA_KEYS = ["fixed", "variable", "ratings", "tasks", "staff", "delivery", "newdishes"]; // delivery: the apps' commission % (Menu); newdishes: dishes planned in the Menu tab, never sent to Syrve
 const DEBTS_RESULT_KEY = "dash:cache:debts-result7"; // the last Debts answer, kept until the data version changes
 const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
 
