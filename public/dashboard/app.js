@@ -90,6 +90,7 @@ const T = {
     invoice_err: "მომწოდებლების ზედნადებებიდან ფასები ვერ წამოვიდა",
     recipes_err: "Syrve-დან რეცეპტები ვერ წამოვიდა", cost_err: "ინგრედიენტების ფასები ვერ წამოვიდა", no_dishes: "კერძები არ მოიძებნა",
     flat_note: "ყველაფერი დაყვანილია ნედლეულამდე და შეჯამებულია. ყველაზე ძვირი ინგრედიენტი ზემოთაა.", tm_mode: "🧪 სატესტო რეჟიმი", tm_off: "🧪 ტესტის გამორთვა", tm_tag: "ტესტი", tm_note: "სატესტო რეჟიმი: შეცვალეთ რაოდენობა, ფასი ან ინგრედიენტები და ნახეთ, რა მოხდება. Syrve-ში არაფერი იგზავნება და არსად ინახება — ღილაკის ხელახლა დაჭერით ყველაფერი ქრება.", tm_tree_note: "ნახევარფაბრიკატის რაოდენობის შეცვლა მის ინგრედიენტებსაც პროპორციულად ცვლის. ✕ — ამოღება, ↺ — დაბრუნება.", tm_was: "იყო", tm_same: "უცვლელი", tm_pp: "პ.პ.", tm_added: "დამატებული", tm_remove: "ამოღება", tm_restore: "დაბრუნება", tm_search: "+ ინგრედიენტის დამატება: მოძებნეთ Syrve-ში", tm_none: "ვერაფერი მოიძებნა", tm_noprice: "ფასი?", tm_dlprice: "ფასი აპში",
+    nd_new: "ახალი კერძი", nd_edit: "ახალი კერძი — რედაქტირება", nd_tag: "ახალი", nd_s_name: "სახელი", nd_s_group: "კატეგორია", nd_s_items: "ინგრედიენტები", nd_s_price: "ფასი", nd_name: "კერძის სახელი", nd_name_req: "ჩაწერეთ სახელი", nd_name_dup: "ამ სახელით კერძი Syrve-ში უკვე არის", nd_group_req: "აირჩიეთ კატეგორია", nd_next: "შემდეგი", nd_back: "უკან", nd_to_price: "ფასზე გადასვლა", nd_add: "ინგრედიენტის დამატება", nd_items_empty: "ჯერ ინგრედიენტი არ არის", nd_items_req: "დაამატეთ მინიმუმ ერთი ინგრედიენტი", nd_qty_req: "ჩაწერეთ რაოდენობა", nd_price_req: "ჩაწერეთ ფასი: {name}", nd_save_item: "შენახვა", nd_cancel: "გაუქმება", nd_search: "მოძებნეთ პროდუქტი Syrve-ის ბაზაში", nd_min: "მინიმალური ფასი (მოგება 0)", nd_suggest: "რეკომენდებული (მარჟა {m}%)", nd_use: "ამ ფასის აღება", nd_loss: "ამ ფასზე კერძი ზარალშია", nd_price_bad: "ჩაწერეთ ფასი", nd_save: "კერძის შენახვა", nd_delete: "კერძის წაშლა", nd_close: "დახურვა", nd_note: "ინახება მხოლოდ დეშბორდში — Syrve-ში არაფერი იგზავნება, ნამდვილი კერძი Syrve-ში ხელით უნდა დაემატოს. ინგრედიენტის ფასი დამატების დღისაა.", nd_dl_hint: "ცარიელი = ფასი + 4 ₾", nd_one: "1 ერთეულზე",
     semi_open_all: "ყველას გახსნა", semi_close_all: "ყველას დახურვა", tree_note: "▸ / ▾ — ნახევარფაბრიკატის გახსნა / დახურვა. ფასები: Syrve-ს თვითღირებულება.",
     rent: "ქირა", utilities: "კომუნალური", internet: "ინტერნეტი", salaries: "ხელფასები",
     program: "პროგრამის მომსახურება", cleaning: "დასუფთავება", outsourcing: "აუთსორსინგი",
@@ -368,6 +369,7 @@ const T = {
     invoice_err: "Could not read prices from supplier invoices",
     recipes_err: "Could not read recipes from Syrve", cost_err: "Could not read ingredient prices", no_dishes: "No dishes found",
     flat_note: "Everything reduced to raw ingredients and summed. The most expensive ingredient is on top.", tm_mode: "🧪 Test mode", tm_off: "🧪 Leave test mode", tm_tag: "test", tm_note: "Test mode: change amounts, prices or ingredients and see what happens. Nothing is sent to Syrve or saved — press the button again and every change is gone.", tm_tree_note: "Changing a semi-finished product's amount changes its ingredients in proportion. ✕ — remove, ↺ — restore.", tm_was: "was", tm_same: "unchanged", tm_pp: "pp", tm_added: "added", tm_remove: "Remove", tm_restore: "Restore", tm_search: "+ Add an ingredient: search Syrve", tm_none: "Nothing found", tm_noprice: "price?", tm_dlprice: "price in the app",
+    nd_new: "New dish", nd_edit: "New dish — edit", nd_tag: "new", nd_s_name: "Name", nd_s_group: "Category", nd_s_items: "Ingredients", nd_s_price: "Price", nd_name: "Dish name", nd_name_req: "Enter a name", nd_name_dup: "A dish with this name is already in Syrve", nd_group_req: "Choose a category", nd_next: "Next", nd_back: "Back", nd_to_price: "Go to price", nd_add: "Add ingredient", nd_items_empty: "No ingredients yet", nd_items_req: "Add at least one ingredient", nd_qty_req: "Enter an amount", nd_price_req: "Enter a price for {name}", nd_save_item: "Save", nd_cancel: "Cancel", nd_search: "Search a product in the Syrve base", nd_min: "Lowest price (profit 0)", nd_suggest: "Suggested ({m}% margin)", nd_use: "Use this price", nd_loss: "At this price the dish loses money", nd_price_bad: "Enter a price", nd_save: "Save dish", nd_delete: "Delete dish", nd_close: "Close", nd_note: "Kept in the Dashboard only — nothing is sent to Syrve; add the real dish in Syrve by hand. Ingredient prices are as of the day they were added.", nd_dl_hint: "empty = price + 4 ₾", nd_one: "for 1 unit",
     semi_open_all: "Open all", semi_close_all: "Close all", tree_note: "▸ / ▾ — open / close a semi-finished product. Prices: Syrve cost price.",
     rent: "Rent", utilities: "Utilities", internet: "Internet", salaries: "Salaries",
     program: "Program service", cleaning: "Cleaning", outsourcing: "Outsourcing",
@@ -670,6 +672,7 @@ const DEFAULTS = {
   tasks: () => ({ daily: [], overall: [] }),
   staff: () => ({ employees: [], shifts: [] }),
   delivery: () => ({ wolt: "", glovo: "", bolt: "" }),
+  newdishes: () => ({ dishes: [] }),
 };
 
 async function loadData(key) {
@@ -2009,6 +2012,229 @@ function dlApps(d, comm, range) {
   }).join("")}</div>`;
 }
 
+// ── New dishes: planned in the Menu tab from Syrve's products, kept in the Dashboard only (data "newdishes"),
+// never sent to Syrve. { dishes: [{ id, name, group, items: [{ id, name, unit, q, u }], price, dl, at }] }
+// Price, cost, margin and food cost are worked out like Syrve's dishes (margin on the price without VAT).
+const ND_MARGIN = 65; // the suggested price's margin, %
+const ndCost = x => Math.round(x.items.reduce((a, i) => a + n(i.q) * n(i.u), 0) * 10000) / 10000;
+const ndMin = c => Math.ceil(Math.round(c * 1.18 * 10000) / 100) / 100; // profit 0: the price without VAT only covers the cost
+const ndSuggest = c => Math.ceil(Math.round(c * 1.18 / (1 - ND_MARGIN / 100) * 20000) / 10000) / 2; // rounded up to 0.50 ₾
+const ndPrice = x => (x.price === null || x.price === undefined ? ndSuggest(ndCost(x)) : n(x.price));
+const ndDl = x => (x.dl === null || x.dl === undefined ? ndPrice(x) + 4 : n(x.dl));
+function ndEcon(price, cost) {
+  if (!(price > 0)) return { margin: null, food: null };
+  const nv = price / 1.18;
+  return { margin: Math.round((nv - cost) / nv * 1000) / 10, food: Math.round(cost / price * 10000) / 100 };
+}
+// a new dish as a Menu table row
+function ndRow(x) {
+  const cost = ndCost(x), price = ndPrice(x), e = ndEcon(price, cost);
+  return { id: x.id, nd: true, name: x.name, group: x.group, price, dl: ndDl(x), cost, margin: e.margin, foodCostPct: e.food, sold: 0, revenue: 0, rank: null };
+}
+const ndRowHtml = d => `<tr class="nd-row ${S.menu.nd && S.menu.nd.id === d.id ? "open" : ""}" data-nd="${esc(d.id)}">
+  <td class="r num muted"></td>
+  <td><b>${esc(d.name)}</b> <span class="pill nd-pill">${esc(t("nd_tag"))}</span>${d.group ? ` <span class="tag">${esc(d.group)}</span>` : ""}</td>
+  <td class="r num muted">—</td><td class="r num muted">—</td>
+  <td class="r num">${m2(d.price)}</td><td class="r num nowrap">${d.dl > 0 ? `<span class="dl-txt">${m2(d.dl)}</span>` : "—"}</td>
+  <td class="r num">${costCellHtml(d)}</td><td class="r">${marginCellHtml(d)}</td><td class="r num">${foodCellHtml(d)}</td></tr>`;
+function ndStart(x, group) {
+  if (!x) return { id: null, step: 0, max: 0, name: "", group: group || "", items: [], price: null, dl: null, adding: null };
+  return { id: x.id, step: 3, max: 3, name: x.name, group: x.group, items: x.items.map(i => ({ ...i })), price: x.price ?? null, dl: x.dl ?? null, adding: null };
+}
+// the form, drawn into #ndPanel; ctx = { groups, names: Syrve's dish names (lower case), rerender }
+function ndDraw(view, ctx) {
+  const M = S.menu, X = M.nd, box = $("#ndPanel", view);
+  if (!X || !box) return;
+  const steps = ["nd_s_name", "nd_s_group", "nd_s_items", "nd_s_price"];
+  const nav = (back, next, nextLabel) => `<div class="nd-nav">${back ? `<button type="button" class="btn" data-go="${X.step - 1}">← ${esc(t("nd_back"))}</button>` : "<span></span>"}
+    ${next ? `<button type="button" class="btn primary" data-next>${esc(t(nextLabel || "nd_next"))} →</button>` : ""}</div>`;
+  const numIn = (f, i, v, ph = "") => `<input type="number" min="0" step="any" inputmode="decimal" class="tm-in" data-f="${f}" data-i="${i}" value="${v === null || v === undefined ? "" : v}" placeholder="${esc(ph)}">`;
+  let body = "";
+  if (X.step === 0) {
+    body = `<label class="nd-lbl" for="ndName">${esc(t("nd_name"))}</label><input type="text" id="ndName" class="nd-name" maxlength="80" value="${esc(X.name)}" autocomplete="off">
+      <div class="nd-hint" id="ndDup"></div><div class="nd-err" id="ndErr"></div>${nav(false, true)}`;
+  } else if (X.step === 1) {
+    body = `<div class="nd-lbl">${esc(t("nd_s_group"))} — <b>${esc(X.name)}</b></div>
+      <div class="nd-chips">${ctx.groups.map(g => `<button type="button" class="btn small ${g === X.group ? "primary" : ""}" data-grp="${esc(g)}">${esc(g)}</button>`).join("")}</div>
+      <div class="nd-err" id="ndErr"></div>${nav(true, true)}`;
+  } else if (X.step === 2) {
+    const A = X.adding;
+    body = `<div class="nd-lbl"><b>${esc(X.name)}</b> · ${esc(X.group)}</div>
+      <div class="table-wrap"><table class="rcp nd-items"><thead><tr><th>${esc(t("ingredient"))}</th><th class="r">${esc(t("qty"))}</th><th class="r">${esc(t("unit_price"))}</th><th class="r">${esc(t("value"))}</th><th></th></tr></thead>
+      <tbody>${X.items.length ? X.items.map((i, k) => `<tr><td>${esc(i.name)}</td><td class="r num nowrap">${numIn("q", k, i.q)} ${esc(i.unit || "")}</td>
+        <td class="r num nowrap">${numIn("u", k, i.u, t("tm_noprice"))} ${CURRENCY}</td><td class="r num" data-v="${k}"></td>
+        <td class="r"><button type="button" class="icon-btn" data-rmi="${k}" title="${esc(t("tm_remove"))}" aria-label="${esc(t("tm_remove"))}">✕</button></td></tr>`).join("")
+        : `<tr><td colspan="5" class="muted">${esc(t("nd_items_empty"))}</td></tr>`}</tbody>
+      <tfoot><tr><td colspan="3">${esc(t("total_cost"))}</td><td class="r num" data-ndtotal></td><td></td></tr></tfoot></table></div>
+      ${!A ? `<button type="button" class="btn nd-addbtn" data-addi>+ ${esc(t("nd_add"))}</button>`
+        : `<div class="nd-add">${A.p ? `<div><b>${esc(A.p.name)}</b>${A.p.type === "PREPARED" ? ` <span class="tag">${esc(t("semi"))}</span>` : ""}</div>
+          <div class="nd-add-row"><label>${esc(t("qty"))} <input type="number" min="0" step="any" inputmode="decimal" class="tm-in" id="ndQ" value="${A.q ?? ""}"> ${esc(A.p.unit || "")}</label>
+            <label>${esc(t("unit_price"))} <input type="number" min="0" step="any" inputmode="decimal" class="tm-in" id="ndU" value="${A.u ?? ""}" placeholder="${esc(A.loading ? "…" : t("tm_noprice"))}"> ${CURRENCY}</label>
+            <b class="num" id="ndAv"></b></div>
+          <div class="nd-err" id="ndErr"></div>
+          <div class="nd-add-row"><button type="button" class="btn small" data-addcancel>${esc(t("nd_cancel"))}</button><button type="button" class="btn small primary" data-addsave>✓ ${esc(t("nd_save_item"))}</button></div>`
+        : `<input type="search" class="tm-search" id="ndSearch" placeholder="${esc(t("nd_search"))}…" autocomplete="off" value="${esc(A.q || "")}">
+          <div class="tm-results" id="ndResults"></div><div class="nd-add-row"><button type="button" class="btn small" data-addcancel>${esc(t("nd_cancel"))}</button></div>`}</div>`}
+      <div class="nd-err" id="ndErr2"></div>${nav(true, true, "nd_to_price")}`;
+  } else {
+    const c = ndCost(X);
+    body = `<div class="nd-lbl"><b>${esc(X.name)}</b> · ${esc(X.group)} · ${X.items.length} ${esc(t("nd_s_items").toLowerCase())}</div>
+      <div class="nd-prices">
+        <button type="button" class="nd-pbtn" data-use="${ndMin(c)}" title="${esc(t("nd_use"))}"><span>${esc(t("nd_min"))}</span><b>${m2(ndMin(c))}</b></button>
+        <button type="button" class="nd-pbtn good" data-use="${ndSuggest(c)}" title="${esc(t("nd_use"))}"><span>${esc(t("nd_suggest").replace("{m}", ND_MARGIN))}</span><b>${m2(ndSuggest(c))}</b></button></div>
+      <div class="nd-add-row nd-inputs"><label>${esc(t("price_vat"))} <input type="number" min="0" step="0.5" inputmode="decimal" class="tm-in tm-big" id="ndP" value="${ndPrice(X)}"> ${CURRENCY}</label>
+        <label>${esc(t("delivery"))} <input type="number" min="0" step="0.5" inputmode="decimal" class="tm-in tm-big" id="ndD" value="${X.dl ?? ""}" placeholder="${(ndPrice(X) + 4).toFixed(2)}"> ${CURRENCY} <span class="muted small">${esc(t("nd_dl_hint"))}</span></label></div>
+      <div class="dish-kpis nd-kpis" id="ndK"></div>
+      <div class="nd-err" id="ndErr"></div>
+      <div class="nd-nav"><button type="button" class="btn" data-go="2">← ${esc(t("nd_back"))}</button>
+        <span>${X.id ? `<button type="button" class="btn danger-text" data-nddel>${esc(t("nd_delete"))}</button> ` : ""}<button type="button" class="btn primary" data-ndsave>✓ ${esc(t("nd_save"))}</button></span></div>`;
+  }
+  box.innerHTML = `<div class="nd-head"><h3>${esc(t(X.id ? "nd_edit" : "nd_new"))}</h3><button type="button" class="icon-btn" data-ndclose title="${esc(t("nd_close"))}" aria-label="${esc(t("nd_close"))}">✕</button></div>
+    <div class="nd-steps">${steps.map((k, i) => `<button type="button" class="nd-step ${i === X.step ? "on" : i < X.step || i <= X.max ? "ok" : ""}" data-go="${i}" ${i > X.max ? "disabled" : ""}>${i < X.step ? "✓ " : ""}${i + 1}. ${esc(t(k))}</button>`).join("")}</div>
+    ${body}<div class="rcp-note">${esc(t("nd_note"))}</div>`;
+
+  const redraw = () => ndDraw(view, ctx);
+  const err = (msg, id = "ndErr") => { const el = $("#" + id, box); if (el) el.textContent = msg; };
+  // the numbers that follow the inputs, repainted without redrawing (the inputs keep their focus)
+  const refresh = () => {
+    X.items.forEach((i, k) => { const el = $(`[data-v="${k}"]`, box); if (el) el.innerHTML = i.u === null || i.u === undefined ? `<span class="bad-text">—</span>` : m2(n(i.q) * n(i.u)); });
+    const tot = $("[data-ndtotal]", box);
+    if (tot) tot.innerHTML = `<b>${m2(ndCost(X))}</b>`;
+    const av = $("#ndAv", box);
+    if (av && X.adding) av.innerHTML = n(X.adding.q) > 0 && X.adding.u !== null && X.adding.u !== undefined ? "= " + m2(n(X.adding.q) * n(X.adding.u)) : "";
+    const kp = $("#ndK", box);
+    if (kp) {
+      const c = ndCost(X), p = ndPrice(X), e = ndEcon(p, c);
+      kp.innerHTML = `<div><b>${m2(p)}</b><span>${esc(t("price"))}</span></div><div><b>${m2(ndDl(X))}</b><span>${esc(t("delivery"))}</span></div>
+        <div><b>${m2(c)}</b><span>${esc(t("cost_short"))}</span></div>
+        <div><b class="${marginCls(e.margin)}-text">${e.margin !== null ? e.margin.toFixed(1) + "%" : "—"}</b><span>${esc(t("margin"))}</span></div>
+        <div><b>${e.food !== null ? e.food.toFixed(2) + "%" : "—"}</b><span>${esc(t("food_cost_pct"))}</span></div>`;
+      err(p > 0 && p < ndMin(c) ? t("nd_loss") : "");
+      const d = $("#ndD", box);
+      if (d) d.placeholder = (p + 4).toFixed(2);
+    }
+  };
+  const go = i => { X.step = i; X.max = Math.max(X.max, i); X.adding = null; redraw(); };
+  const check = () => { // may the form go past this step?
+    if (X.step === 0 && !X.name.trim()) return err(t("nd_name_req")), false;
+    if (X.step === 1 && !X.group) return err(t("nd_group_req")), false;
+    if (X.step === 2) {
+      if (!X.items.length) return err(t("nd_items_req"), "ndErr2"), false;
+      const bad = X.items.find(i => !(n(i.q) > 0)) || X.items.find(i => i.u === null || i.u === undefined);
+      if (bad) return err(!(n(bad.q) > 0) ? `${t("nd_qty_req")}: ${bad.name}` : t("nd_price_req").replace("{name}", bad.name), "ndErr2"), false;
+    }
+    return true;
+  };
+  $$("[data-go]", box).forEach(b => b.addEventListener("click", () => {
+    const i = Number(b.dataset.go);
+    if (i > X.step && !check()) return;
+    go(i);
+  }));
+  $("[data-next]", box)?.addEventListener("click", () => { if (check()) go(X.step + 1); });
+  $("[data-ndclose]", box).addEventListener("click", () => { M.nd = null; ctx.rerender(); });
+  const nm = $("#ndName", box);
+  if (nm) {
+    const dup = () => { $("#ndDup", box).textContent = ctx.names.has(X.name.trim().toLowerCase()) ? "⚠ " + t("nd_name_dup") : ""; };
+    nm.addEventListener("input", () => { X.name = nm.value; err(""); dup(); });
+    nm.addEventListener("keydown", e => { if (e.key === "Enter" && check()) go(1); });
+    dup();
+    nm.focus();
+  }
+  $$("[data-grp]", box).forEach(b => b.addEventListener("click", () => { X.group = b.dataset.grp; redraw(); }));
+  // the ingredients already in: amount and price can be changed in place
+  box.oninput = e => {
+    const el = e.target;
+    if (!el.classList.contains("tm-in")) return;
+    const raw = el.value.trim(), v = raw === "" ? null : Number(raw);
+    if (v !== null && (!Number.isFinite(v) || v < 0)) return;
+    if (el.dataset.f === "q") X.items[el.dataset.i].q = v ?? 0;
+    else if (el.dataset.f === "u") X.items[el.dataset.i].u = v;
+    else if (el.id === "ndQ") X.adding.q = v;
+    else if (el.id === "ndU") X.adding.u = v;
+    else if (el.id === "ndP") X.price = v ?? 0;
+    else if (el.id === "ndD") X.dl = v;
+    err(""); err("", "ndErr2");
+    refresh();
+  };
+  $$("[data-rmi]", box).forEach(b => b.addEventListener("click", () => { X.items.splice(Number(b.dataset.rmi), 1); redraw(); }));
+  $("[data-addi]", box)?.addEventListener("click", () => { X.adding = { q: "" }; redraw(); });
+  $$("[data-addcancel]", box).forEach(b => b.addEventListener("click", () => { X.adding = null; redraw(); }));
+  $("[data-addsave]", box)?.addEventListener("click", () => {
+    const A = X.adding;
+    if (!(n(A.q) > 0)) return err(t("nd_qty_req"));
+    if (A.u === null || A.u === undefined) return err(t("nd_price_req").replace("{name}", A.p.name));
+    X.items.push({ id: A.p.id, name: A.p.name, unit: A.p.unit || "", q: n(A.q), u: n(A.u) });
+    X.adding = null;
+    redraw();
+    $("[data-addi]", box)?.focus();
+  });
+  // search Syrve's goods and semi-finished products; a product without a cached price asks Syrve for it
+  const sIn = $("#ndSearch", box), sOut = $("#ndResults", box);
+  if (sIn) {
+    let timer = 0;
+    const search = () => {
+      clearTimeout(timer);
+      const q = sIn.value.trim();
+      X.adding.q = q;
+      const my = X.adding.seq = (X.adding.seq || 0) + 1;
+      if (q.length < 2) { sOut.innerHTML = ""; return; }
+      timer = setTimeout(async () => {
+        sOut.innerHTML = `<span class="muted small">${esc(t("loading"))}</span>`;
+        let r;
+        try { r = await api(`/syrve/menu/products?q=${encodeURIComponent(q)}`); }
+        catch (e) { if (X.adding && my === X.adding.seq) sOut.innerHTML = `<span class="bad-text small">${esc(e.message)}</span>`; return; }
+        if (!X.adding || my !== X.adding.seq) return;
+        sOut.innerHTML = r.products.length ? r.products.map(p => `<button type="button" class="btn small" data-pick="${esc(p.id)}">${esc(p.name)}${p.type === "PREPARED" ? ` <span class="tag">${esc(t("semi"))}</span>` : ""} <span class="muted">${p.cost !== null ? m2(p.cost) + "/" + esc(p.unit || "") : esc(p.unit || "")}</span></button>`).join("")
+          : `<span class="muted small">${esc(t("tm_none"))}</span>`;
+        $$("[data-pick]", sOut).forEach(b => b.addEventListener("click", async () => {
+          const p = r.products.find(x => x.id === b.dataset.pick);
+          if (!p || !X.adding) return;
+          const A = X.adding;
+          A.p = p; A.q = null; A.u = p.cost; A.loading = p.cost === null;
+          redraw();
+          $("#ndQ", box)?.focus();
+          if (p.cost === null) {
+            let cost = null;
+            try { cost = (await api(`/syrve/menu/price?id=${encodeURIComponent(p.id)}`)).cost; } catch (_) { cost = null; }
+            if (X.adding !== A) return;
+            A.loading = false;
+            if (A.u === null || A.u === undefined) A.u = cost === null || cost === undefined ? null : cost;
+            const u = $("#ndU", box);
+            if (u) { if (A.u !== null && A.u !== undefined) u.value = A.u; u.placeholder = t("tm_noprice"); }
+            refresh();
+          }
+        }));
+      }, 300);
+    };
+    sIn.addEventListener("input", search);
+    sIn.focus();
+    if (sIn.value) search();
+  }
+  $$("[data-use]", box).forEach(b => b.addEventListener("click", () => { X.price = Number(b.dataset.use); const p = $("#ndP", box); p.value = X.price; refresh(); }));
+  $("[data-ndsave]", box)?.addEventListener("click", () => {
+    const p = ndPrice(X);
+    if (!(p > 0)) return err(t("nd_price_bad"));
+    const all = S.data.newdishes || (S.data.newdishes = DEFAULTS.newdishes());
+    if (!all.dishes) all.dishes = [];
+    const rec = { id: X.id || "nd_" + uid(), name: X.name.trim(), group: X.group, items: X.items.map(({ id, name, unit, q, u }) => ({ id, name, unit, q: n(q), u: n(u) })),
+      price: p, dl: ndDl(X), at: todayISO() };
+    const k = all.dishes.findIndex(d => d.id === rec.id);
+    if (k >= 0) all.dishes[k] = rec; else all.dishes.unshift(rec);
+    saveData("newdishes");
+    M.nd = null;
+    ctx.rerender();
+  });
+  $("[data-nddel]", box)?.addEventListener("click", () => {
+    if (!confirmDel()) return;
+    const all = S.data.newdishes;
+    all.dishes = (all.dishes || []).filter(d => d.id !== X.id);
+    saveData("newdishes");
+    M.nd = null;
+    ctx.rerender();
+  });
+  refresh();
+}
+
 async function renderMenu(view, demo, fresh = false) {
   const range = rangeOf("menu");
   const q = rangeQuery(range);
@@ -2017,10 +2243,11 @@ async function renderMenu(view, demo, fresh = false) {
   const M = S.menu || (S.menu = { q: "", group: "", sort: "sold", soldOnly: false, open: null, view: "tree", opened: new Set() });
   if (!M.dl) M.dl = new Set(); // dishes whose delivery prices are open
   const comm = await loadData("delivery").catch(() => DEFAULTS.delivery());
+  const newDishes = ((await loadData("newdishes").catch(() => DEFAULTS.newdishes())).dishes || []).map(ndRow);
 
   const groups = [...new Set(r.dishes.map(d => d.group).filter(Boolean))].sort();
   const query = M.q.toLowerCase();
-  const list = r.dishes
+  const list = [...newDishes, ...r.dishes]
     .filter(d => (!query || d.name.toLowerCase().includes(query)) && (!M.group || d.group === M.group) && (!M.soldOnly || d.sold > 0))
     .sort(M.sort === "revenue" ? (a, b) => b.revenue - a.revenue : M.sort === "margin" ? (a, b) => (b.margin ?? -1e9) - (a.margin ?? -1e9) : () => 0);
   // the boxes (and the monthly diagram) follow the category, not the search
@@ -2033,7 +2260,7 @@ async function renderMenu(view, demo, fresh = false) {
 
   view.innerHTML = demo + head(t("tab_menu"), t("menu_sub"),
     `<div class="range-pick"><button class="btn range-btn" id="rangeBtn" type="button">📅 ${esc(rangeLabel(range))}</button><div class="rc-pop panel" id="calPop" hidden></div></div>
-     <button class="btn" id="menuRefresh">${esc(t("refresh"))}</button><button class="btn" id="menuExport">${esc(t("export"))}</button>
+     <button class="btn" id="ndNew">+ ${esc(t("nd_new"))}</button><button class="btn" id="menuRefresh">${esc(t("refresh"))}</button><button class="btn" id="menuExport">${esc(t("export"))}</button>
      <button class="btn ${M.chart ? "primary" : ""}" id="menuChart">📊 ${esc(t("monthly_chart"))}</button>`) +
     (r.recipesError ? `<div class="notice bad">${esc(t("recipes_err"))}: ${esc(r.recipesError)}</div>` : "") +
     (r.costError ? `<div class="notice bad">${esc(t("cost_err"))}: ${esc(r.costError)}</div>` : "") +
@@ -2047,6 +2274,7 @@ async function renderMenu(view, demo, fresh = false) {
       ${card(t("best_seller"), best ? esc(best.name) : "—", best ? `${qtyFmt(best.sold)} · ${money(best.revenue)}` : "")}
     </div>
     ${M.chart ? `<div class="panel" id="menuMonthly"><div class="loading">${esc(t("loading"))}</div></div>` : ""}
+    ${M.nd ? `<div class="panel nd-panel" id="ndPanel"></div>` : ""}
     <div class="panel"><div class="form-row menu-filters">
       <input type="text" id="menuSearch" placeholder="${esc(t("search"))}…" value="${esc(M.q)}">
       <select id="menuGroup"><option value="">${esc(t("all_groups"))}</option>${groups.map(g => `<option ${g === M.group ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>
@@ -2058,7 +2286,7 @@ async function renderMenu(view, demo, fresh = false) {
     ${r.deliveryError ? `<div class="notice bad">${esc(t("delivery_err"))}: ${esc(r.deliveryError)}</div>` : ""}
     <div class="table-wrap"><table class="menu-table">
       <thead><tr><th class="r">#</th><th>${esc(t("dish"))}</th><th class="r">${esc(t("sold"))}</th><th class="r">${esc(t("revenue"))}</th><th class="r">${esc(t("price"))}</th><th class="r" title="${esc(t("delivery_hint"))}">${esc(t("delivery"))}</th><th class="r">${esc(t("cost_short"))}</th><th class="r">${esc(t("margin"))}</th><th class="r" title="${esc(t("food_cost_vat"))}">${esc(t("food_cost_pct"))}</th></tr></thead>
-      <tbody>${list.length ? list.map(testRow).map(d => `<tr class="dish-row ${M.open === d.id ? "open" : ""}" data-id="${esc(d.id)}">
+      <tbody>${list.length ? list.map(testRow).map(d => d.nd ? ndRowHtml(d) : `<tr class="dish-row ${M.open === d.id ? "open" : ""}" data-id="${esc(d.id)}">
         <td class="r num muted">${d.rank ?? ""}</td>
         <td><b>${esc(d.name)}</b>${testPill(d)}${d.group ? ` <span class="tag">${esc(d.group)}</span>` : ""}${!d.hasRecipe && d.type === "DISH" ? ` <span class="pill warn">${esc(t("no_recipe"))}</span>` : ""}</td>
         <td class="r num"><b>${qtyFmt(d.sold)}</b></td><td class="r num">${money(d.revenue)}</td>
@@ -2094,15 +2322,23 @@ async function renderMenu(view, demo, fresh = false) {
   $$(".dish-row", view).forEach(tr => tr.addEventListener("click", () => { M.open = M.open === tr.dataset.id ? null : tr.dataset.id; M.opened = new Set(); M.test = null; rerender(); }));
   $("#menuExport", view).addEventListener("click", () => {
     const out = [["#", t("dish"), t("sold"), t("revenue"), t("price"), ...DL_APPS.map(([, l]) => l), t("cost_short"), t("margin") + " %", t("food_cost_pct") + " %"]];
-    list.forEach(d => out.push([d.rank ?? "", d.name, d.sold, d.revenue, d.price ?? "", ...DL_APPS.map(([k]) => d.delivery?.[k]?.price ?? ""), d.cost ?? "", d.margin ?? "", d.foodCostPct ?? ""]));
+    list.forEach(d => out.push([d.rank ?? "", d.nd ? `${d.name} (${t("nd_tag")})` : d.name, d.sold, d.revenue, d.price ?? "", ...DL_APPS.map(([k]) => (d.nd ? d.dl : d.delivery?.[k]?.price ?? "")), d.cost ?? "", d.margin ?? "", d.foodCostPct ?? ""]));
     exportXlsx(`menu-${range.from}_${range.to}.xlsx`, t("tab_menu"), out);
   });
   $("#menuChart", view).addEventListener("click", () => { M.chart = !M.chart; rerender(); });
+  // new dishes: the button starts one, a row of one opens it at its price
+  const ndOpen = x => { M.nd = ndStart(x, M.group); M.open = null; M.test = null; rerender().then(() => $("#ndPanel")?.scrollIntoView({ behavior: "smooth", block: "start" })); };
+  $("#ndNew", view).addEventListener("click", () => ndOpen(null));
+  $$(".nd-row", view).forEach(tr => tr.addEventListener("click", () => {
+    const x = (S.data.newdishes?.dishes || []).find(d => d.id === tr.dataset.nd);
+    if (x) ndOpen(x);
+  }));
+  if (M.nd) ndDraw(view, { groups, names: new Set(r.dishes.map(d => d.name.trim().toLowerCase())), rerender });
   if (M.chart) renderMenuMonthly(view, fresh);
   if (M.open) renderDishDetail(view, M.open, range, fresh);
   // Syrve's cost prices arrive a batch per request: ask again until all are in (or 20 tries)
   clearTimeout(S.menuRetry);
-  if (r.pricesPending && !M.test && (S.menuTries = (S.menuTries || 0) + 1) <= 20) { // not while a test is being typed
+  if (r.pricesPending && !M.test && !M.nd && (S.menuTries = (S.menuTries || 0) + 1) <= 20) { // not while a test is being typed
     S.menuRetry = setTimeout(() => { if (S.tab === "menu") { delete S.syrve["menu" + q]; renderMenu(view, demo).catch(() => {}); } }, 3000);
   } else if (!r.pricesPending) S.menuTries = 0;
 }
