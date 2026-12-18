@@ -89,7 +89,8 @@ const T = {
     flat_differs: "ნედლეულის ჯამი {a} — განსხვავდება რეცეპტის თვითღირებულებისგან ({b}), რადგან Syrve ნახევარფაბრიკატს საკუთარი თვითღირებულებით ითვლის და არა მისი ინგრედიენტების ჯამით.",
     invoice_err: "მომწოდებლების ზედნადებებიდან ფასები ვერ წამოვიდა",
     recipes_err: "Syrve-დან რეცეპტები ვერ წამოვიდა", cost_err: "ინგრედიენტების ფასები ვერ წამოვიდა", no_dishes: "კერძები არ მოიძებნა",
-    flat_note: "ყველაფერი დაყვანილია ნედლეულამდე და შეჯამებულია. ყველაზე ძვირი ინგრედიენტი ზემოთაა.", semi_open_all: "ყველას გახსნა", semi_close_all: "ყველას დახურვა", tree_note: "▸ / ▾ — ნახევარფაბრიკატის გახსნა / დახურვა. ფასები: Syrve-ს თვითღირებულება.",
+    flat_note: "ყველაფერი დაყვანილია ნედლეულამდე და შეჯამებულია. ყველაზე ძვირი ინგრედიენტი ზემოთაა.", tm_mode: "🧪 სატესტო რეჟიმი", tm_off: "🧪 ტესტის გამორთვა", tm_tag: "ტესტი", tm_note: "სატესტო რეჟიმი: შეცვალეთ რაოდენობა, ფასი ან ინგრედიენტები და ნახეთ, რა მოხდება. Syrve-ში არაფერი იგზავნება და არსად ინახება — ღილაკის ხელახლა დაჭერით ყველაფერი ქრება.", tm_tree_note: "ნახევარფაბრიკატის რაოდენობის შეცვლა მის ინგრედიენტებსაც პროპორციულად ცვლის. ✕ — ამოღება, ↺ — დაბრუნება.", tm_was: "იყო", tm_same: "უცვლელი", tm_pp: "პ.პ.", tm_added: "დამატებული", tm_remove: "ამოღება", tm_restore: "დაბრუნება", tm_search: "+ ინგრედიენტის დამატება: მოძებნეთ Syrve-ში", tm_none: "ვერაფერი მოიძებნა", tm_noprice: "ფასი?", tm_dlprice: "ფასი აპში",
+    semi_open_all: "ყველას გახსნა", semi_close_all: "ყველას დახურვა", tree_note: "▸ / ▾ — ნახევარფაბრიკატის გახსნა / დახურვა. ფასები: Syrve-ს თვითღირებულება.",
     rent: "ქირა", utilities: "კომუნალური", internet: "ინტერნეტი", salaries: "ხელფასები",
     program: "პროგრამის მომსახურება", cleaning: "დასუფთავება", outsourcing: "აუთსორსინგი",
     category: "კატეგორია", amount: "თანხა", due_day: "გადახდის დღე", status: "სტატუსი", comment: "კომენტარი",
@@ -366,7 +367,8 @@ const T = {
     flat_differs: "Raw ingredients add up to {a} — different from the recipe cost ({b}) because Syrve prices a semi-finished product at its own cost price, not as the sum of its ingredients.",
     invoice_err: "Could not read prices from supplier invoices",
     recipes_err: "Could not read recipes from Syrve", cost_err: "Could not read ingredient prices", no_dishes: "No dishes found",
-    flat_note: "Everything reduced to raw ingredients and summed. The most expensive ingredient is on top.", semi_open_all: "Open all", semi_close_all: "Close all", tree_note: "▸ / ▾ — open / close a semi-finished product. Prices: Syrve cost price.",
+    flat_note: "Everything reduced to raw ingredients and summed. The most expensive ingredient is on top.", tm_mode: "🧪 Test mode", tm_off: "🧪 Leave test mode", tm_tag: "test", tm_note: "Test mode: change amounts, prices or ingredients and see what happens. Nothing is sent to Syrve or saved — press the button again and every change is gone.", tm_tree_note: "Changing a semi-finished product's amount changes its ingredients in proportion. ✕ — remove, ↺ — restore.", tm_was: "was", tm_same: "unchanged", tm_pp: "pp", tm_added: "added", tm_remove: "Remove", tm_restore: "Restore", tm_search: "+ Add an ingredient: search Syrve", tm_none: "Nothing found", tm_noprice: "price?", tm_dlprice: "price in the app",
+    semi_open_all: "Open all", semi_close_all: "Close all", tree_note: "▸ / ▾ — open / close a semi-finished product. Prices: Syrve cost price.",
     rent: "Rent", utilities: "Utilities", internet: "Internet", salaries: "Salaries",
     program: "Program service", cleaning: "Cleaning", outsourcing: "Outsourcing",
     category: "Category", amount: "Amount", due_day: "Due day", status: "Status", comment: "Comment",
@@ -1981,7 +1983,7 @@ function dlCell(d, open) {
   if (!ps.length) return `<span class="muted">—</span>`;
   const lo = Math.min(...ps), hi = Math.max(...ps);
   const txt = lo === hi ? m2(lo) : `${lo.toFixed(2)}–${hi.toFixed(2)} ${CURRENCY}`;
-  return `${txt} <button class="dl-btn" type="button" data-dl="${esc(d.id)}" aria-expanded="${open}">${open ? "▾" : "▸"}</button>`;
+  return `<span class="dl-txt">${txt}</span> <button class="dl-btn" type="button" data-dl="${esc(d.id)}" aria-expanded="${open}">${open ? "▾" : "▸"}</button>`;
 }
 // margin and food cost on what the app charges now (promos included), after its commission (as in the hall: margin without VAT, food cost of the price with VAT)
 function dlEconomics(price, cost, commPct) {
@@ -2056,19 +2058,19 @@ async function renderMenu(view, demo, fresh = false) {
     ${r.deliveryError ? `<div class="notice bad">${esc(t("delivery_err"))}: ${esc(r.deliveryError)}</div>` : ""}
     <div class="table-wrap"><table class="menu-table">
       <thead><tr><th class="r">#</th><th>${esc(t("dish"))}</th><th class="r">${esc(t("sold"))}</th><th class="r">${esc(t("revenue"))}</th><th class="r">${esc(t("price"))}</th><th class="r" title="${esc(t("delivery_hint"))}">${esc(t("delivery"))}</th><th class="r">${esc(t("cost_short"))}</th><th class="r">${esc(t("margin"))}</th><th class="r" title="${esc(t("food_cost_vat"))}">${esc(t("food_cost_pct"))}</th></tr></thead>
-      <tbody>${list.length ? list.map(d => `<tr class="dish-row ${M.open === d.id ? "open" : ""}" data-id="${esc(d.id)}">
+      <tbody>${list.length ? list.map(testRow).map(d => `<tr class="dish-row ${M.open === d.id ? "open" : ""}" data-id="${esc(d.id)}">
         <td class="r num muted">${d.rank ?? ""}</td>
-        <td><b>${esc(d.name)}</b>${d.group ? ` <span class="tag">${esc(d.group)}</span>` : ""}${!d.hasRecipe && d.type === "DISH" ? ` <span class="pill warn">${esc(t("no_recipe"))}</span>` : ""}</td>
+        <td><b>${esc(d.name)}</b>${testPill(d)}${d.group ? ` <span class="tag">${esc(d.group)}</span>` : ""}${!d.hasRecipe && d.type === "DISH" ? ` <span class="pill warn">${esc(t("no_recipe"))}</span>` : ""}</td>
         <td class="r num"><b>${qtyFmt(d.sold)}</b></td><td class="r num">${money(d.revenue)}</td>
-        <td class="r num">${d.price ? m2(d.price) : "—"}</td><td class="r num nowrap">${dlCell(d, M.dl.has(d.id))}</td><td class="r num">${d.cost !== null ? m2(d.cost) + (d.costEstimated ? "*" : "") + (d.costPartial ? " ⚠" : "") : "—"}</td>
-        <td class="r"><span class="pill ${marginCls(d.margin)}">${d.margin !== null ? d.margin.toFixed(1) + "%" : "—"}</span></td>
-        <td class="r num">${d.foodCostPct !== null ? d.foodCostPct.toFixed(2) + "%" : "—"}</td></tr>
+        <td class="r num">${d.price ? m2(d.price) : "—"}</td><td class="r num nowrap">${dlCell(d, M.dl.has(d.id))}</td><td class="r num">${costCellHtml(d)}</td>
+        <td class="r">${marginCellHtml(d)}</td>
+        <td class="r num">${foodCellHtml(d)}</td></tr>
         ${M.dl.has(d.id) && d.delivery ? `<tr class="dl-row"><td colspan="9">${dlApps(d, comm, range)}</td></tr>` : ""}
         ${M.open === d.id ? `<tr class="dish-detail-row"><td colspan="9"><div id="dishDetail" class="dish-detail"><div class="loading">${esc(t("loading"))}</div></div></td></tr>` : ""}`).join("")
       : `<tr><td colspan="9" class="empty">${esc(t("no_dishes"))}</td></tr>`}</tbody>
     </table></div></div>`;
 
-  wireCalendar(view, "menu", () => { M.open = null; renderMenu(view, demo).catch(e => toast(e.message)); });
+  wireCalendar(view, "menu", () => { M.open = null; M.test = null; renderMenu(view, demo).catch(e => toast(e.message)); });
   $("#menuRefresh", view).addEventListener("click", () => renderMenu(view, demo, true).catch(e => toast(e.message)));
   const rerender = () => renderMenu(view, demo).catch(e => toast(e.message));
   const sEl = $("#menuSearch", view);
@@ -2089,7 +2091,7 @@ async function renderMenu(view, demo, fresh = false) {
     saveData("delivery");
     rerender();
   }));
-  $$(".dish-row", view).forEach(tr => tr.addEventListener("click", () => { M.open = M.open === tr.dataset.id ? null : tr.dataset.id; M.opened = new Set(); rerender(); }));
+  $$(".dish-row", view).forEach(tr => tr.addEventListener("click", () => { M.open = M.open === tr.dataset.id ? null : tr.dataset.id; M.opened = new Set(); M.test = null; rerender(); }));
   $("#menuExport", view).addEventListener("click", () => {
     const out = [["#", t("dish"), t("sold"), t("revenue"), t("price"), ...DL_APPS.map(([, l]) => l), t("cost_short"), t("margin") + " %", t("food_cost_pct") + " %"]];
     list.forEach(d => out.push([d.rank ?? "", d.name, d.sold, d.revenue, d.price ?? "", ...DL_APPS.map(([k]) => d.delivery?.[k]?.price ?? ""), d.cost ?? "", d.margin ?? "", d.foodCostPct ?? ""]));
@@ -2100,7 +2102,7 @@ async function renderMenu(view, demo, fresh = false) {
   if (M.open) renderDishDetail(view, M.open, range, fresh);
   // Syrve's cost prices arrive a batch per request: ask again until all are in (or 20 tries)
   clearTimeout(S.menuRetry);
-  if (r.pricesPending && (S.menuTries = (S.menuTries || 0) + 1) <= 20) {
+  if (r.pricesPending && !M.test && (S.menuTries = (S.menuTries || 0) + 1) <= 20) { // not while a test is being typed
     S.menuRetry = setTimeout(() => { if (S.tab === "menu") { delete S.syrve["menu" + q]; renderMenu(view, demo).catch(() => {}); } }, 3000);
   } else if (!r.pricesPending) S.menuTries = 0;
 }
@@ -2153,6 +2155,77 @@ async function renderMenuMonthly(view, fresh = false) {
   $$("[data-months]", box).forEach(b => b.addEventListener("click", () => { M.chartMonths = Number(b.dataset.months); renderMenuMonthly(view); }));
 }
 
+// ── Menu test mode: change a dish's recipe and prices in the browser only (nothing goes to Syrve, nothing is
+// saved) and see its cost, margin, food cost and delivery margins change. A line costs Syrve's cost + the change,
+// so an untouched line keeps Syrve's exact number; a semi-finished product's amount scales its own recipe.
+const r4 = v => Math.round(n(v) * 10000) / 10000;
+function testStart(d) {
+  const copy = (nodes, parent) => nodes.map((x, i) => {
+    const key = parent + "/" + i;
+    return { key, id: x.id, name: x.name, unit: x.unit, semi: !!x.semi, q0: n(x.qty), q: n(x.qty), u0: x.unitCost, u: x.unitCost,
+      c0: x.cost, removed: false, added: false, children: copy(x.children || [], key) };
+  });
+  const dl = {};
+  for (const [k] of DL_APPS) { const a = d.delivery?.[k]; if (a) dl[k] = a.promo ? a.now : a.price; }
+  return { id: d.id, price: d.price, price0: d.price, dl, dl0: { ...dl }, nodes: copy(d.tree.children, ""), added: [], seq: 0,
+    base: d.cost !== null && d.cost !== undefined ? n(d.cost) : n(d.tree.cost), res: null };
+}
+function tmCost(x) {
+  if (x.removed) return 0;
+  if (x.added) return x.q * n(x.u);
+  if (x.semi && x.children.length) {
+    if (x.c0 === null) return x.children.reduce((a, c) => a + tmCost(c), 0);
+    const r = x.q0 ? x.q / x.q0 : 1;
+    return n(x.c0) * r + x.children.reduce((a, c) => a + tmCost(c) - n(c.c0) * r, 0);
+  }
+  return n(x.c0) + x.q * n(x.u) - x.q0 * n(x.u0);
+}
+// a semi-finished product's new amount: its ingredients change in proportion
+function tmScale(x, q) {
+  const fromStart = !(x.q > 0), r = fromStart ? (x.q0 > 0 ? q / x.q0 : 0) : q / x.q;
+  const walk = c => { c.q = fromStart ? c.q0 * r : c.q * r; if (c.semi) c.children.forEach(walk); };
+  x.children.forEach(walk);
+}
+const tmChanged = x => x.added || x.removed || Math.abs(x.q - x.q0) > 1e-9 || x.u !== x.u0 || x.children.some(tmChanged);
+// the dish with the test numbers (as on the server: margin on the price without VAT, food cost of the price with VAT)
+function testResult(T, d) {
+  const changed = T.nodes.some(tmChanged) || T.added.length > 0;
+  const cost = !changed ? T.base : T.base + T.nodes.reduce((a, x) => a + tmCost(x) - n(x.c0), 0) + T.added.reduce((a, x) => a + tmCost(x), 0);
+  const econ = (price, c) => { if (!(price > 0)) return { margin: null, food: null }; const nv = price / 1.18; return { margin: Math.round((nv - c) / nv * 1000) / 10, food: Math.round(c / price * 10000) / 100 }; };
+  const now = !changed && T.price === T.price0 ? { margin: d.margin, food: d.foodCostPct } : econ(T.price, cost);
+  const delivery = d.delivery ? { ...d.delivery } : d.delivery;
+  for (const k of Object.keys(T.dl)) if (T.dl[k] !== T.dl0[k]) delivery[k] = { ...d.delivery[k], price: n(T.dl[k]), now: n(T.dl[k]), promo: 0 };
+  return { price: T.price, cost: r4(cost), margin: now.margin, food: now.food, delivery, was: { cost: T.base, margin: d.margin, food: d.foodCostPct } };
+}
+// a Menu table row with the test numbers while its dish is in test mode
+function testRow(d) {
+  const T = S.menu && S.menu.test;
+  if (!T || T.id !== d.id || !T.res) return d;
+  const r = T.res;
+  return { ...d, test: true, price: r.price, cost: r.cost, costEstimated: false, costPartial: false, margin: r.margin, foodCostPct: r.food, delivery: r.delivery };
+}
+const costCellHtml = d => (d.cost !== null ? m2(d.cost) + (d.costEstimated ? "*" : "") + (d.costPartial ? " ⚠" : "") : "—");
+const marginCellHtml = d => `<span class="pill ${marginCls(d.margin)}">${d.margin !== null ? d.margin.toFixed(1) + "%" : "—"}</span>`;
+const foodCellHtml = d => (d.foodCostPct !== null ? d.foodCostPct.toFixed(2) + "%" : "—");
+const testPill = d => (d.test ? ` <span class="pill warn test-pill">${esc(t("tm_tag"))}</span>` : "");
+// repaint the dish's table row (and its open delivery row) without redrawing the table
+function paintTestRow(view, d, comm, range) {
+  const tr = $$(".dish-row", view).find(x => x.dataset.id === d.id);
+  if (!tr) return;
+  const x = testRow(d), c = tr.cells;
+  const pill = $(".test-pill", c[1]);
+  if (pill) pill.remove();
+  if (x.test) $("b", c[1]).insertAdjacentHTML("afterend", testPill(x));
+  c[4].innerHTML = x.price ? m2(x.price) : "—";
+  const tmp = document.createElement("div");
+  tmp.innerHTML = dlCell(x, false);
+  const dt = $(".dl-txt", c[5]), nt = $(".dl-txt", tmp);
+  if (dt && nt) dt.innerHTML = nt.innerHTML;
+  c[6].innerHTML = costCellHtml(x); c[7].innerHTML = marginCellHtml(x); c[8].innerHTML = foodCellHtml(x);
+  const next = tr.nextElementSibling;
+  if (next && next.classList.contains("dl-row")) next.cells[0].innerHTML = dlApps(x, comm, range);
+}
+
 async function renderDishDetail(view, id, range, fresh) {
   const box = $("#dishDetail", view);
   if (!box) return;
@@ -2160,6 +2233,8 @@ async function renderDishDetail(view, id, range, fresh) {
   try { d = await loadSyrve("menu/dish", `${rangeQuery(range)}&id=${encodeURIComponent(id)}`, fresh); }
   catch (e) { box.innerHTML = `<div class="notice bad">${esc(e.message)}</div>`; return; }
   const M = S.menu;
+  if (M.open !== id) return;
+  const comm = await loadData("delivery").catch(() => DEFAULTS.delivery());
   if (M.open !== id) return;
   const unitOf = u => (u ? "/" + esc(u) : "");
   const anyMissing = d.tree.missing || d.flat.some(x => x.missing);
@@ -2193,21 +2268,161 @@ async function renderDishDetail(view, id, range, fresh) {
   const chart = (range.from === range.to ? (s.byHour || []).map(h => ({ label: pad(h.hour) + ":00", value: h.qty, tip: `${pad(h.hour)}:00 — ${qtyFmt(h.qty)} · ${money(h.revenue)}` }))
     : (() => { const pts = []; for (let day = range.from; day <= range.to; day = shiftDay(day, 1)) { const x = (s.byDay || []).find(v => v.day === day) || { qty: 0, revenue: 0 }; pts.push({ label: dm(day), value: x.qty, tip: `${dmy(day)} — ${qtyFmt(x.qty)} · ${money(x.revenue)}` }); } return pts; })());
 
+  // ── test mode (see testStart): editable recipe, prices and the results, old → new ──
+  const T = () => (M.test && M.test.id === d.id ? M.test : null);
+  let nodeMap = new Map();
+  const tmRows = (nodes, level) => nodes.map(x => {
+    nodeMap.set(x.key, x);
+    const open = M.opened.has(x.key), pad = `padding-left:${12 + level * 22}px`;
+    const name = `${x.semi ? `<button type="button" class="tw" aria-expanded="${open}">${open ? "▾" : "▸"}</button>` : `<span class="tw"></span>`}${esc(x.name)}${x.semi ? ` <span class="tag">${esc(t("semi"))}</span>` : ""}${x.added ? ` <span class="pill neutral">${esc(t("tm_added"))}</span>` : ""}`;
+    const cls = x.semi ? "semi" : level ? "child" : "";
+    if (x.removed) return `<tr class="${cls} tm-removed"><td style="${pad}">${name}</td><td class="r num">${qtyFmt(x.q0)} ${esc(x.unit)}</td><td></td><td class="r num">${x.c0 !== null ? m2(x.c0) : "—"}</td>
+      <td class="r"><button type="button" class="btn small" data-restore="${x.key}">↺ ${esc(t("tm_restore"))}</button></td></tr>`;
+    return `<tr class="${cls}"><td style="${pad}"${x.semi ? ` data-toggle="${x.key}"` : ""}>${name}</td>
+      <td class="r num nowrap"><input type="number" min="0" step="any" inputmode="decimal" class="tm-in" data-f="q" data-k="${x.key}" value="${r4(x.q)}"> ${esc(x.unit)}</td>
+      <td class="r num nowrap">${x.semi ? `<span data-su="${x.key}"></span>` : `<input type="number" min="0" step="any" inputmode="decimal" class="tm-in" data-f="u" data-k="${x.key}" value="${x.u === null || x.u === undefined ? "" : x.u}" placeholder="${esc(t("tm_noprice"))}">`}${unitOf(x.unit)}</td>
+      <td class="r num" data-c="${x.key}"></td>
+      <td class="r"><button type="button" class="icon-btn" data-rm="${x.key}" title="${esc(t("tm_remove"))}" aria-label="${esc(t("tm_remove"))}">✕</button></td></tr>` + (x.semi && open ? tmRows(x.children, level + 1) : "");
+  }).join("");
+  const tmTable = () => {
+    nodeMap = new Map();
+    const X = T();
+    return (allSemi.length ? `<div class="rcp-tools"><button type="button" class="btn small" data-allsemi>${esc(t(allOpen() ? "semi_close_all" : "semi_open_all"))}</button></div>` : "") +
+      `<table class="rcp tm-table"><thead><tr><th>${esc(t("ingredient"))}</th><th class="r">${esc(t("qty"))}</th><th class="r">${esc(t("unit_price"))}</th><th class="r">${esc(t("value"))}</th><th></th></tr></thead>
+      <tbody>${tmRows(X.nodes, 0)}${tmRows(X.added, 0)}
+        <tr class="tm-add"><td colspan="5"><input type="search" class="tm-search" placeholder="${esc(t("tm_search"))}…" autocomplete="off"><div class="tm-results"></div></td></tr></tbody>
+      <tfoot><tr><td colspan="3">${esc(t("total_cost"))}</td><td class="r num" data-o="total"></td><td></td></tr></tfoot></table>
+      <div class="rcp-note">${esc(t("tm_tree_note"))}</div>`;
+  };
+  const tmKpis = () => `<div class="dish-kpis tm-kpis">
+      <div><input type="number" min="0" step="0.5" inputmode="decimal" class="tm-in tm-big" data-f="price" value="${T().price ?? ""}"><span>${esc(t("price_vat"))}</span></div>
+      <div data-o="cost"></div><div data-o="margin"></div><div data-o="food"></div></div>`;
+  const tmApps = () => {
+    const X = T(), apps = DL_APPS.filter(([k]) => k in X.dl);
+    return apps.length ? `<div class="tm-apps">${apps.map(([k, label]) => `<div class="tm-app"><div class="dl-name">${label} <span class="muted small">${esc(t("tm_dlprice"))}</span></div>
+      <div><input type="number" min="0" step="0.5" inputmode="decimal" class="tm-in" data-f="dl" data-k="${k}" value="${X.dl[k] ?? ""}"> ${CURRENCY}</div><div data-o="dl-${k}"></div></div>`).join("")}</div>` : "";
+  };
+  const tmDelta = (now, was, kind, goodUp) => {
+    if (now === null || was === null || now === undefined || was === undefined) return "";
+    const dd = now - was, dec = kind === "p1" ? 1 : 2, fmt = v => (kind === "money" ? m2(v) : v.toFixed(dec) + "%");
+    if (Math.abs(dd) < (kind === "p1" ? 0.05 : 0.005)) return `<em class="muted">${esc(t("tm_same"))}</em>`;
+    const bad = goodUp ? dd < 0 : dd > 0;
+    return `<em class="${bad ? "bad" : "good"}-text">${esc(t("tm_was"))} ${fmt(was)} · ${dd > 0 ? "+" : "−"}${kind === "money" ? m2(Math.abs(dd)) : Math.abs(dd).toFixed(dec) + " " + esc(t("tm_pp"))}</em>`;
+  };
+  // recalculate and repaint the numbers only (the inputs keep their focus)
+  const tmRefresh = () => {
+    const X = T();
+    if (!X) return;
+    const R = X.res = testResult(X, d);
+    for (const [key, x] of nodeMap) {
+      const c = $(`[data-c="${key}"]`, box);
+      if (c) c.innerHTML = !x.semi && (x.u === null || x.u === undefined) && x.c0 === null ? `<span class="bad-text">—</span>` : m2(tmCost(x));
+      const su = $(`[data-su="${key}"]`, box);
+      if (su) su.textContent = x.q > 0 ? m2(tmCost(x) / x.q) : "—";
+      $$(`.tm-in[data-k="${key}"]`, box).forEach(el => {
+        if (el.dataset.f === "q" && el !== document.activeElement) el.value = r4(x.q);
+        el.classList.toggle("chg", x.added || (el.dataset.f === "q" ? Math.abs(x.q - x.q0) > 1e-9 : x.u !== x.u0));
+      });
+    }
+    const out = (k, html) => { const el = $(`[data-o="${k}"]`, box); if (el) el.innerHTML = html; };
+    $('.tm-in[data-f="price"]', box)?.classList.toggle("chg", X.price !== X.price0);
+    out("cost", `<b>${m2(R.cost)}</b><span>${esc(t("cost_short"))}</span>${tmDelta(R.cost, R.was.cost, "money", false)}`);
+    out("margin", `<b class="${marginCls(R.margin)}-text">${R.margin !== null ? R.margin.toFixed(1) + "%" : "—"}</b><span>${esc(t("margin_novat"))}</span>${tmDelta(R.margin, R.was.margin, "p1", true)}`);
+    out("food", `<b>${R.food !== null ? R.food.toFixed(2) + "%" : "—"}</b><span>${esc(t("food_cost_vat"))}</span>${tmDelta(R.food, R.was.food, "p2", false)}`);
+    out("total", m2(R.cost));
+    for (const k of Object.keys(X.dl)) {
+      const now = dlEconomics(n(X.dl[k]), R.cost, comm[k]), was = dlEconomics(n(X.dl0[k]), R.was.cost, comm[k]);
+      out("dl-" + k, `${now.c !== null ? `<span class="small muted">${esc(t("after_comm"))} (${now.c}%): ${m2(now.net)}</span>` : `<span class="small muted">${esc(t("comm_missing"))}</span>`}
+        <div><span class="pill ${marginCls(now.margin)}">${now.margin !== null ? now.margin.toFixed(1) + "%" : "—"}</span> <span class="small muted">${esc(t("margin"))}</span> ${tmDelta(now.margin, was.margin, "p1", true)}</div>
+        <div><b>${now.food !== null ? now.food.toFixed(2) + "%" : "—"}</b> <span class="small muted">Food cost</span> ${tmDelta(now.food, was.food, "p2", false)}</div>`);
+      $(`.tm-in[data-f="dl"][data-k="${k}"]`, box)?.classList.toggle("chg", X.dl[k] !== X.dl0[k]);
+    }
+    paintTestRow(view, d, comm, range);
+  };
+  const tmWire = () => {
+    box.oninput = e => {
+      const el = e.target, X = T();
+      if (!X || !el.classList.contains("tm-in")) return;
+      const raw = el.value.trim(), v = raw === "" ? null : Number(raw);
+      if (v !== null && (!Number.isFinite(v) || v < 0)) return;
+      const f = el.dataset.f;
+      if (f === "price") X.price = v;
+      else if (f === "dl") X.dl[el.dataset.k] = v;
+      else {
+        const x = nodeMap.get(el.dataset.k);
+        if (!x) return;
+        if (f === "u") x.u = v;
+        else { const q = v ?? 0; if (x.semi) tmScale(x, q); x.q = q; }
+      }
+      tmRefresh();
+    };
+    $$("[data-rm]", box).forEach(b => b.addEventListener("click", e => {
+      e.stopPropagation();
+      const X = T(), k = b.dataset.rm;
+      if (k.startsWith("a")) X.added = X.added.filter(x => x.key !== k);
+      else { const x = nodeMap.get(k); if (x) x.removed = true; }
+      draw();
+    }));
+    $$("[data-restore]", box).forEach(b => b.addEventListener("click", e => { e.stopPropagation(); const x = nodeMap.get(b.dataset.restore); if (x) x.removed = false; draw(); }));
+    // add an ingredient: Syrve's goods and semi-finished products with their cost price
+    const sIn = $(".tm-search", box), sOut = $(".tm-results", box);
+    let timer = 0, seq = 0;
+    sIn?.addEventListener("click", e => e.stopPropagation());
+    sIn?.addEventListener("input", () => {
+      clearTimeout(timer);
+      const q = sIn.value.trim();
+      if (q.length < 2) { seq++; sOut.innerHTML = ""; return; }
+      timer = setTimeout(async () => {
+        const my = ++seq;
+        sOut.innerHTML = `<span class="muted small">${esc(t("loading"))}</span>`;
+        let r;
+        try { r = await api(`/syrve/menu/products?q=${encodeURIComponent(q)}`); }
+        catch (err) { if (my === seq) sOut.innerHTML = `<span class="bad-text small">${esc(err.message)}</span>`; return; }
+        if (my !== seq) return;
+        sOut.innerHTML = r.products.length ? r.products.map(p => `<button type="button" class="btn small" data-pick="${esc(p.id)}">${esc(p.name)}${p.type === "PREPARED" ? ` <span class="tag">${esc(t("semi"))}</span>` : ""} <span class="muted">${p.cost !== null ? m2(p.cost) + unitOf(p.unit) : esc(p.unit || "")}</span></button>`).join("")
+          : `<span class="muted small">${esc(t("tm_none"))}</span>`;
+        $$("[data-pick]", sOut).forEach(b => b.addEventListener("click", async e => {
+          e.stopPropagation();
+          const p = r.products.find(x => x.id === b.dataset.pick);
+          if (!p) return;
+          let cost = p.cost;
+          if (cost === null) { b.disabled = true; try { cost = (await api(`/syrve/menu/price?id=${encodeURIComponent(p.id)}`)).cost; } catch (_) { cost = null; } }
+          const X = T();
+          if (!X) return;
+          const key = "a" + (++X.seq);
+          X.added.push({ key, id: p.id, name: p.name, unit: p.unit, semi: false, added: true, removed: false, q0: 0, q: 0, u0: cost, u: cost, c0: 0, children: [] });
+          draw();
+          const qi = $(`.tm-in[data-f="q"][data-k="${key}"]`, box);
+          if (qi) { qi.focus(); qi.select(); }
+        }));
+      }, 300);
+    });
+    tmRefresh();
+  };
+
   const draw = () => {
     box.innerHTML = `<div class="dish-head"><div><h3>${esc(d.name)}</h3>
         <div class="muted small">${esc(t("one_unit"))}${d.unit ? " (" + esc(d.unit) + ")" : ""} · ${esc(t("sold"))}: <b>${qtyFmt(d.sold)}</b>${d.rank ? ` · ${esc(t("rank"))} #${d.rank}` : ""}</div>
-        <div class="seg">${["tree", "flat"].map(v => `<button type="button" data-view="${v}" class="${M.view === v ? "on" : ""}">${esc(t("recipe_" + v))}</button>`).join("")}</div></div>
-      <div class="dish-kpis"><div><b>${d.price ? m2(d.price) : "—"}</b><span>${esc(t("price_vat"))}</span></div><div><b>${d.cost !== null ? m2(d.cost) + (d.costEstimated ? "*" : "") : "—"}</b><span>${esc(t("cost_short"))}</span></div>
-        <div><b class="${marginCls(d.margin)}-text">${d.margin !== null ? d.margin.toFixed(1) + "%" : "—"}</b><span>${esc(t("margin_novat"))}</span></div><div><b>${d.foodCostPct !== null ? d.foodCostPct.toFixed(2) + "%" : "—"}</b><span>${esc(t("food_cost_vat"))}</span></div></div></div>
+        ${T() ? "" : `<div class="seg">${["tree", "flat"].map(v => `<button type="button" data-view="${v}" class="${M.view === v ? "on" : ""}">${esc(t("recipe_" + v))}</button>`).join("")}</div>`}<button type="button" class="btn small tm-toggle ${T() ? "primary" : ""}" data-test>${esc(t(T() ? "tm_off" : "tm_mode"))}</button></div>
+      ${T() ? tmKpis() : `<div class="dish-kpis"><div><b>${d.price ? m2(d.price) : "—"}</b><span>${esc(t("price_vat"))}</span></div><div><b>${d.cost !== null ? m2(d.cost) + (d.costEstimated ? "*" : "") : "—"}</b><span>${esc(t("cost_short"))}</span></div>
+        <div><b class="${marginCls(d.margin)}-text">${d.margin !== null ? d.margin.toFixed(1) + "%" : "—"}</b><span>${esc(t("margin_novat"))}</span></div><div><b>${d.foodCostPct !== null ? d.foodCostPct.toFixed(2) + "%" : "—"}</b><span>${esc(t("food_cost_vat"))}</span></div></div>`}</div>
+      ${T() ? tmApps() + `<div class="notice tm-notice">${esc(t("tm_note"))}</div>` : ""}
       ${anyMissing ? `<div class="notice">${esc(t("missing_price"))}</div>` : ""}
       ${d.tree.estimated || d.flat.some(x => x.estimated) ? `<div class="rcp-note">${esc(t("estimated_note"))}</div>` : ""}
-      ${d.tree.children.length ? (M.view === "flat" ? flatHtml() : treeHtml()) : `<div class="empty">${esc(t("no_recipe"))}</div>`}
+      ${d.tree.children.length || T() ? (T() ? tmTable() : M.view === "flat" ? flatHtml() : treeHtml()) : `<div class="empty">${esc(t("no_recipe"))}</div>`}
       <div class="dish-sales"><h4>${esc(t("sold_when"))} · ${esc(rangeLabel(range))}</h4>
         ${s.error ? `<div class="notice bad">${esc(s.error)}</div>` : chart.some(p => p.value) ? barChart(chart, { height: 170, width: Math.max(320, box.clientWidth - 32) }) : `<div class="empty">${esc(t("no_entries"))}</div>`}</div>`;
     wireChartHover(box);
     $$("[data-view]", box).forEach(b => b.addEventListener("click", e => { e.stopPropagation(); M.view = b.dataset.view; draw(); }));
     $$("[data-toggle]", box).forEach(b => b.addEventListener("click", e => { e.stopPropagation(); const k = b.dataset.toggle; if (M.opened.has(k)) M.opened.delete(k); else M.opened.add(k); draw(); }));
     $$("[data-allsemi]", box).forEach(b => b.addEventListener("click", e => { e.stopPropagation(); M.opened = new Set(allOpen() ? [] : allSemi); draw(); }));
+    $$("[data-test]", box).forEach(b => b.addEventListener("click", e => {
+      e.stopPropagation();
+      M.test = T() ? null : testStart(d); // pressing it again drops every change
+      draw();
+      if (!M.test) paintTestRow(view, d, comm, range);
+    }));
+    if (T()) tmWire(); else box.oninput = null;
   };
   draw();
 }
@@ -3677,6 +3892,12 @@ function demoApi(path, opts) {
     };
     return { value: samples[key] };
   }
+  if (path.startsWith("/syrve/menu/products")) {
+    const q = (new URLSearchParams(path.split("?")[1] || "").get("q") || "").toLowerCase();
+    const all = [["p1", "მოცარელა", "GOODS", "კგ", 20], ["p2", "პარმეზანი", "GOODS", "კგ", 48], ["p3", "პესტო ნ/ფ", "PREPARED", "კგ", null], ["p4", "ზეითუნი", "GOODS", "კგ", null]];
+    return { products: all.filter(x => x[1].toLowerCase().includes(q)).map(([id, name, type, unit, cost]) => ({ id, name, type, unit, cost })) };
+  }
+  if (path.startsWith("/syrve/menu/price")) return { id: "", cost: 31.5 };
   if (path.startsWith("/syrve/menu/dish")) {
     const leaf = (name, unit, qty, price) => ({ id: name, name, unit, qty, semi: false, unitCost: price, cost: Math.round(qty * price * 10000) / 10000, missing: false, children: [] });
     const semi = (name, unit, qty, children) => { const cost = children.reduce((a, c) => a + c.cost, 0); return { id: name, name, unit, qty, semi: true, unitCost: Math.round(cost / qty * 100) / 100, cost, missing: false, children }; };
@@ -3687,7 +3908,9 @@ function demoApi(path, opts) {
     tree.cost = tree.children.reduce((a, c) => a + c.cost, 0);
     const by = new Map(); const walk = x => { if (x.semi) return x.children.forEach(walk); const y = by.get(x.name) || { name: x.name, unit: x.unit, qty: 0, cost: 0, missing: false }; y.qty += x.qty; y.cost += x.cost; by.set(x.name, y); }; tree.children.forEach(walk);
     const flat = [...by.values()].map(y => ({ ...y, unitCost: y.qty ? Math.round(y.cost / y.qty * 100) / 100 : null })).sort((a, b) => b.cost - a.cost);
-    return { id: "d1", name: "ფოკაჩა მარგარიტა", unit: "ც", sold: 41, rank: 2, price: 18, cost: 4.6, margin: 69.8, foodCostPct: 25.6, tree, flat,
+    const dishId = new URLSearchParams(path.split("?")[1] || "").get("id") || "d1";
+    return { id: dishId, name: "ფოკაჩა მარგარიტა", unit: "ც", sold: 41, rank: 2, price: 18, cost: 4.6, margin: 69.8, foodCostPct: 25.6, tree, flat,
+      delivery: { wolt: { price: 22, now: 22, promo: 0, qty: 6, last: todayISO() }, glovo: { price: 22, now: 17.6, promo: 20, qty: 3, last: todayISO() } },
       sales: { byHour: [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map((h, i) => ({ hour: h, qty: [1, 2, 3, 6, 7, 4, 2, 2, 3, 4, 5, 2][i], revenue: [1, 2, 3, 6, 7, 4, 2, 2, 3, 4, 5, 2][i] * 18 })), byDay: [] } };
   }
   if (path.startsWith("/syrve/menu/monthly")) {
@@ -3702,7 +3925,7 @@ function demoApi(path, opts) {
   if (path.startsWith("/syrve/menu")) {
     const rows = [["ფოკაჩა კლასიკური", "ფოკაჩა", 58, 12, 2.9], ["ფოკაჩა მარგარიტა", "ფოკაჩა", 41, 18, 4.6], ["ფოკაჩა როზმარინით", "ფოკაჩა", 33, 13, 3.1],
       ["ფოკაჩა პროშუტოთი", "ფოკაჩა", 21, 24, 8.9], ["ლიმონათი", "სასმელი", 19, 7, 1.4], ["ესპრესო", "ყავა", 16, 5, 0.9], ["ფოკაჩა ტრიუფელით", "ფოკაჩა", 6, 28, 13.5], ["ტირამისუ", "დესერტი", 0, 14, 4.2]];
-    const dishes = rows.map(([name, group, sold, price, cost], i) => { const nv = price / 1.18; return { id: "d" + i, name, group, unit: "ც", type: "DISH", sold, revenue: sold * price, cost, costPartial: false, hasRecipe: i !== 4,
+    const dishes = rows.map(([name, group, sold, price, cost], i) => { const nv = price / 1.18; return { id: "d" + i, name, group, unit: "ც", type: "DISH", sold, revenue: sold * price, cost, costPartial: false, hasRecipe: i !== 4, delivery: i % 2 ? undefined : { wolt: { price: price + 4, now: price + 4, promo: 0, qty: 6, last: todayISO() }, glovo: { price: price + 4, now: Math.round((price + 4) * 80) / 100, promo: 20, qty: 3, last: todayISO() } },
       price, priceNoVat: Math.round(nv * 100) / 100, margin: Math.round((nv - cost) / nv * 1000) / 10, foodCostPct: Math.round(cost / price * 1000) / 10, rank: sold ? i + 1 : null }; });
     const qs = new URLSearchParams(path.split("?")[1] || ""), from = qs.get("from") || todayISO(), to = qs.get("to") || from;
     const salesDays = Math.round((new Date(to + "T12:00:00") - new Date(from + "T12:00:00")) / 864e5) + 1;
