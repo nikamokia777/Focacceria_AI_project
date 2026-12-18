@@ -10,7 +10,7 @@
 //   COMPANY_TIN (our tax ID — transfers to it are between our own accounts, not supplier payments)
 
 import { listOutgoingWaybills } from "./rsge.js";
-import { buildMenu, buildDish, buildMenuMonthly, loadBase } from "./menu.js";
+import { buildMenu, buildDish, buildMenuMonthly, loadBase, searchProducts, productPrice } from "./menu.js";
 import { bankConfigured, loadBankSettings, saveBankSettings, loadBankState, syncStep, bumpVersion, loadVersion } from "./bank.js";
 import { syncWaybills } from "./waybills.js";
 import { buildDebts, saveDecision, dropOldDebtsData } from "./debts.js";
@@ -113,6 +113,12 @@ export async function handleDashboard(request, env, path) {
         const ttl = to >= today ? 60 : 3600;
         if (parts[1] === "menu") {
           if (parts[2] === "monthly") return json(await buildMenuMonthly(env, url.searchParams.get("months") === "12" ? 12 : 6, fresh));
+          // test mode: ingredients to add, and one product's cost price (read only)
+          if (parts[2] === "products") return json(await searchProducts(env, String(url.searchParams.get("q") || "").slice(0, 60)));
+          if (parts[2] === "price") {
+            const r = await productPrice(env, String(url.searchParams.get("id") || "").toLowerCase().slice(0, 100));
+            return r.error ? json(r, 404) : json(r);
+          }
           if (parts[2] === "dish") {
             const id = String(url.searchParams.get("id") || "").toLowerCase().slice(0, 100);
             if (!id) return json({ error: "id required" }, 400);

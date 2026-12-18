@@ -425,6 +425,38 @@ export async function buildDish(env, id, from, to, fresh = false) {
   return { ...dish, tree, flat: flatten(tree), sales, recipesError: base.recipesError, costError: costs.error, pricesPending: ids.filter((x) => costs.unit(x) === null && !costs.store.unit[x]).length };
 }
 
+// ── test mode: ingredients to add to a recipe (read only, nothing goes to Syrve) ──
+// Raw goods and semi-finished products whose name contains `q` (at most 20), with the cost price we
+// already know: Syrve's unit cost from KV, or a semi-finished product's recipe priced from KV.
+const INGREDIENT_TYPES = new Set(["GOODS", "PREPARED"]);
+export async function searchProducts(env, q) {
+  const needle = String(q || "").trim().toLowerCase();
+  if (needle.length < 2) return { products: [] };
+  const base = await loadBase(env, false);
+  const store = (await env.STORE.get(COSTS_KEY, "json")) || { unit: {}, dish: {} };
+  const known = { unit: (id) => (store.unit[id] ? store.unit[id][0] : null), dish: () => null };
+  const products = Object.entries(base.products)
+    .filter(([, p]) => INGREDIENT_TYPES.has(p[1]) && String(p[0]).toLowerCase().includes(needle))
+    .sort((a, b) => String(a[1][0]).localeCompare(String(b[1][0])))
+    .slice(0, 20)
+    .map(([id, p]) => {
+      const c = unitCost(base, known, id);
+      return { id, name: p[0], type: p[1], unit: p[2], cost: c.cost === null || c.partial ? null : round(c.cost, 4) };
+    });
+  return { products };
+}
+
+// One product's cost price for test mode: read from Syrve when it isn't in KV yet (its recipe too).
+export async function productPrice(env, id) {
+  const base = await loadBase(env, false);
+  const p = base.products[id];
+  if (!p) return { error: "not_found" };
+  const ids = [id, ...treeIds(base, id)];
+  const costs = await syrveCosts(env, base, () => ids, 20);
+  const c = unitCost(base, costs, id);
+  return { id, name: p[0], unit: p[2], cost: c.cost === null || c.partial ? null : round(c.cost, 4), costError: costs.error };
+}
+
 // ── month by month (the MENU tab's diagram) ──────────────────────────────────
 // Sales per dish and month for the last `months` months, this month included, with the cost Syrve
 // booked at the time of sale (ProductCostBase.ProductCost), so a past month's margin uses that month's
