@@ -299,6 +299,9 @@ const T = {
     pr_purpose_none: "{n} გადარიცხვის დანიშნულებაში ეს მომწოდებელია — იხ. ზემოთ",
     cd_other: "სხვა ხარჯი (ბარათით)",
     cd_none_hint: "{n} ბარათით გადახდა შეიძლება ამ მომწოდებლის იყოს — იხ. „ბარათით“",
+    wb_open: "პროდუქტების ნახვა", wb_loading: "იკითხება rs.ge-დან…", wb_nf: "rs.ge-ზე ეს ზედნადები ვერ მოიძებნა", wb_err: "პროდუქტები ვერ წავიკითხე", wb_retry: "თავიდან",
+    wb_empty: "ზედნადებში პროდუქტები არ არის", wb_product: "პროდუქტი", wb_qty: "რაოდენობა", wb_price: "ფასი", wb_sum: "თანხა", wb_diff: "პროდუქტების ჯამი",
+    df_only: "ნაჩვენებია მხოლოდ:", df_all: "ყველას ჩვენება", df_back: "უკან ვალებში", df_also: "კიდევ:", df_empty: "ამ მომწოდებელზე აქ აღარაფერია გადასაწყვეტი", df_go: "მიზეზის ნახვა",
   },
   en: {
     dashboard: "Dashboard", home: "← Home", password: "Password", login: "Log in", logout: "Log out",
@@ -579,6 +582,9 @@ const T = {
     pr_purpose_none: "{n} transfer(s) name this supplier in the purpose — see above",
     cd_other: "Other expenses (card)",
     cd_none_hint: "{n} card payment(s) may belong to this supplier — see “Card payments”",
+    wb_open: "Show the products", wb_loading: "Reading from rs.ge…", wb_nf: "rs.ge has no waybill with this number", wb_err: "Couldn't read the products", wb_retry: "Try again",
+    wb_empty: "No products on this waybill", wb_product: "Product", wb_qty: "Quantity", wb_price: "Price", wb_sum: "Sum", wb_diff: "Sum of the products",
+    df_only: "Showing only:", df_all: "Show all", df_back: "Back to debts", df_also: "Also:", df_empty: "Nothing left to decide here for this supplier", df_go: "Show the cause",
   },
 };
 
@@ -602,6 +608,9 @@ const S = {
   debtQuery: "",
   debtTab: store.get("dash_debt_tab") || "debts",  // debts | nowb | problems | over
   debtOpen: "",                                    // Debts: the open row ("s:<code>" supplier, "r:<recipient>" recipient)
+  debtFocus: null,                                 // Debts: { tin, q } — „ბარათით“ / „პრობლემები“ show only this supplier (q: the search to bring back)
+  debtWb: new Set(),                               // Debts: the waybills whose products are open ("<place>|<number>")
+  wbGoods: {},                                     // … and their products, by number and amount (promises)
   liveTimer: null,
 };
 
@@ -2885,9 +2894,43 @@ async function renderDishDetail(view, id, range, fresh) {
 // purchases: count for a supplier only after the CEO confirms). Answers go to /debts/decide.
 const DEBT_TABS = ["debts", "nowb", "cards", "problems", "over", "exp"];
 
-// a supplier's waybills, transfers and payments outside the bank (subtabs 1 and 4)
+// A waybill number that opens its products in a row under its table row. `place` keeps the same waybill
+// apart when the page shows it twice.
+const wbLink = (place, num, amount, label) => `<button type="button" class="wb-link" data-wk="${esc(place)}|${esc(num)}" data-wb="${esc(num)}" data-wa="${esc(amount ?? "")}" aria-expanded="false" title="${esc(t("wb_open"))}">${label || esc(num)}</button>`;
+function wbGoodsHtml(g) {
+  if (!g.lines.length) return `<div class="muted small">${esc(t("wb_empty"))}</div>`;
+  const total = g.lines.reduce((a, l) => a + n(l[4]), 0);
+  return `<table class="mini"><thead><tr><th>${esc(t("wb_product"))}</th><th class="r">${esc(t("wb_qty"))}</th><th class="r">${esc(t("wb_price"))}</th><th class="r">${esc(t("wb_sum"))}</th></tr></thead>
+    <tbody>${g.lines.map(([name, q, unit, price, sum]) => `<tr><td>${esc(name)}</td><td class="r num nowrap">${qtyFmt(q)} ${esc(unit)}</td><td class="r num nowrap">${money(price)}</td><td class="r num nowrap">${money(sum)}</td></tr>`).join("")}</tbody>
+    ${Math.abs(total - n(g.amount)) > 0.01 ? `<tfoot><tr><td colspan="3">${esc(t("wb_diff"))}</td><td class="r num nowrap">${money(total)}</td></tr></tfoot>` : ""}</table>`;
+}
+function wbClose(btn) {
+  const next = btn.closest("tr").parentElement.querySelectorAll(":scope > tr.wb-goods");
+  [...next].filter(x => x.dataset.wk === btn.dataset.wk).forEach(x => x.remove());
+  btn.setAttribute("aria-expanded", "false");
+}
+async function wbShow(btn) {
+  const tr = btn.closest("tr"), { wb, wa, wk } = btn.dataset, key = wb + "|" + wa;
+  const row = document.createElement("tr");
+  row.className = "wb-goods"; row.dataset.wk = wk;
+  row.innerHTML = `<td colspan="${[...tr.cells].reduce((a, c) => a + c.colSpan, 0)}"><div class="wb-box"><div class="muted small">📄 ${esc(wb)}</div><div class="wb-in muted small">${esc(t("wb_loading"))}</div></div></td>`;
+  tr.after(row);
+  btn.setAttribute("aria-expanded", "true");
+  const box = $(".wb-in", row);
+  try {
+    const g = await (S.wbGoods[key] = S.wbGoods[key] || api(`/debts/waybill?n=${encodeURIComponent(wb)}&a=${encodeURIComponent(wa)}`));
+    box.className = "wb-in"; box.innerHTML = wbGoodsHtml(g);
+  } catch (e) {
+    delete S.wbGoods[key]; // the next click asks again
+    const nf = e.message === "waybill_not_found";
+    box.innerHTML = `<span class="warn-text">⚠ ${esc(t(nf ? "wb_nf" : "wb_err"))}</span>${nf ? "" : ` <span>${esc(e.message)}</span>`} <button type="button" class="btn small">${esc(t("wb_retry"))}</button>`;
+    $("button", box).addEventListener("click", () => { wbClose(btn); wbShow(btn); });
+  }
+}
+
+// a supplier's waybills, transfers and payments outside the bank (subtabs 1, 3 and 4)
 function debtDetailHtml(s) {
-  const wbRows = s.waybills.map(([num, day, amount, st]) => `<tr><td class="num">${esc(num)}</td><td class="muted">${esc(day)}</td>
+  const wbRows = s.waybills.map(([num, day, amount, st]) => `<tr class="wb-row"><td class="num">${wbLink("s:" + s.tin, num, amount)}</td><td class="muted">${esc(day)}</td>
     <td class="r num">${money(amount)}</td><td class="muted small">${st === 1 ? "✓ " + esc(t("rs_confirmed")) : ""}</td></tr>`).join("");
   const isCardHow = how => how === "card" || how === "cardauto";
   const bankOf = id => (String(id).startsWith("tbc:") ? "TBC" : "BOG");
@@ -2896,7 +2939,7 @@ function debtDetailHtml(s) {
       <div class="acc-full muted small" hidden>${acc ? esc(acc) : esc(t("acc_unknown"))}</div>`;
   const txRows = s.transfers.map(([id, date, amount, who, purpose, how, scope, rk, , wbNum, note, acc]) => `<tr><td class="muted nowrap">${esc(date)}</td><td class="r num nowrap">${money(amount)}</td>
     <td>${isCardHow(how) ? "💳 " : ""}${esc(who)}${chip(id, acc, how)}<div class="muted small clip" title="${esc(purpose)}">${esc(purpose)}</div>
-      ${isCardHow(how) ? `<div class="small ${wbNum ? "muted" : "warn-text"}">${wbNum ? esc(t("cd_wb")) + " " + esc(wbNum) : "⏳ " + esc(t("cd_wait_wb"))}</div>` : ""}
+      ${isCardHow(how) ? `<div class="small ${wbNum ? "muted" : "warn-text"}" ${wbNum ? "" : "data-wait"}>${wbNum ? wbLink("t:" + id, wbNum, amount, `${esc(t("cd_wb"))} ${esc(wbNum)}`) : "⏳ " + esc(t("cd_wait_wb"))}</div>` : ""}
       ${note ? `<div class="small">💬 ${esc(note)}</div>` : ""}</td>
     <td><span class="pill ${how === "code" ? "good" : "neutral"}">${esc(t("how_" + how))}</span>${(how === "card" || how === "dec") && scope === "tx" ? ` <span class="muted small">${esc(t(how === "card" ? "cd_scope_once" : "one_tx"))}</span>` : ""}
       ${how === "dec" || how === "card" ? `<button type="button" class="icon-btn dx-undo" data-rk="${esc(rk)}" data-scope="${esc(scope)}" data-id="${esc(id)}" title="${esc(t("undo"))}">↩</button>` : ""}
@@ -3044,6 +3087,12 @@ async function renderDebts(view, demo, fresh = false, quiet = false) {
   const connected = bank.configured.bog || bank.configured.tbc;
   const lastSync = bank.lastSyncAt ? new Date(bank.lastSyncAt) : null;
   const sellerName = new Map((r.sellers || []).map(s => [s.tin, s.name]));
+  // „პრობლემა“ and the yellow texts lead to the cause: „ბარათით“ or „პრობლემები“ with only that supplier's rows
+  const supOf = new Map(sups.map(s => [s.tin, s]));
+  const F = S.debtFocus && (dt === "cards" || dt === "problems") ? S.debtFocus.tin : "";
+  const goAttrs = (tab, tin, sec) => `data-go="${tab}" data-gotin="${esc(tin)}" data-gosec="${sec}"`;
+  const goLink = (tab, tin, sec, label, cls = "warn-text") => `<button type="button" class="go-link ${cls}" ${goAttrs(tab, tin, sec)}>${label}</button>`;
+  const causeOf = s => s.cards ? ["cards", "cards"] : s.purpose ? ["problems", "purpose"] : s.versions.length ? ["problems", "name"] : ["problems", "none"];
 
   // notices about the bank and rs.ge
   let notices = "";
@@ -3080,6 +3129,18 @@ async function renderDebts(view, demo, fresh = false, quiet = false) {
     ${x.count > x.tx.length ? `<div class="muted small">${esc(t("showing_tx").replace("{a}", x.tx.length).replace("{b}", x.count))}</div>` : ""}`;
   const rkAttrs = x => `data-rk="${esc(x.rk)}" data-count="${x.count}" data-name="${esc(x.name || x.tin || x.iban || "")}"`;
   const open = key => S.debtOpen === key;
+  let focusBar = "";
+  if (F) {
+    const s = supOf.get(F) || { tin: F, name: sellerName.get(F) || F, versions: [] };
+    const also = [dt !== "cards" && s.cards ? goLink("cards", F, "cards", `💳 ${esc(t("dt_cards"))} · ${s.cards}`, "") : "",
+      dt !== "problems" && s.purpose ? goLink("problems", F, "purpose", `${esc(t("pr_purpose"))} · ${s.purpose}`, "") : "",
+      dt !== "problems" && s.versions.length ? goLink("problems", F, "name", `${esc(t("pr_name"))} · ${s.versions.length}`, "") : "",
+      dt !== "problems" && s.none ? goLink("problems", F, "none", esc(t("pr_none")), "") : ""].filter(Boolean);
+    focusBar = `<div class="debt-focus" id="debtFocus"><span>${esc(t("df_only"))} <b>${esc(s.name)}</b> <span class="muted small">${esc(t("tax_id"))} ${esc(F)}</span></span>
+      <button type="button" class="btn small" id="dfAll">${esc(t("df_all"))}</button><button type="button" class="btn small" id="dfBack">← ${esc(t("df_back"))}</button>
+      ${also.length ? `<span class="small">${esc(t("df_also"))} ${also.join(" · ")}</span>` : ""}</div>`;
+  }
+  const noneLeft = `<div class="panel"><div class="panel-body muted">${esc(t("df_empty"))}</div></div>`;
   const supRow = (s, cols, colspan) => `<tr class="pick" data-open="s:${esc(s.tin)}">${cols}</tr>${open("s:" + s.tin) ? `<tr class="sub"><td colspan="${colspan}">${debtDetailHtml(s)}</td></tr>` : ""}`;
 
   let body = "";
@@ -3088,9 +3149,9 @@ async function renderDebts(view, demo, fresh = false, quiet = false) {
   } else if (dt === "debts") {
     const list = sups.filter(s => s.n && match(s.name, s.tin));
     const owedCell = s => s.owed > 0 ? `<b>${money(s.owed)}</b>` : s.owed < 0 ? `<span class="pill neutral">${esc(t("st_over"))}</span> ${money(-s.owed)}` : "—";
-    const status = s => [s.none || s.versions.length ? `<span class="pill warn">⚠ ${esc(t("st_problem"))}</span>` : "",
+    const status = s => [s.none || s.versions.length ? `<button type="button" class="pill warn go" title="${esc(t("df_go"))}" ${goAttrs(causeOf(s)[0], s.tin, causeOf(s)[1])}>⚠ ${esc(t("st_problem"))}</button>` : "",
       s.debtOk ? `<span class="pill neutral">✓ ${esc(t("st_debt_ok"))}</span>` : "",
-      s.cardWait ? `<span class="pill neutral" title="${esc(t("cd_wait_wb"))}">💳 ⏳ ${s.cardWait}</span>` : ""].join(" ");
+      s.cardWait ? `<button type="button" class="pill neutral go" title="${esc(t("cd_wait_wb"))}" ${goAttrs("detail", s.tin, "wait")}>💳 ⏳ ${s.cardWait}</button>` : ""].join(" ");
     body = `<div class="panel"><div class="table-wrap"><table>
       <thead><tr><th>${esc(t("supplier"))}</th><th class="r">${esc(t("col_waybills"))}</th><th class="r">${esc(t("returns_col"))}</th><th class="r">${esc(t("paid_all"))}</th><th class="r">${esc(t("owed"))}</th><th></th></tr></thead>
       <tbody>${list.map(s => supRow(s, `<td><b>${esc(s.name)}</b><div class="muted small">${esc(t("tax_id"))} ${esc(s.tin)}</div></td>
@@ -3137,23 +3198,24 @@ async function renderDebts(view, demo, fresh = false, quiet = false) {
             || `<tr><td colspan="5" class="empty">${esc(t("no_entries"))}</td></tr>`}</tbody>
         </table></div></div>`;
   } else if (dt === "cards") {
-    const openRows = CD.open.filter(c => match(c.shop, c.shopKa, c.last4, c.purpose, ...c.suggest.map(s => s.name + " " + s.tin + " " + s.num), ...c.names.map(s => s.name)));
+    const openRows = CD.open.filter(c => (!F || c.suggest.some(s => s.tin === F)) && match(c.shop, c.shopKa, c.last4, c.purpose, ...c.suggest.map(s => s.name + " " + s.tin + " " + s.num), ...c.names.map(s => s.name)));
     const otherRows = CD.other.filter(x => match(x.name, x.shopKa, x.comment));
     const gapLabel = g => g ? t("cd_days").replace("{n}", g) : t("cd_same_day");
     const shopCell = c => `<b>${esc(c.shop)}</b>${c.shopKa ? ` <span class="muted">${esc(c.shopKa)}</span>` : ""}
       <div class="muted small">${c.last4 ? `${esc(t("cd_card"))} ••${esc(c.last4)}` : ""}${c.mcc ? ` · MCC ${esc(c.mcc)}` : ""}${c.count > 1 ? ` · ${esc(t("cd_shop_n").replace("{n}", c.count))}` : ""}</div>`;
     const pick = c => `<select class="dc-sup" style="max-width:340px">
         ${c.suggest.length ? "" : `<option value="">${esc(t("cd_pick"))}</option>`}
-        ${c.suggest.length ? `<optgroup label="${esc(t("cd_by_amount"))}">${c.suggest.map(s => `<option value="${esc(s.tin)}">${esc(s.name)} · ${esc(t("cd_wb"))} ${esc(s.num)} · ${esc(s.day)} (${esc(gapLabel(s.gap))})</option>`).join("")}</optgroup>` : ""}
+        ${c.suggest.length ? `<optgroup label="${esc(t("cd_by_amount"))}">${c.suggest.map(s => `<option value="${esc(s.tin)}" ${F && s.tin === F ? "selected" : ""}>${esc(s.name)} · ${esc(t("cd_wb"))} ${esc(s.num)} · ${esc(s.day)} (${esc(gapLabel(s.gap))})</option>`).join("")}</optgroup>` : ""}
         ${c.names.length ? `<optgroup label="${esc(t("cd_by_name"))}">${c.names.map(s => `<option value="${esc(s.tin)}">${esc(s.name)}</option>`).join("")}</optgroup>` : ""}
         <optgroup label="${esc(t("cd_all_sellers"))}">${(r.sellers || []).map(s => `<option value="${esc(s.tin)}">${esc(s.name)} · ${esc(s.tin)}</option>`).join("")}</optgroup>
       </select>${c.suggest.length
-        ? `<div class="muted small">📄 ${esc(t("cd_wb"))} ${esc(c.suggest[0].num)} · ${esc(c.suggest[0].day)} · ${esc(gapLabel(c.suggest[0].gap))}${c.suggest.length > 1 ? ` · +${c.suggest.length - 1}` : ""}</div>`
+        ? c.suggest.map(s => `<div class="muted small">📄 ${wbLink("c:" + c.id + ":" + s.tin, s.num, s.amount, `${esc(t("cd_wb"))} ${esc(s.num)}`)} · ${esc(s.day)} · ${esc(gapLabel(s.gap))}${c.suggest.length > 1 ? ` · ${esc(s.name)}` : ""}</div>`).join("")
         : `<div class="small warn-text">⚠ ${esc(t("cd_no_wb"))}</div>`}`;
     const scopeTag = x => x.scope === "tx" ? ` <span class="pill neutral">${esc(t("cd_scope_once"))}</span>` : "";
-    body = `<div class="muted small" style="margin:-6px 0 14px">${CD.auto ? `💳 ${esc(t("how_cardauto"))}: ${CD.auto} · ${money(CD.autoTotal || 0)} · ` : ""}✓ ${esc(t("cd_confirmed"))}: ${CD.paid || 0} · ${money(CD.paidTotal || 0)}${CD.waiting ? ` · <span class="warn-text">⏳ ${esc(t("cd_wait_wb"))}: ${CD.waiting}</span>` : ""} — ${esc(t("cd_confirmed_hint"))}</div>
+    const waiters = sups.filter(s => s.cardWait);
+    body = F && !openRows.length ? noneLeft : `${F ? "" : `<div class="muted small" style="margin:-6px 0 14px">${CD.auto ? `💳 ${esc(t("how_cardauto"))}: ${CD.auto} · ${money(CD.autoTotal || 0)} · ` : ""}✓ ${esc(t("cd_confirmed"))}: ${CD.paid || 0} · ${money(CD.paidTotal || 0)}${CD.waiting ? ` · <span class="warn-text">⏳ ${esc(t("cd_wait_wb"))}: ${CD.waiting}${waiters.length ? ` (${waiters.map(s => goLink("detail", s.tin, "wait", esc(s.name))).join(", ")})` : ""}</span>` : ""} — ${esc(t("cd_confirmed_hint"))}</div>`}
       <div class="panel">
-        <div class="panel-head"><h3>💳 ${esc(t("cd_open"))} · ${openRows.length} · ${money(CD.openTotal || 0)}</h3><span class="muted small">${esc(t("cd_open_hint"))}</span></div>
+        <div class="panel-head"><h3>💳 ${esc(t("cd_open"))} · ${openRows.length} · ${money(F ? openRows.reduce((a, c) => a + n(c.amount), 0) : CD.openTotal || 0)}</h3><span class="muted small">${esc(t("cd_open_hint"))}</span></div>
         <div class="table-wrap"><table class="edit review">
           <thead><tr><th>${esc(t("cd_bought"))}</th><th>${esc(t("cd_shop"))}</th><th class="r">${esc(t("amount"))}</th><th>${esc(t("supplier"))}</th><th></th></tr></thead>
           <tbody>${openRows.map(c => `<tr data-id="${esc(c.id)}" data-rk="${esc(c.rk)}" data-name="${esc(c.shop)}" data-count="${c.count}">
@@ -3165,7 +3227,7 @@ async function renderDebts(view, demo, fresh = false, quiet = false) {
               ${c.off ? `<div class="muted small">${esc(t("cd_auto_off"))} <button type="button" class="icon-btn dc-reauto" title="${esc(t("undo"))}">↩</button></div>` : ""}</td></tr>`).join("")
             || `<tr><td colspan="5" class="empty">${esc(t("no_entries"))}</td></tr>`}</tbody>
         </table></div></div>
-      <div class="panel">
+      ${F ? "" : `<div class="panel">
         <div class="panel-head"><h3>${esc(t("cd_other"))} · ${otherRows.length} · ${money(CD.otherTotal || 0)}</h3><span class="muted small">${esc(t("other_hint"))}</span></div>
         <div class="table-wrap"><table class="edit">
           <thead><tr><th>${esc(t("cd_shop"))}</th><th class="r">${esc(t("cd_payments"))}</th><th class="r">${esc(t("amount"))}</th><th>${esc(t("comment"))}</th><th></th></tr></thead>
@@ -3175,26 +3237,27 @@ async function renderDebts(view, demo, fresh = false, quiet = false) {
             <td class="small">${esc(x.comment || "")}${scopeTag(x)} <button type="button" class="icon-btn dw-note" title="${esc(t("comment"))}">✎</button></td>
             <td class="r"><button type="button" class="icon-btn dw-undo" title="${esc(t("undo"))}">↩</button></td></tr>`).join("")
             || `<tr><td colspan="5" class="empty">${esc(t("no_entries"))}</td></tr>`}</tbody>
-        </table></div></div>`;
+        </table></div></div>`}`;
   } else if (dt === "problems") {
-    const nameRows = PR.name.filter(x => match(x.name, x.tin, x.iban, ...x.versions.map(v => v.name + " " + v.tin)));
-    const noneRows = PR.none.filter(s => match(s.name, s.tin));
-    const purposeRows = PR.purpose.filter(p => match(p.name, p.tin, p.iban, p.purpose, ...p.versions.map(v => v.name + " " + v.tin)));
+    const nameRows = PR.name.filter(x => (!F || x.versions.some(v => v.tin === F)) && match(x.name, x.tin, x.iban, ...x.versions.map(v => v.name + " " + v.tin)));
+    const noneRows = PR.none.filter(s => (!F || s.tin === F) && match(s.name, s.tin));
+    const purposeRows = PR.purpose.filter(p => (!F || p.versions.some(v => v.tin === F)) && match(p.name, p.tin, p.iban, p.purpose, ...p.versions.map(v => v.name + " " + v.tin)));
     const vLabel = v => `${v.name} · ${t("tax_id")} ${v.tin} · ${money(v.amount)}`;
-    body = `<div class="panel">
+    const sel = v => F && v.tin === F ? "selected" : "";
+    body = F && !(nameRows.length + purposeRows.length + noneRows.length) ? noneLeft : `${F && !nameRows.length ? "" : `<div class="panel" data-sec="name">
         <div class="panel-head"><h3>⚠ ${esc(t("pr_name"))} · ${nameRows.length}</h3><span class="muted small">${esc(t("pr_name_hint"))}</span></div>
         <div class="table-wrap"><table class="edit review">
           <thead><tr><th>${esc(t("recipient"))}</th><th class="r">${esc(t("amount"))}</th><th>${esc(t("versions"))}</th><th></th></tr></thead>
           <tbody>${nameRows.map(x => `<tr class="pick" data-open="r:${esc(x.rk)}" ${rkAttrs(x)} data-tins="${esc(x.versions.map(v => v.tin).join(","))}"><td>${who(x)}</td>
             <td class="r num nowrap"><b>${money(x.amount)}</b><div class="muted small">${x.count} ${esc(t("tx_n"))}</div></td>
-            <td><select class="dp-ver">${x.versions.map(v => `<option value="${esc(v.tin)}">${esc(vLabel(v))}</option>`).join("")}</select></td>
+            <td><select class="dp-ver">${x.versions.map(v => `<option value="${esc(v.tin)}" ${sel(v)}>${esc(vLabel(v))}</option>`).join("")}</select></td>
             <td class="r nowrap rv-actions"><button type="button" class="btn small primary dp-ok">${esc(t("confirm"))}</button>
               <button type="button" class="btn small dp-manual">${esc(t("no_version"))}</button>
               <button type="button" class="btn small ghost dp-reject">${esc(t("none_of_these"))}</button></td></tr>
             ${open("r:" + x.rk) ? `<tr class="sub"><td colspan="4">${txList(x, true)}</td></tr>` : ""}`).join("")
             || `<tr><td colspan="4" class="empty">${esc(t("no_entries"))}</td></tr>`}</tbody>
-        </table></div></div>
-      <div class="panel">
+        </table></div></div>`}
+      ${F && !purposeRows.length ? "" : `<div class="panel" data-sec="purpose">
         <div class="panel-head"><h3>⚠ ${esc(t("pr_purpose"))} · ${purposeRows.length}</h3><span class="muted small">${esc(t("pr_purpose_hint"))}</span></div>
         <div class="table-wrap"><table class="edit review">
           <thead><tr><th>${esc(t("recipient"))}</th><th class="r">${esc(t("amount"))}</th><th>${esc(t("supplier"))}</th><th></th></tr></thead>
@@ -3202,28 +3265,29 @@ async function renderDebts(view, demo, fresh = false, quiet = false) {
             <td><b>${esc(p.name || p.tin || p.iban)}</b><div class="muted small">${esc(p.date)}${p.tin ? ` · ${esc(t("tax_id"))} ${esc(p.tin)}` : ""}</div>
               <div class="small">„${esc(p.purpose)}“</div></td>
             <td class="r num nowrap"><b>${money(p.amount)}</b></td>
-            <td><select class="pp-ver" style="max-width:320px">${p.versions.map(v => `<option value="${esc(v.tin)}">${esc(v.name)} · ${esc(v.tin)}${v.wb ? ` · ${esc(t("cd_wb"))} ${esc(v.wb.num)}` : ""}</option>`).join("")}</select>
-              ${p.versions[0]?.wb ? `<div class="muted small">📄 ${esc(t("cd_wb"))} ${esc(p.versions[0].wb.num)} · ${esc(p.versions[0].wb.day)} · ${esc(p.versions[0].wb.gap ? t("cd_days").replace("{n}", p.versions[0].wb.gap) : t("cd_same_day"))}</div>`
+            <td><select class="pp-ver" style="max-width:320px">${p.versions.map(v => `<option value="${esc(v.tin)}" ${sel(v)}>${esc(v.name)} · ${esc(v.tin)}${v.wb ? ` · ${esc(t("cd_wb"))} ${esc(v.wb.num)}` : ""}</option>`).join("")}</select>
+              ${p.versions.some(v => v.wb) ? p.versions.filter(v => v.wb).map(v => `<div class="muted small">📄 ${wbLink("p:" + p.id + ":" + v.tin, v.wb.num, p.amount, `${esc(t("cd_wb"))} ${esc(v.wb.num)}`)} · ${esc(v.wb.day)} · ${esc(v.wb.gap ? t("cd_days").replace("{n}", v.wb.gap) : t("cd_same_day"))}${p.versions.length > 1 ? ` · ${esc(v.name)}` : ""}</div>`).join("")
                 : `<div class="small warn-text">⚠ ${esc(t("cd_no_wb"))}</div>`}
               <input type="text" class="pp-note" maxlength="300" placeholder="${esc(t("comment_opt"))}" style="display:block;margin-top:6px;width:100%;max-width:320px"></td>
             <td class="r nowrap rv-actions"><button type="button" class="btn small primary pp-ok">✓ ${esc(t("confirm"))}</button>
               <button type="button" class="btn small ghost pp-no">${esc(t("not_this"))}</button></td></tr>`).join("")
             || `<tr><td colspan="4" class="empty">${esc(t("no_entries"))}</td></tr>`}</tbody>
-        </table></div></div>
-      <div class="panel">
+        </table></div></div>`}
+      ${F && !noneRows.length ? "" : `<div class="panel" data-sec="none">
         <div class="panel-head"><h3>⚠ ${esc(t("pr_none"))} · ${noneRows.length}</h3><span class="muted small">${esc(t("pr_none_hint"))}</span></div>
         <div class="table-wrap"><table class="edit review">
           <thead><tr><th>${esc(t("supplier"))}</th><th class="r">${esc(t("col_waybills"))}</th><th class="r">${esc(t("owed"))}</th><th></th></tr></thead>
-          <tbody>${noneRows.map(s => `<tr data-tin="${esc(s.tin)}" data-name="${esc(s.name)}"><td><b>${esc(s.name)}</b><div class="muted small">${esc(t("tax_id"))} ${esc(s.tin)}</div>
-              ${s.versions.length ? `<div class="muted small">${esc(t("looks_like"))} ${s.versions.map(v => `${esc(v.name)} (${esc(v.tin || "—")}, ${money(v.amount)})`).join(", ")} — ${esc(t("see_above"))}</div>` : ""}
-              ${s.cards ? `<div class="small warn-text">💳 ${esc(t("cd_none_hint").replace("{n}", s.cards))}</div>` : ""}
-              ${s.purpose ? `<div class="small warn-text">📝 ${esc(t("pr_purpose_none").replace("{n}", s.purpose))}</div>` : ""}</td>
+          <tbody>${noneRows.map(s => `<tr class="pick" data-open="s:${esc(s.tin)}" data-tin="${esc(s.tin)}" data-name="${esc(s.name)}"><td><b>${esc(s.name)}</b> <span class="muted">${open("s:" + s.tin) ? "▴" : "▾"}</span><div class="muted small">${esc(t("tax_id"))} ${esc(s.tin)}</div>
+              ${s.versions.length ? `<div class="small">${goLink("problems", s.tin, "name", `${esc(t("looks_like"))} ${s.versions.map(v => `${esc(v.name)} (${esc(v.tin || "—")}, ${money(v.amount)})`).join(", ")} — ${esc(t("see_above"))}`, "muted")}</div>` : ""}
+              ${s.cards ? `<div class="small">${goLink("cards", s.tin, "cards", `💳 ${esc(t("cd_none_hint").replace("{n}", s.cards))}`)}</div>` : ""}
+              ${s.purpose ? `<div class="small">${goLink("problems", s.tin, "purpose", `📝 ${esc(t("pr_purpose_none").replace("{n}", s.purpose))}`)}</div>` : ""}</td>
             <td class="r num">${money(s.amount)}<div class="muted small">${s.n} ${esc(t("wb_count"))}</div></td>
             <td class="r num nowrap"><b>${money(s.owed)}</b></td>
             <td class="r nowrap rv-actions"><button type="button" class="btn small dn-manual">${esc(t("type_manually"))}</button>
-              <button type="button" class="btn small primary dn-debt">${esc(t("confirm_debt"))}</button></td></tr>`).join("")
+              <button type="button" class="btn small primary dn-debt">${esc(t("confirm_debt"))}</button></td></tr>
+            ${open("s:" + s.tin) && supOf.has(s.tin) ? `<tr class="sub"><td colspan="4">${debtDetailHtml(supOf.get(s.tin))}</td></tr>` : ""}`).join("")
             || `<tr><td colspan="4" class="empty">${esc(t("no_entries"))}</td></tr>`}</tbody>
-        </table></div></div>`;
+        </table></div></div>`}`;
   } else {
     const list = OV.filter(s => match(s.name, s.tin));
     const full = new Map(sups.map(s => [s.tin, s]));
@@ -3257,7 +3321,7 @@ async function renderDebts(view, demo, fresh = false, quiet = false) {
     notices +
     `<div class="seg debt-views">${DEBT_TABS.map(v => `<button type="button" data-dt="${v}" class="${v === dt ? "on" : ""}">${esc(tabLabel[v])}</button>`).join("")}</div>
     ${dt === "exp" ? "" : `<div class="cards">${cards}</div>`}
-    ${body}
+    ${focusBar}${body}
     ${settingsHtml}`;
 
   const rerender = () => renderDebts(view, demo, false, true).catch(e => toast(e.message));
@@ -3265,7 +3329,37 @@ async function renderDebts(view, demo, fresh = false, quiet = false) {
     try { await api("/debts/decide", { method: "POST", body }); toast(t("saved")); S.syrve.debts = null; await renderDebts(view, demo, false, true); }
     catch (e) { toast(e.message); }
   };
-  $$("[data-dt]", view).forEach(b => b.addEventListener("click", () => { S.debtTab = b.dataset.dt; store.set("dash_debt_tab", S.debtTab); S.debtOpen = ""; rerender(); }));
+  $$("[data-dt]", view).forEach(b => b.addEventListener("click", () => { S.debtTab = b.dataset.dt; store.set("dash_debt_tab", S.debtTab); S.debtOpen = ""; S.debtFocus = null; S.debtWb.clear(); rerender(); }));
+  // „პრობლემა“, the yellow texts, „უკან ვალებში“: open the tab where the cause is, with that supplier only, and scroll to it
+  const goTo = async (tab, tin, sec) => {
+    const q = S.debtFocus ? S.debtFocus.q : S.debtQuery;
+    S.debtWb.clear();
+    if (tab === "detail") { // the supplier's details: in „ვალები“, or in „ზედმეტი გადახდა“ when it has no waybills
+      const s = supOf.get(tin);
+      S.debtTab = s && !s.n ? "over" : "debts"; S.debtOpen = "s:" + tin; S.debtFocus = null;
+      S.debtQuery = q && s && [s.name, s.tin].some(v => String(v ?? "").toLowerCase().includes(q.toLowerCase())) ? q : "";
+    } else { S.debtTab = tab; S.debtOpen = ""; S.debtFocus = { tin, q }; S.debtQuery = ""; }
+    store.set("dash_debt_tab", S.debtTab);
+    await renderDebts(view, demo, false, true);
+    const row = tab === "detail" && $$("tr[data-open]", view).find(x => x.dataset.open === "s:" + tin);
+    const wait = row && sec === "wait" && $("[data-wait]", row.nextElementSibling || row);
+    const target = wait ? wait.closest("tr") : row || (sec && $(`[data-sec="${sec}"]`, view));
+    const to = wait || row || (tab === "problems" && target !== $("[data-sec]", view) && target) || $("#debtFocus", view);
+    if (to) to.scrollIntoView({ behavior: "smooth", block: wait ? "center" : "start" });
+    if (target) { target.classList.add("go-flash"); setTimeout(() => target.classList.remove("go-flash"), 2200); }
+  };
+  $$("[data-go]", view).forEach(b => b.addEventListener("click", e => { e.stopPropagation(); goTo(b.dataset.go, b.dataset.gotin, b.dataset.gosec).catch(x => toast(x.message)); }));
+  if (F) {
+    $("#dfAll", view).addEventListener("click", () => { S.debtFocus = null; S.debtOpen = ""; S.debtWb.clear(); rerender(); });
+    $("#dfBack", view).addEventListener("click", () => goTo("detail", F, "").catch(x => toast(x.message)));
+  }
+  // a waybill opens its products (the whole row in a supplier's list); what was open stays open when the page is drawn again
+  $$(".wb-link", view).forEach(b => {
+    const toggle = () => { if (S.debtWb.delete(b.dataset.wk)) wbClose(b); else { S.debtWb.add(b.dataset.wk); wbShow(b); } };
+    const row = b.closest("tr.wb-row");
+    (row || b).addEventListener("click", e => { e.stopPropagation(); toggle(); });
+    if (S.debtWb.has(b.dataset.wk)) wbShow(b);
+  });
   // a row opens its details; clicks on its buttons, selects and inputs don't
   $$("tr[data-open]", view).forEach(tr => tr.addEventListener("click", e => {
     if (e.target.closest("button, select, input, textarea, .remember")) return;
@@ -4500,6 +4594,12 @@ function demoApi(path, opts) {
       bank: { configured: { bog: true, tbc: true }, settings: { historyFrom: "2026-03-01", bogAccounts: ["GE00BG0000000000000001"] }, lastSyncAt: new Date().toISOString(), errors: {}, cursors: {}, payments: 412, skipped: 39 } };
   }
   if (path.startsWith("/bank/")) return { ok: true, done: true };
+  if (path.startsWith("/debts/waybill")) {
+    const q = new URLSearchParams(path.split("?")[1]), a = Number(q.get("a")) || 0, r2 = x => Math.round(x * 100) / 100;
+    if (q.get("n").endsWith("86")) throw new Error("waybill_not_found");
+    const l1 = r2(a * 0.6), l2 = r2(a - l1);
+    return { n: q.get("n"), amount: a, lines: [["მორტადელა „Levoni“ 1/2", 12, "კგ", r2(l1 / 12), l1], ["მოცარელა 2.5 კგ", 8, "ცალი", r2(l2 / 8), l2]] };
+  }
   if (path.startsWith("/debts/")) return { ok: true };
   if (path.startsWith("/syrve/employees")) {
     const month = (path.match(/month=(\d{4}-\d{2})/) || [])[1] || ymNow();

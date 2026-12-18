@@ -343,6 +343,27 @@ details.bank-settings textarea { width: 100%; resize: vertical; font-family: inh
 .acc-full { margin-top: 2px; overflow-wrap: anywhere; }
 .debt-detail h4 .link-btn { font: inherit; font-weight: 600; }
 .acc-sum { margin: 0 0 8px; }
+/* Debts: a waybill's products, links to the cause of a problem */
+.wb-link, .go-link { border: 0; background: none; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-align: left; }
+.wb-link::before { content: "▸ "; font-size: 10px; }
+.wb-link[aria-expanded="true"]::before { content: "▾ "; }
+.wb-link:hover { text-decoration: underline; }
+tr.wb-row { cursor: pointer; }
+tr.wb-row:hover > td { background: var(--surface); }
+tr.wb-goods > td { padding: 2px 8px 10px; }
+.wb-box { border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--surface); padding: 6px 8px; box-sizing: border-box; position: sticky; left: 12px; max-width: min(680px, calc(100vw - 56px)); }
+.wb-box table.mini { margin-top: 2px; }
+@media (max-width: 640px) { .wb-box table.mini th, .wb-box table.mini td { padding: 5px 4px; } }
+.go-link { text-decoration: underline; text-underline-offset: 2px; }
+.go-link.warn-text { color: var(--warn); } .go-link.muted { color: var(--ink-2); }
+.go-link:hover { filter: brightness(.8); }
+button.pill.go { border: 0; font-family: inherit; cursor: pointer; }
+button.pill.go:hover { box-shadow: 0 0 0 1px currentColor; }
+.debt-focus { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 14px; padding: 10px 14px; border: 1px solid var(--accent); border-radius: 10px; background: var(--surface); scroll-margin-top: 130px; }
+[data-sec], tr[data-open] { scroll-margin-top: 130px; }
+.go-flash { animation: goFlash 2.2s ease-out; }
+@keyframes goFlash { 0%, 45% { box-shadow: 0 0 0 2px var(--warn); } 100% { box-shadow: 0 0 0 2px transparent; } }
+@media (prefers-reduced-motion: reduce) { .go-flash { animation: none; box-shadow: 0 0 0 2px var(--warn); } }
 @media (max-width: 800px) { .debt-detail { grid-template-columns: 1fr; } }
 td.rv-actions:has(.remember input) { width: 240px; }
 .remember input, .remember select { width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: inherit; }
