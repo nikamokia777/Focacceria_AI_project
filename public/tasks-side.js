@@ -11,13 +11,13 @@
 const STR = {
   ka: {
     title: "დავალებები", daily: "ყოველდღიური", overall: "ზოგადი", full: "სრული სია", add: "დამატება",
-    ph: "დღიური დავალება", need: "ჩაწერეთ დავალება", none: "დავალებები ჯერ არ არის", none_open: "ღია დავალება არ არის",
+    ph_daily: "დღიური დავალება", ph_overall: "ზოგადი დავალება", type: "დავალების ტიპი", who: "პასუხისმგებელი", due: "ვადა", today: "დღეს", tomorrow: "ხვალ", need: "ჩაწერეთ დავალება", none: "დავალებები ჯერ არ არის", none_open: "ღია დავალება არ არის",
     check: "შესამოწმებელი", late: "ვადა გასულია", open: "დავალებების გახსნა", close: "დავალებების დახურვა", left: "დარჩენილია",
     loading: "იტვირთება…", load_err: "დავალებები ვერ ჩაიტვირთა", save_err: "ვერ შეინახა", retry: "თავიდან",
   },
   en: {
     title: "Tasks", daily: "Daily", overall: "Overall", full: "Full list", add: "Add",
-    ph: "New daily task", need: "Write the task first", none: "No tasks yet", none_open: "No open tasks",
+    ph_daily: "New daily task", ph_overall: "New overall task", type: "Task type", who: "Assignee", due: "Due", today: "Today", tomorrow: "Tomorrow", need: "Write the task first", none: "No tasks yet", none_open: "No open tasks",
     check: "Needs to check", late: "Overdue", open: "Open tasks", close: "Close tasks", left: "left",
     loading: "Loading…", load_err: "Couldn't load the tasks", save_err: "Couldn't save", retry: "Try again",
   },
@@ -75,27 +75,39 @@ body.tks-push { --tks-w: 320px; padding-right: 320px; }
 .tks-err { padding: 10px 16px; background: #fbe9e7; color: #b3261e; font-size: 13px; }
 .tks-err button { border: 0; background: none; color: inherit; text-decoration: underline; padding: 0 4px; }
 .tks-add { padding: 12px 16px; border-top: 1px solid #e7e4de; background: #faf9f7; }
-.tks-add div { display: flex; gap: 8px; }
+.tks-add { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.tks-line, .tks-more, .tks-days { display: flex; gap: 8px; }
+.tks-more { flex-direction: column; }
+.tks-days { gap: 6px; }
+.tks-add .tks-more > input { flex: none; width: 100%; }
+.tks-add .tks-days input { flex: 1; width: auto; height: 34px; padding: 0 8px; font-size: 13px; }
+.tks-add .tks-days button { width: auto; height: 34px; padding: 0 11px; border: 1px solid #d6d2ca; background: #fff; color: inherit; font-size: 13px; }
+.tks-add .tks-days button[aria-pressed="true"] { border-color: #1f78b4; background: #e8f1f8; color: #0c4a75; }
+.tks-kind { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 9px; background: #e7e4de; }
+.tks-add .tks-kind button { width: auto; height: 32px; border-radius: 7px; background: none; color: #57544e; font-size: 13px; }
+.tks-add .tks-kind button[aria-pressed="true"] { background: #fff; color: #1d1d1b; font-weight: 600; }
+.tks-list .new { background: #e8f1f8; }
 .tks-add input { flex: 1; min-width: 0; height: 38px; padding: 0 10px; border: 1px solid #d6d2ca; border-radius: 8px; background: #fff; }
 .tks-add input:focus { outline: 2px solid #e8f1f8; border-color: #1f78b4; }
 .tks-add button { width: 42px; height: 38px; border: 0; border-radius: 8px; background: #1f78b4; color: #fff; font-size: 20px; line-height: 1; }
-.tks-add .tks-need { margin: 6px 0 0; color: #b3261e; font-size: 13px; }
+.tks-add .tks-need { margin: 0; color: #b3261e; font-size: 13px; }
 @media (max-width: 999px) {
   .tks-handle { width: 28px; }
   .tks.open .tks-panel { box-shadow: -8px 0 30px rgba(0,0,0,.16); }
 }
 @media (max-width: 700px) {
-  .tks-add input { font-size: 16px; }
+  .tks-add input, .tks-add .tks-days input { font-size: 16px; }
+  .tks-add .tks-days button { padding: 0 9px; }
   .tks.open .tks-back { display: block; position: fixed; inset: 0; z-index: 34; background: rgba(28,28,28,.35); }
 }
 @media (prefers-reduced-motion: reduce) { .tks-handle, .tks-panel, .tks-arrow { transition: none; } }
 @media print { .tks { display: none; } body.tks-push { padding-right: 0; } }
 `;
 
-const KEY = "tasks_side_open", FRESH_MS = 30000, REFRESH_MS = 120000;
+const KEY = "tasks_side_open", KIND = "tasks_side_kind", FRESH_MS = 30000, REFRESH_MS = 120000;
 const wide = window.matchMedia("(min-width: 1000px)"); // there the page moves aside; on smaller screens the list covers it
 const pad = x => String(x).padStart(2, "0");
-const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const todayISO = (plus = 0) => { const d = new Date(); d.setDate(d.getDate() + plus); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const remember = v => { try { localStorage.setItem(KEY, v ? "1" : ""); } catch (_) {} };
 const remembered = () => { try { return localStorage.getItem(KEY) === "1"; } catch (_) { return false; } };
@@ -108,6 +120,16 @@ function shortList(data, today, justDone = new Set()) {
     .sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999"))
     .map(x => ({ id: x.id, title: x.title, sub: x.assignee || "", done: !!x.done, due: x.due || "", late: !x.done && !!x.due && x.due < today, check: x.label === "check" }));
   return { daily, overall, doneToday: daily.filter(x => x.done).length, left: [...daily, ...overall].filter(x => !x.done).length };
+}
+
+// The people already written on tasks, the most used first: suggestions for the person field
+function people(data) {
+  const n = new Map();
+  for (const x of [...((data && data.overall) || []), ...((data && data.daily) || [])]) {
+    const a = String(x.assignee || "").trim();
+    if (a) n.set(a, (n.get(a) || 0) + 1);
+  }
+  return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(x => x[0]);
 }
 
 // ── loading and saving when the page has none of its own (PriceCheck) ──
@@ -142,7 +164,8 @@ const own = (() => {
   };
 })();
 
-let io = own, lang = "ka", href = "/dashboard/#tasks", shown = false, open = false, data = null, error = "", last = "";
+let io = own, lang = "ka", href = "/dashboard/#tasks", shown = false, open = false, data = null, error = "", last = "", lastNames = "", newId = "";
+let kind = (() => { try { return localStorage.getItem(KIND) === "daily" ? "daily" : "overall"; } catch (_) { return "overall"; } })(); // what the form adds
 let root = null, queue = Promise.resolve(), interval = null;
 const justDone = new Set();
 const s = k => STR[lang][k];
@@ -163,7 +186,13 @@ function build() {
     <aside class="tks-panel" id="tksPanel">
       <div class="tks-head"><h2></h2><a></a><button type="button" class="tks-x">✕</button></div>
       <div class="tks-body"></div>
-      <form class="tks-add"><div><input type="text" maxlength="200" autocomplete="off"><button type="submit">+</button></div><p class="tks-need" hidden></p></form>
+      <form class="tks-add" novalidate>
+        <div class="tks-kind" role="group"><button type="button" data-kind="daily"></button><button type="button" data-kind="overall"></button></div>
+        <div class="tks-line"><input type="text" class="tks-title" maxlength="200" autocomplete="off"><button type="submit">+</button></div>
+        <div class="tks-more"><input type="text" class="tks-who" maxlength="80" autocomplete="off" list="tksPeople"><datalist id="tksPeople"></datalist>
+          <div class="tks-days"><button type="button" data-plus="0"></button><button type="button" data-plus="1"></button><input type="date" class="tks-date"></div></div>
+        <p class="tks-need" role="alert" hidden></p>
+      </form>
     </aside>`;
   document.body.append(root);
   q(".tks-handle").addEventListener("click", () => setOpen(!open));
@@ -182,15 +211,29 @@ function build() {
     });
   });
   q(".tks-body").addEventListener("click", e => { if (e.target.closest(".tks-retry")) { own.forget(); error = ""; refresh(); } });
-  q(".tks-add input").addEventListener("input", () => { q(".tks-need").hidden = true; });
+  q(".tks-title").addEventListener("input", () => { q(".tks-need").hidden = true; });
+  root.querySelectorAll(".tks-kind button").forEach(b => b.addEventListener("click", () => {
+    kind = b.dataset.kind; try { localStorage.setItem(KIND, kind); } catch (_) {}
+    q(".tks-need").hidden = true; drawForm();
+  }));
+  // a second click on the same day takes the date away
+  root.querySelectorAll(".tks-days button").forEach(b => b.addEventListener("click", () => {
+    const day = todayISO(Number(b.dataset.plus)), i = q(".tks-date"); i.value = i.value === day ? "" : day; drawForm();
+  }));
+  q(".tks-date").addEventListener("input", drawForm);
   q(".tks-add").addEventListener("submit", e => {
     e.preventDefault();
-    const inp = q(".tks-add input"), title = inp.value.trim();
+    const inp = q(".tks-title"), title = inp.value.trim(), k = kind;
     if (!title) { q(".tks-need").hidden = false; inp.focus(); return; }
     if (!data) return; // not loaded yet: keep what was typed
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-    inp.value = "";
-    change(d => { if (!d.daily.some(x => x.id === id)) d.daily.push({ id, title, assignee: "", done: {} }); });
+    const x = k === "daily" ? { id, title, assignee: "", done: {} }
+      : { id, title, assignee: q(".tks-who").value.trim(), due: q(".tks-date").value || "", done: false, createdAt: todayISO() };
+    inp.value = ""; if (k === "overall") q(".tks-who").value = q(".tks-date").value = "";
+    newId = id;
+    change(d => { if (!d[k].some(v => v.id === id)) d[k].push({ ...x }); });
+    drawForm();
+    const row = q(".tks-list .new"); if (row) row.scrollIntoView({ block: "nearest" });
   });
   wide.addEventListener("change", layout);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
@@ -221,15 +264,31 @@ function layout() {
 }
 function setOpen(v) {
   open = v; remember(v);
-  if (!v) justDone.clear();
+  if (!v) { justDone.clear(); newId = ""; }
   layout(); draw();
   if (v) refresh();
 }
 
 function rows(list, kind) {
-  return `<ul class="tks-list">${list.map(x => `<li><label class="${x.done ? "done" : ""}"><input type="checkbox" data-kind="${kind}" data-id="${esc(x.id)}" ${x.done ? "checked" : ""}>
+  return `<ul class="tks-list">${list.map(x => `<li><label class="${x.done ? "done" : ""}${x.id === newId ? " new" : ""}"><input type="checkbox" data-kind="${kind}" data-id="${esc(x.id)}" ${x.done ? "checked" : ""}>
     <span class="tks-t">${x.check ? `<span class="tks-check">${esc(s("check"))}</span> ` : ""}${esc(x.title)}${x.sub ? `<small>${esc(x.sub)}</small>` : ""}</span>
     ${x.due ? `<span class="tks-due ${x.late ? "late" : ""}" ${x.late ? `title="${esc(s("late"))}"` : ""}>${x.late ? "! " : ""}${esc(x.due.slice(8, 10) + "." + x.due.slice(5, 7))}</span>` : ""}</label></li>`).join("")}</ul>`;
+}
+
+// the form's own state: which type, its fields and the chosen day (what is typed stays)
+function drawForm() {
+  root.querySelectorAll(".tks-kind button").forEach(b => { b.textContent = s(b.dataset.kind); b.setAttribute("aria-pressed", String(b.dataset.kind === kind)); });
+  q(".tks-kind").setAttribute("aria-label", s("type"));
+  const inp = q(".tks-title"); inp.placeholder = s("ph_" + kind); inp.setAttribute("aria-label", s("ph_" + kind));
+  q(".tks-more").hidden = kind !== "overall";
+  q(".tks-who").placeholder = s("who"); q(".tks-who").setAttribute("aria-label", s("who"));
+  q(".tks-date").setAttribute("aria-label", s("due")); q(".tks-date").title = s("due");
+  root.querySelectorAll(".tks-days button").forEach(b => {
+    b.textContent = s(b.dataset.plus === "0" ? "today" : "tomorrow");
+    b.setAttribute("aria-pressed", String(q(".tks-date").value === todayISO(Number(b.dataset.plus))));
+  });
+  const names = people(data).map(x => `<option value="${esc(x)}"></option>`).join("");
+  if (names !== lastNames) { lastNames = names; q("#tksPeople").innerHTML = names; }
 }
 
 function draw() {
@@ -242,8 +301,8 @@ function draw() {
   const a = q(".tks-head a"); a.textContent = s("full") + " →"; a.href = href;
   q(".tks-x").setAttribute("aria-label", s("close"));
   q(".tks-panel").setAttribute("aria-label", s("title"));
-  const inp = q(".tks-add input"); inp.placeholder = s("ph"); inp.setAttribute("aria-label", s("ph"));
-  q(".tks-add button").setAttribute("aria-label", s("add"));
+  q(".tks-line button").setAttribute("aria-label", s("add"));
+  drawForm();
   q(".tks-need").textContent = s("need");
   const pct = v.daily.length ? Math.round(v.doneToday / v.daily.length * 100) : 0;
   const html = (error ? `<div class="tks-err" role="alert">${esc(s(error))} <button type="button" class="tks-retry">${esc(s("retry"))}</button></div>` : "") +
@@ -265,7 +324,7 @@ function show(on, opts = {}) {
   if (opts.href) href = opts.href;
   const first = on && !shown;
   shown = !!on; root.hidden = !shown;
-  if (!shown) { data = null; error = ""; last = ""; justDone.clear(); own.forget(); clearInterval(interval); interval = null; layout(); return; }
+  if (!shown) { data = null; error = ""; last = ""; justDone.clear(); newId = ""; q(".tks-add").reset(); own.forget(); clearInterval(interval); interval = null; layout(); return; }
   if (first) {
     open = remembered() && wide.matches; // on a phone it covers the page, so it never opens by itself
     interval = setInterval(refresh, REFRESH_MS);
@@ -274,5 +333,5 @@ function show(on, opts = {}) {
   layout(); draw();
 }
 
-window.TasksSide = { show, draw, use(adapter) { io = adapter; }, shortList };
+window.TasksSide = { show, draw, use(adapter) { io = adapter; }, shortList, people };
 })();
