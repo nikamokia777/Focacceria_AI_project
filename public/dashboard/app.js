@@ -689,23 +689,55 @@ const DEFAULTS = {
 
 async function loadData(key) {
   // tasks also come from the Telegram bot, so re-read them when no edit is waiting to be saved
-  const stale = key === "tasks" && !saveTimers[key] && Date.now() - (S.dataAt[key] || 0) > 30000;
+  const stale = key === "tasks" && !DEMO && !saveTimers[key] && Date.now() - (S.dataAt[key] || 0) > 30000;
   if (S.data[key] && !stale) return S.data[key];
+  // the open tab and the tasks sidebar may ask at the same moment: one request for both
+  return loading[key] || (loading[key] = readData(key).finally(() => { delete loading[key]; }));
+}
+async function readData(key) {
+  const before = edits[key];
   const r = await api("/data/" + key);
-  S.data[key] = r.value || DEFAULTS[key]();
+  if (S.data[key] && edits[key] !== before) return S.data[key]; // changed here meanwhile: ours is newer
+  const value = r.value || DEFAULTS[key]();
+  // tasks are re-read while a tab may hold the list: refill the same object, so its later edits are saved too
+  if (key === "tasks" && S.data[key]) Object.assign(S.data[key], value); else S.data[key] = value;
   S.dataAt[key] = Date.now();
   S.loadedAt[key] = r.at || "";
   return S.data[key];
 }
 
-const saveTimers = {};
+const saveTimers = {}, loading = {}, edits = {};
 function saveData(key) {
+  edits[key] = (edits[key] || 0) + 1;
+  S.dataAt[key] = Date.now();
+  if (key === "tasks" && window.TasksSide) TasksSide.draw();
   clearTimeout(saveTimers[key]);
   saveTimers[key] = setTimeout(async () => {
     delete saveTimers[key];
     try { await api("/data/" + key, { method: "PUT", body: { value: S.data[key], loadedAt: S.loadedAt[key] || "" } }); toast(t("saved")); }
     catch (e) { toast(t("save_failed") + ": " + e.message); }
   }, 500);
+}
+
+// a tick made just before leaving the page (e.g. Main → the full tasks list) is still sent
+window.addEventListener("pagehide", () => {
+  if (DEMO || !saveTimers.tasks) return;
+  clearTimeout(saveTimers.tasks); delete saveTimers.tasks;
+  fetch(API + "/data/tasks", { method: "PUT", credentials: "same-origin", keepalive: true, headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ value: S.data.tasks, loadedAt: S.loadedAt.tasks || "" }) }).catch(() => {});
+});
+
+// The tasks sidebar (tasks-side.js) works on the same copy as the tabs. After a tick there, the tab that
+// shows the same tasks is drawn again, keeping what was being typed in its forms.
+function showTasksSide(on) {
+  if (!window.TasksSide) return;
+  TasksSide.use({ load: () => loadData("tasks"), save: () => {
+    saveData("tasks");
+    if (S.tab !== "tasks" && S.tab !== "main") return;
+    const typed = $$("#addDaily input, #addOverall input").map(i => i.value);
+    render().then(() => $$("#addDaily input, #addOverall input").forEach((i, k) => { if (typed[k]) i.value = typed[k]; }));
+  } });
+  TasksSide.show(on, { lang: S.lang, href: PAGE === "main" ? "/dashboard/" + location.search + "#tasks" : "#tasks" });
 }
 
 // salaries seen in the bank (salaries.js); on failure { people: [], error } — the typed amounts are used then
@@ -840,7 +872,7 @@ function applyStatic() {
   $$("#tabs .tab").forEach(b => b.addEventListener("click", () => { location.hash = b.dataset.tab; }));
 }
 
-function showLogin() { $("#app").hidden = true; $("#login").hidden = false; applyStatic(); $("#loginPass").focus(); }
+function showLogin() { showTasksSide(false); $("#app").hidden = true; $("#login").hidden = false; applyStatic(); $("#loginPass").focus(); }
 function showApp() { $("#login").hidden = true; $("#app").hidden = false; route(); }
 async function logout() {
   if (!DEMO) { try { await request("/api/logout", { method: "POST", body: {} }); } catch (_) {} }
@@ -853,6 +885,7 @@ function route() {
   clearInterval(S.liveTimer);
   applyStatic();
   render();
+  showTasksSide(true);
 }
 
 async function render() {
