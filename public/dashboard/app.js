@@ -598,6 +598,7 @@ const store = {
 const S = {
   lang: store.get("dash_lang") || "ka",
   tab: null,
+  views: {},         // each tab's own box (tabView)
   data: {},          // fixed, variable, ratings, tasks
   dataAt: {},        // when each was loaded (browser time)
   loadedAt: {},      // … and the server time of that load (keeps bot-added tasks on save)
@@ -876,7 +877,7 @@ function showLogin() { showTasksSide(false); $("#app").hidden = true; $("#login"
 function showApp() { $("#login").hidden = true; $("#app").hidden = false; route(); }
 async function logout() {
   if (!DEMO) { try { await request("/api/logout", { method: "POST", body: {} }); } catch (_) {} }
-  S.data = {}; S.syrve = {}; S.sal = null; showLogin();
+  S.data = {}; S.syrve = {}; S.sal = null; S.views = {}; $("#view").replaceChildren(); showLogin();
 }
 
 function route() {
@@ -888,8 +889,18 @@ function route() {
   showTasksSide(true);
 }
 
+// Every tab draws into its own box and only the open tab's box is on the page: an answer that comes after
+// the user went to another tab is drawn out of sight, and is there when they come back.
+function tabView() {
+  const host = $("#view");
+  const box = S.views[S.tab] || (S.views[S.tab] = document.createElement("div"));
+  if (!box.firstChild) box.innerHTML = `<div class="loading">${esc(t("loading"))}</div>`;
+  if (host.firstChild !== box || host.childNodes.length > 1) host.replaceChildren(box);
+  return box;
+}
+
 async function render() {
-  const view = $("#view");
+  const view = tabView();
   const renderers = { main: renderMain, fixed: renderFixed, variable: renderVariable, live: renderLive, monthly: renderMonthly,
     menu: renderMenu, debts: renderDebts, ratings: renderRatings, employees: renderEmployees, tasks: renderTasks, documents: renderDocuments };
   const demo = DEMO ? `<div class="notice">${esc(t("demo"))}</div>` : "";
