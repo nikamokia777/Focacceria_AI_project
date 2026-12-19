@@ -4913,6 +4913,11 @@ function App() {
       throw err;
     }
   }, []);
+  useEffect(() => {
+    if (window.TasksSide) window.TasksSide.show(session.authed, {
+      lang
+    });
+  }, [session.authed, lang]);
   const loadAll = useCallback(async () => {
     const [p, o, l, s] = await guard(() => Promise.all([api("/api/base-prices"), api("/api/order"), api("/api/log"), api("/api/settings")]));
     setProducts(p.items || []);
